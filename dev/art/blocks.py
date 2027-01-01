@@ -350,6 +350,115 @@ def zephyr():
     model("zephyr_item", {**textures, "breath": "breath"}, parts, render_type="minecraft:translucent")
 
 
+def segment(px, py, ax, ay, bx, by):
+    t = max(0, min(1, ((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)))
+    return math.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay))
+
+
+SIGILS = {
+    "draw": ((95, 224, 214), [(64, 92, 64, 36), (44, 56, 64, 34), (64, 34, 84, 56), (42, 94, 86, 94)], []),
+    "keep": ((255, 194, 74), [(40, 42, 40, 90), (40, 90, 88, 90), (88, 90, 88, 42)], [(40, 64, 88, 64), (52, 76, 76, 76)]),
+    "welcome": ((166, 221, 79), [(64, 32, 64, 74), (44, 56, 64, 78), (64, 78, 84, 56), (38, 74, 38, 94), (38, 94, 90, 94), (90, 94, 90, 74)], []),
+}
+
+
+def sign(strokes, thin, size, rings):
+    """How strongly each pixel of a Sigil shines, drawn on a field of 128."""
+    def ink(x, y):
+        px, py = (x + 0.5) * 128 / size, (y + 0.5) * 128 / size
+        r = math.hypot(px - 64, py - 64)
+        lines = [segment(px, py, *s) - 4 for s in strokes] + [segment(px, py, *s) - 2.5 for s in thin]
+        if rings:
+            lines += [abs(r - 56) - 3.5, abs(r - 46) - 1.5]
+        d = min(lines)
+        return max(max(0, min(1, 0.5 - d * size / 128)), 0.35 * max(0, 1 - max(0, d) / 9) ** 2)
+    return ink
+
+
+def sigil_light(kind):
+    """White, so that the renderer can colour it."""
+    ink = sign(*SIGILS[kind][1:], 64, True)
+    return lambda x, y: (255, 255, 255, 255 * ink(x, y))
+
+
+def sigil_item(kind):
+    """A wooden wafer in a brass hoop, with the sign burning in it."""
+    colour, strokes, thin = SIGILS[kind]
+    ink = sign(strokes, thin, 32, False)
+
+    def paint(x, y):
+        dx, dy = x - 15.5, y - 15.5
+        r = math.hypot(dx, dy)
+        if r > 15.2:
+            return (0, 0, 0, 0)
+        if r > 12.4:
+            return shade(BRASS, (1.28 if dx + dy < -4 else 0.68 if dx + dy > 6 else 0.95) + random.uniform(-0.05, 0.05))
+        k = ink(x, y)
+        ground = shade(WOOD, (0.55 if r > 11.3 else 0.8) + random.uniform(-0.08, 0.08))
+        return (*(g * (1 - k) + c * k for g, c in zip(ground, colour)), 255)
+    return paint
+
+
+def upright(part):
+    """The same part with its height and depth changed over."""
+    flip = {"up": "south", "south": "up", "down": "north", "north": "down"}
+    swap = lambda c: [c[0], c[2], c[1]]
+    out = {**part, "from": swap(part["from"]), "to": swap(part["to"]), "faces": {flip.get(f, f): v for f, v in part["faces"].items()}}
+    if "rotation" in part:
+        out["rotation"] = {**part["rotation"], "origin": swap(part["rotation"]["origin"]), "axis": "z"}
+    return out
+
+
+def stream_ring():
+    """Only for the hand: in the world its hoops turn, and StreamRenderer draws them."""
+    flat = [moved(part) for part in ring(6.6, 7.9, 7.3, 8.7, "brass")]
+    inner = [moved(part) for part in ring(5.2, 6.1, 7.5, 8.5, "old")]
+    light = [moved(part) for part in ring(5.9, 6.3, 7.8, 8.2, "light")]
+    model("stream_ring_item", {"particle": "brass", "brass": "brass", "old": "old_brass", "light": "crystal"},
+          [upright(part) for part in flat + light] + inner)
+    model("stream_ring", {"particle": "brass"}, [])
+
+
+def funnel(y):
+    """A brass mouth, wider in steps, that is four high with its rim."""
+    steps = [(1.3, 2.6, 0), (2.2, 3.5, 0.9), (3.1, 4.4, 1.8)]
+    parts = octagon(1.5, y, y + 0.4, "old", "up")
+    for inner, outer, up in steps:
+        parts += ring(inner, outer, y + up, y + up + 1, "brass")
+    return parts + ring(3.9, 5.3, y + 2.7, y + 4, "brass")
+
+
+def spout():
+    textures = {"particle": "brass", "brass": "brass", "old": "old_brass"}
+    sides = "up down north south east west"
+    beside = [moved(part) for part in (
+        octagon(3.4, 0, 0.9, "brass") + octagon(2.1, 0.9, 1.6, "old") + octagon(2.5, 8.6, 9.5, "old", sides)
+        + octagon(2.5, 11.2, 12, "old", sides) + funnel(12))]
+    beside += [box([7.1, 1.6, 7.1], [8.9, 5, 8.9], "old", "north south east west"),
+               box([6.1, 5, 6.1], [9.9, 8.6, 9.9], "brass"),
+               box([6.3, 5.2, 0.9], [9.7, 8.4, 6.1], "brass", "up down east west"),
+               box([5.7, 4.6, 3], [10.3, 9, 4], "old"),
+               box([4.6, 3.5, 0], [11.4, 10.1, 1], "brass", cull=False),
+               box([5.6, 4.5, -1], [10.4, 9.1, 0], "old", "up down east west", cull=False)]
+    model("spout", textures, beside)
+    above = [moved(part) for part in (
+        ring(4.3, 5.7, 0, 1.2, "brass") + octagon(3.6, 0, 1.6, "old") + octagon(2.7, 1.6, 3.4, "brass") + octagon(2.1, 3.4, 5.6, "brass")
+        + octagon(2.6, 5.6, 6.5, "old", sides) + octagon(2.6, 9.6, 10.5, "old", sides)
+        + octagon(1.5, 9.4, 11.8, "old") + funnel(11.6))]
+    for x in (3.6, 11.4):
+        for z in (3.6, 11.4):
+            above.append(box([x, 1.2, z], [x + 1, 14.6, z + 1], "old", cull=False))
+    model("spout_above", textures, above)
+    turns = {"north": 0, "east": 90, "south": 180, "west": 270}
+    variants = {f"facing={side}": {"model": "thaumation:block/spout", **({"y": turn} if turn else {})} for side, turn in turns.items()}
+    variants["facing=down"] = {"model": "thaumation:block/spout_above"}
+    write_json("blockstates/spout", {"variants": variants})
+
+
+def write_json(name, data):
+    (ASSETS / f"{name}.json").write_text(json.dumps(data, indent=2) + "\n")
+
+
 for texture, paint in {"brass": brass, "arcane_wood": wood, "crystal": crystal, "mooring_glass": glass,
                        "eddy_heart_top": heart, "old_brass": old_brass, "engine_stone": engine_stone, "engine_window": engine_window,
                        "essence_ordo": essence((214, 212, 236)),
@@ -363,10 +472,19 @@ eddy_heart()
 essentia_engine()
 brass_mooring()
 zephyr()
+stream_ring()
+spout()
+write_json("blockstates/stream_ring", {"variants": {"": {"model": "thaumation:block/stream_ring"}}})
+write_json("models/item/stream_ring", {"parent": "thaumation:block/stream_ring_item"})
+write_json("models/item/spout", {"parent": "thaumation:block/spout_above"})
+for kind in SIGILS:
+    write_png(f"sigil_{kind}", sigil_item(kind), 32, "item")
+    write_png(f"sigil_{kind}", sigil_light(kind), 64, "entity")
+    write_json(f"models/item/sigil_{kind}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"thaumation:item/sigil_{kind}"}})
 for kind in ("ordo", "vacuos"):
     for height in range(1, 5):
         brass_mooring(f"brass_mooring_{kind}_{height}", kind, height)
 variants = {f"essence={kind},level={height}": {"model": "thaumation:block/brass_mooring" + (
     "" if kind == "none" or height == 0 else f"_{kind}_{height}")}
             for kind in ("none", "ordo", "vacuos") for height in range(5)}
-(ASSETS / "blockstates/brass_mooring.json").write_text(json.dumps({"variants": variants}, indent=2) + "\n")
+write_json("blockstates/brass_mooring", {"variants": variants})

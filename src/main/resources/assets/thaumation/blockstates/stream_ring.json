@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "thaumation:block/stream_ring"
+    }
+  }
+}

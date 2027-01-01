@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "thaumation:block/spout"
+    },
+    "facing=east": {
+      "model": "thaumation:block/spout",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "thaumation:block/spout",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "thaumation:block/spout",
+      "y": 270
+    },
+    "facing=down": {
+      "model": "thaumation:block/spout_above"
+    }
+  }
+}

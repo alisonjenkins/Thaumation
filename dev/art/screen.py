@@ -98,6 +98,17 @@ def zephyr():
     screen.save("zephyr")
 
 
+def spout():
+    screen = Screen("spout", 195, 214)
+    screen.slots(8, 20, 1, 1, SHOWN)
+    screen.draw.line([8, 127, 186, 127], fill=DARK_BRASS)
+    screen.slots(8, 132, 9, 3, CARRIED)
+    screen.slots(8, 190, 9, 1, CARRIED)
+    screen.slots(1, 221, 9, 1, SHOWN)
+    screen.save("spout")
+
+
 eddy_heart()
 essentia_engine()
 zephyr()
+spout()
