@@ -1,0 +1,47 @@
+# What Engines cost to draw: none, one, and sixteen at work.
+world engine-bench
+cmd gamerule doDaylightCycle false
+cmd time set noon
+cmd fill -14 -61 -14 14 -61 14 minecraft:smooth_stone
+look 9 -56 9 135 20
+sleep 3
+bench absent 4
+engine 0 -60 0 thaumaturge:fabrico
+recipe 0 -60 0 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+sleep 3
+bench one 4
+engine -9 -60 -9 thaumaturge:fabrico
+recipe -9 -60 -9 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine -9 -60 -6 thaumaturge:fabrico
+recipe -9 -60 -6 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine -9 -60 -3 thaumaturge:fabrico
+recipe -9 -60 -3 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine -9 -60 0 thaumaturge:fabrico
+recipe -9 -60 0 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine -6 -60 -9 thaumaturge:fabrico
+recipe -6 -60 -9 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine -6 -60 -6 thaumaturge:fabrico
+recipe -6 -60 -6 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine -6 -60 -3 thaumaturge:fabrico
+recipe -6 -60 -3 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine -6 -60 0 thaumaturge:fabrico
+recipe -6 -60 0 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine -3 -60 -9 thaumaturge:fabrico
+recipe -3 -60 -9 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine -3 -60 -6 thaumaturge:fabrico
+recipe -3 -60 -6 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine -3 -60 -3 thaumaturge:fabrico
+recipe -3 -60 -3 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine -3 -60 0 thaumaturge:fabrico
+recipe -3 -60 0 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine 0 -60 -9 thaumaturge:fabrico
+recipe 0 -60 -9 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine 0 -60 -6 thaumaturge:fabrico
+recipe 0 -60 -6 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+engine 0 -60 -3 thaumaturge:fabrico
+recipe 0 -60 -3 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+sleep 4
+bench sixteen 4
+shot sixteen
+sleep 1
+bench sixteen-again 4

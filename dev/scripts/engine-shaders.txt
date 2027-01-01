@@ -1,0 +1,55 @@
+# engine.txt with Complementary. Needs Iris and cr.zip.
+world engine-shaders new
+cmd weather clear
+cmd gamerule doDaylightCycle false
+cmd time set 1000
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+engine 0 -60 0 none
+sleep 3
+shaders cr.zip
+look 3.7 -60 3.7 135 7
+sleep 3
+shot engine-empty
+look 1 -58.6 3.4 180 50
+sleep 1
+shot engine-above
+look 3.7 -60 3.7 135 7
+engine 0 -60 0 thaumaturge:fabrico
+sleep 0.35
+shot engine-opening-1
+sleep 0.35
+shot engine-opening-2
+sleep 4
+shot engine-fabrico-idle
+recipe 0 -60 0 64 minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot minecraft:redstone minecraft:gold_ingot minecraft:diamond
+sleep 2
+shot engine-wrong-recipe
+recipe 0 -60 0 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+sleep 3
+shot engine-fabrico-work
+look 3.2 -60 1 90 8
+sleep 1
+shot engine-fabrico-close
+look 3.7 -60 3.7 135 7
+engine 0 -60 0 thaumaturge:perditio
+sleep 0.6
+shot engine-morph
+sleep 4
+shot engine-perditio
+engine 0 -60 0 thaumaturge:aqua
+sleep 5
+shot engine-aqua
+engine 0 -60 0 thaumaturge:instrumentum
+sleep 5
+shot engine-instrumentum
+engine 0 -60 0 thaumaturge:terra
+sleep 5
+shot engine-other
+engine 0 -60 0 thaumaturge:fabrico
+sleep 5
+cmd time set 18000
+sleep 1
+shot engine-night
+look 20 -58 20 135 4
+sleep 1
+shot engine-middle

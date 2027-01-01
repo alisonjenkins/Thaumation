@@ -29,6 +29,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.inventory.ClickType;
@@ -179,6 +180,10 @@ public final class Driver {
             // x y z item, as /give writes items
             case "store" -> store(new BlockPos(Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2])),
                     args.split(" ", 4)[3]);
+            // x y z aspect
+            case "engine" -> onServer(level -> Engines.fill(level, Hands.pos(a, 0), a[3]));
+            // x y z how-many-to-keep nine-items
+            case "recipe" -> onServer(level -> Engines.show(level, Hands.pos(a, 0), Integer.parseInt(a[3]), Arrays.copyOfRange(a, 4, 13)));
             case "set" -> onGame(() -> StormHooks.set(a[0], a[1]));
             case "note" -> {
                 int asked = Naive.asked;
@@ -310,6 +315,21 @@ public final class Driver {
         }
         server.submit(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command)).get();
         frames(3);
+    }
+
+    private interface OnServer {
+        void run(ServerLevel level) throws Exception;
+    }
+
+    private void onServer(OnServer step) throws Exception {
+        MinecraftServer server = mc.getSingleplayerServer();
+        server.submit(() -> {
+            try {
+                step.run(server.overworld());
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        }).get();
     }
 
     private void store(BlockPos pos, String item) throws Exception {
