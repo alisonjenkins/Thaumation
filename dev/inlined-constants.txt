@@ -1,1 +1,2 @@
 net.minecraft.nbt.Tag#TAG_COMPOUND
+net.minecraft.world.level.block.Block#UPDATE_CLIENTS

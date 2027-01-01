@@ -1,12 +1,17 @@
 package thaumation.block;
 
+import com.google.common.math.LongMath;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Clearable;
@@ -27,8 +32,10 @@ import thaumation.storage.Vault;
 public final class EddyHeartBlockEntity extends BlockEntity implements Clearable {
     /** A new block reaches clients up to a tick after it is placed; items sent earlier would be lost. */
     private static final int SYNC_DELAY_TICKS = 2;
+    private static final int MOORING_CHECK_TICKS = 20;
 
     private final StormContents contents = new StormContents(this::limits);
+    private final Map<BlockPos, Essence> moorings = new LinkedHashMap<>();
     private boolean packed;
     private boolean sendAll = true;
     private int age;
@@ -45,8 +52,63 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         return contents;
     }
 
-    private Vault.Limits limits() {
-        return new Vault.Limits(Config.HEART_KINDS.get(), Config.HEART_ITEMS.get());
+    public Vault.Limits limits() {
+        return limitsWithout(null);
+    }
+
+    private Vault.Limits limitsWithout(@Nullable BlockPos mooring) {
+        long kinds = Config.HEART_KINDS.get();
+        long items = Config.HEART_ITEMS.get();
+        for (Map.Entry<BlockPos, Essence> line : moorings.entrySet()) {
+            if (line.getKey().equals(mooring)) {
+                continue;
+            }
+            if (line.getValue() == Essence.ORDO) {
+                kinds += Config.MOORING_KINDS.get();
+            } else if (line.getValue() == Essence.VACUOS) {
+                items = LongMath.saturatedAdd(items, Config.MOORING_ITEMS.get());
+            }
+        }
+        return new Vault.Limits((int) Math.min(kinds, StormContents.MAX_KINDS), items);
+    }
+
+    /** False if it has no line to spare. */
+    boolean tie(BlockPos mooring, Essence gives) {
+        if (!moorings.containsKey(mooring) && moorings.size() >= Config.MOORINGS.get()) {
+            return false;
+        }
+        moorings.put(mooring.immutable(), gives);
+        setChanged();
+        return true;
+    }
+
+    /** False if it has no line to this Mooring. */
+    boolean keep(BlockPos mooring, Essence gives) {
+        Essence before = moorings.get(mooring);
+        if (before != null && before != gives) {
+            moorings.put(mooring.immutable(), gives);
+            setChanged();
+        }
+        return before != null;
+    }
+
+    void untie(BlockPos mooring) {
+        if (moorings.remove(mooring) != null) {
+            setChanged();
+        }
+    }
+
+    boolean needs(BlockPos mooring) {
+        Vault.Limits without = limitsWithout(mooring);
+        return contents.vault().kinds() > without.kinds() || contents.vault().total() > without.items();
+    }
+
+    /** A Mooring in a chunk that is not loaded still counts. */
+    private void dropLostMoorings() {
+        if (moorings.keySet().removeIf(pos -> level.isLoaded(pos)
+                && !(level.getBlockEntity(pos) instanceof BrassMooringBlockEntity mooring && worldPosition.equals(mooring.heart())))) {
+            setChanged();
+        }
     }
 
     /** Returns what did not fit. */
@@ -95,6 +157,9 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         if (++storm.age < SYNC_DELAY_TICKS) {
             return;
         }
+        if (storm.age % MOORING_CHECK_TICKS == 0) {
+            storm.dropLostMoorings();
+        }
         Vault.Changes<ItemKey> changes = storm.contents.vault().drainChanges();
         boolean full = storm.sendAll;
         if (full) {
@@ -137,6 +202,12 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         contents.load(tag, registries);
+        moorings.clear();
+        for (Tag line : tag.getList("moorings", Tag.TAG_COMPOUND)) {
+            CompoundTag mooring = (CompoundTag) line;
+            NbtUtils.readBlockPos(mooring, "pos").ifPresent(pos ->
+                    moorings.put(pos, Essence.CODEC.byName(mooring.getString("essence"), Essence.NONE)));
+        }
         sendAll = true;
     }
 
@@ -144,6 +215,14 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         contents.save(tag, registries);
+        ListTag lines = new ListTag();
+        moorings.forEach((pos, essence) -> {
+            CompoundTag mooring = new CompoundTag();
+            mooring.put("pos", NbtUtils.writeBlockPos(pos));
+            mooring.putString("essence", essence.getSerializedName());
+            lines.add(mooring);
+        });
+        tag.put("moorings", lines);
     }
 
     @Override

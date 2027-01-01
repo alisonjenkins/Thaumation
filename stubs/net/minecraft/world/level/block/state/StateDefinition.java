@@ -1,0 +1,7 @@
+package net.minecraft.world.level.block.state;
+
+public class StateDefinition<O, S extends net.minecraft.world.level.block.state.StateHolder<O, S>> {
+    public static class Builder<O, S extends net.minecraft.world.level.block.state.StateHolder<O, S>> {
+        public net.minecraft.world.level.block.state.StateDefinition.Builder<O, S> add(net.minecraft.world.level.block.state.properties.Property<?>... a0) { throw new AssertionError(); }
+    }
+}

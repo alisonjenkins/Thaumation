@@ -64,6 +64,11 @@ def glass(x, y):
     return (206, 236, 232, 190) if edge else (206, 236, 232, 70 if (x + y) % 9 == 2 else 26)
 
 
+def essence(colour):
+    """Slow bands of light and dark, as if it were turning."""
+    return lambda x, y: shade(colour, 1 + 0.14 * math.sin((x + 2 * y) * math.pi / 8) + random.uniform(-0.03, 0.03), 225)
+
+
 def heart(x, y):
     """A brass ring around a spiral cut into dark wood."""
     dx, dy = x - 7.5, y - 7.5
@@ -120,7 +125,7 @@ def eddy_heart():
                          "crystal": "crystal"}, parts)
 
 
-def brass_mooring():
+def brass_mooring(name="brass_mooring", essence=None, level=0):
     parts = [
         box([2, 0, 2], [14, 2, 14], "wood"),
         box([4, 2, 4], [12, 3, 12], "brass"),
@@ -129,15 +134,25 @@ def brass_mooring():
         box([6, 12, 6], [10, 13, 10], "brass"),
         box([7, 13, 7], [9, 16, 9], "crystal", "up north south east west", turn=([8, 13, 8], "y", 45), shade_=False),
     ]
+    if essence:
+        parts.append(box([5, 3, 5], [11, 3 + 2 * level - 0.1, 11], "essence", "up north south east west"))
     for x in (3.5, 11):
         for z in (3.5, 11):
             parts.append(box([x, 2, z], [x + 1.5, 12.5, z + 1.5], "brass"))
-    model("brass_mooring", {"particle": "brass", "wood": "arcane_wood", "brass": "brass", "glass": "mooring_glass",
-                            "crystal": "crystal"}, parts, render_type="minecraft:translucent")
+    model(name, {"particle": "brass", "wood": "arcane_wood", "brass": "brass", "glass": "mooring_glass",
+                 "crystal": "crystal", **({"essence": f"essence_{essence}"} if essence else {})}, parts, render_type="minecraft:translucent")
 
 
 for texture, paint in {"brass": brass, "arcane_wood": wood, "crystal": crystal, "mooring_glass": glass,
-                       "eddy_heart_top": heart}.items():
+                       "eddy_heart_top": heart, "essence_ordo": essence((214, 212, 236)),
+                       "essence_vacuos": essence((92, 84, 112))}.items():
     write_png(texture, paint)
 eddy_heart()
 brass_mooring()
+for kind in ("ordo", "vacuos"):
+    for height in range(1, 5):
+        brass_mooring(f"brass_mooring_{kind}_{height}", kind, height)
+variants = {f"essence={kind},level={height}": {"model": "thaumation:block/brass_mooring" + (
+    "" if kind == "none" or height == 0 else f"_{kind}_{height}")}
+            for kind in ("none", "ordo", "vacuos") for height in range(5)}
+(ASSETS / "blockstates/brass_mooring.json").write_text(json.dumps({"variants": variants}, indent=2) + "\n")

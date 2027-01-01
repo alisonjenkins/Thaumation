@@ -324,7 +324,7 @@ public final class StorageTests {
         h.succeed();
     }
 
-    private static ItemStack named(Item item, int name) {
+    static ItemStack named(Item item, int name) {
         ItemStack stack = new ItemStack(item);
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("n" + name));
         return stack;
@@ -346,7 +346,7 @@ public final class StorageTests {
     }
 
     /** The framework's own mock players have no connection, and Curios sends them packets. */
-    private static ServerPlayer player(GameTestHelper h, GameType mode) {
+    static ServerPlayer player(GameTestHelper h, GameType mode) {
         ServerPlayer player = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "tester"));
         player.setGameMode(mode);
         return player;
@@ -382,7 +382,7 @@ public final class StorageTests {
         return counts;
     }
 
-    private static void equal(GameTestHelper h, Object expected, Object actual) {
+    static void equal(GameTestHelper h, Object expected, Object actual) {
         h.assertTrue(expected.equals(actual), expected instanceof Map<?, ?> m
                 ? "contents differ: " + m.size() + " kinds expected, " + ((Map<?, ?>) actual).size() + " found"
                 : "expected " + expected + " but got " + actual);

@@ -18,4 +18,5 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public static net.minecraft.world.item.ItemStack EMPTY;
     public void applyComponents(net.minecraft.core.component.DataComponentMap a0) { throw new AssertionError(); }
     public void applyComponents(net.minecraft.core.component.DataComponentPatch a0) { throw new AssertionError(); }
+    public void shrink(int a0) { throw new AssertionError(); }
 }
