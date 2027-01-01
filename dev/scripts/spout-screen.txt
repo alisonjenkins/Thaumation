@@ -1,0 +1,30 @@
+# A Spout's screen, used as a player uses it. The pictures are for looking at.
+world spout-screen new
+cmd gamemode creative @a
+cmd gamerule doDaylightCycle false
+cmd setblock 0 -60 0 thaumation:eddy_heart
+jar 0 -61 0 thaumaturge:motus
+cmd setblock 4 -58 0 thaumation:stream_ring
+cmd setblock 7 -60 0 minecraft:chest[facing=west]
+store 0 -60 0 minecraft:amethyst_shard 500
+spout 6 -60 0 east keep 64 minecraft:amethyst_shard
+link 0 -60 0 4 -58 0 6 -60 0
+cmd give @a minecraft:redstone 20
+cmd give @a minecraft:iron_ingot 20
+look 4.5 -60 2.5 215 30
+sleep 4
+use 6 -60 0
+expect screen SpoutScreen
+frames 10
+shot 1-keep
+close
+spout 6 -60 0 east welcome 0 @thaumaturge:metallum minecraft:redstone
+use 6 -60 0
+frames 10
+shot 2-welcome
+close
+spout 6 -60 0 east draw 0
+use 6 -60 0
+frames 10
+shot 3-draw
+close

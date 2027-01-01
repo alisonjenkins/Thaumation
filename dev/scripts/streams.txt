@@ -1,0 +1,61 @@
+# Streams, Rings and Spouts at work, by day and night, without a pack and with each pack that matters.
+world streams new
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd weather clear
+cmd time set 3000
+cmd fill -14 -61 -14 14 -61 14 minecraft:polished_andesite
+cmd fill -14 -60 -14 14 -52 -14 minecraft:stone_bricks
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd gamemode creative @a
+jar 0 -61 0 thaumaturge:motus
+cmd setblock 0 -56 -6 thaumation:stream_ring
+cmd setblock 6 -56 -6 thaumation:stream_ring
+cmd setblock -6 -57 -4 thaumation:stream_ring
+cmd setblock 10 -60 -6 minecraft:chest[facing=west]
+cmd setblock -10 -60 -4 minecraft:chest[facing=south]
+cmd setblock 1 -60 -10 minecraft:chest[facing=south]
+cmd setblock -6 -60 2 minecraft:barrel
+cmd thaumation fill 0 -60 0 60
+store 0 -60 0 minecraft:amethyst_shard 2200
+store 0 -60 0 minecraft:gold_ingot 2200
+store 0 -60 0 minecraft:redstone 1700
+stock 10 -60 -6 minecraft:emerald 1728
+spout 9 -60 -6 east draw 0 minecraft:emerald
+spout -9 -60 -4 west keep 1700 minecraft:amethyst_shard minecraft:gold_ingot
+spout 0 -60 -10 east welcome 0 minecraft:redstone
+spout -6 -59 2 down keep 1728 minecraft:gold_ingot
+link 0 -60 0 0 -56 -6 6 -56 -6 9 -60 -6
+link 0 -60 0 -6 -57 -4 -9 -60 -4
+link 0 -56 -6 0 -60 -10
+link -6 -57 -4 -6 -59 2
+cmd gamemode spectator @a
+look 7 -54 9 150 22
+sleep 5
+why 9 -60 -6
+why -9 -60 -4
+why 0 -60 -10
+why -6 -59 2
+shot day-wide
+look 9 -58 -2 180 15
+frames 10
+shot day-draw
+look -6 -58 0 125 20
+frames 10
+shot day-keep
+look 3 -55 -2 135 10
+frames 10
+shot day-ring
+look 7 -54 9 150 22
+cmd time set 18000
+sleep 2
+shot night-wide
+cmd time set 3000
+set broken true
+frames 20
+shot plain-wide
+look 9 -58 -2 180 15
+frames 10
+shot plain-draw
+set broken false

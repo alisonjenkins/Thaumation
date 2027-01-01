@@ -177,7 +177,7 @@ public final class Driver {
                 Thread.sleep((long) (Double.parseDouble(a[1]) * 1000));
                 onGame(() -> bench.finish(out.resolve("bench.csv")));
             }
-            // x y z item, as /give writes items
+            // x y z item, or item and count, as /give writes them
             case "store" -> store(new BlockPos(Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2])),
                     args.split(" ", 4)[3]);
             // x y z aspect
@@ -192,6 +192,14 @@ public final class Driver {
             case "scan" -> onServer(level -> Breezes.time(level, Hands.pos(a, 0)));
             // x y z item count, through the way in that other mods use
             case "stock" -> onServer(level -> Breezes.stock(level, Hands.pos(a, 0), a[3], Integer.parseInt(a[4])));
+            // x y z aspect
+            case "jar" -> onServer(level -> Flows.jar(level, Hands.pos(a, 0), a[3]));
+            // x y z facing sigil amount choices..., an aspect having "@" before it
+            case "spout" -> onServer(level -> Flows.spout(level, Hands.pos(a, 0), Arrays.copyOfRange(a, 3, a.length)));
+            // x y z, writes what the Spout there waits for
+            case "why" -> onServer(level -> Flows.why(level, Hands.pos(a, 0)));
+            // x y z x y z ..., each joined to the next
+            case "link" -> onServer(level -> Flows.join(level, a));
             // x y z; "expect same x y z true" then tells whether anything about that block has changed
             case "remember" -> onServer(level -> Breezes.remember(level, Hands.pos(a, 0)));
             // x z; gives the chunk there to a team of nobody, in a game with FTB Chunks
@@ -352,8 +360,11 @@ public final class Driver {
         MinecraftServer server = mc.getSingleplayerServer();
         server.submit(() -> {
             try {
-                var parsed = new ItemParser(server.registryAccess()).parse(new StringReader(item));
-                ItemStack stack = new ItemInput(parsed.item(), parsed.components()).createItemStack(1, false);
+                StringReader reader = new StringReader(item);
+                var parsed = new ItemParser(server.registryAccess()).parse(reader);
+                reader.skipWhitespace();
+                int count = reader.canRead() ? reader.readInt() : 1;
+                ItemStack stack = new ItemInput(parsed.item(), parsed.components()).createItemStack(count, false);
                 EddyHeartBlockEntity storm = (EddyHeartBlockEntity) server.overworld().getBlockEntity(pos);
                 if (!storm.insert(stack).isEmpty()) {
                     throw new IllegalStateException("storm refused " + item);
