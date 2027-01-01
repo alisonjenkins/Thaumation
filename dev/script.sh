@@ -8,6 +8,6 @@ name=$(basename "$1" .txt)
 out=$THAUMATION_WORK/out/$run-$name
 mkdir -p "$out"
 rm -f "${out:?}"/*.png "${out:?}/bench.csv"
-"$here/headless.sh" "$here/game.sh" "$run" -Xmx4G "-Dthaumation.script=$(realpath "$1")" "-Dthaumation.out=$out" > "$out/game.log" 2>&1 || echo "the game exited with $?"
+"$here/headless.sh" "$here/game.sh" "$run" "-Xmx${THAUMATION_HEAP:-4G}" "-Dthaumation.script=$(realpath "$1")" "-Dthaumation.out=$out" > "$out/game.log" 2>&1 || echo "the game exited with $?"
 grep -E "SCRIPT|thaumation.*(ERROR|WARN)|OpenGL debug|Exception|Caused by" "$out/game.log" | cut -c1-300 || true
 grep -q "SCRIPT done, 0 failures" "$out/game.log"
