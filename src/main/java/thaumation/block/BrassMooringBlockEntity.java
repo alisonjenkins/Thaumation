@@ -2,11 +2,9 @@ package thaumation.block;
 
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
-import com.leclowndu93150.thaumaturge.api.essentia.EssentiaAccess;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaPull;
 import com.leclowndu93150.thaumaturge.api.essentia.IAspectQuery;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaConduit;
-import com.leclowndu93150.thaumaturge.api.essentia.EssentiaTransfer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -31,10 +29,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import thaumation.Config;
 import thaumation.Thaumation;
+import thaumation.essentia.Essentia;
 
 public final class BrassMooringBlockEntity extends BlockEntity implements IEssentiaConduit, IAspectQuery {
-    /** As hard as Thaumaturge's own machines pull. */
-    private static final int PULL = 128;
     /** Until it has tasted one, it calls for each essence in turn, long enough for the call to cross a run of tubes. */
     private static final int CALL_TICKS = 100;
     private static final int MOOR_TICKS = 20;
@@ -100,7 +97,7 @@ public final class BrassMooringBlockEntity extends BlockEntity implements IEssen
             mooring.moor();
         }
         if (mooring.heart != null && !mooring.full()) {
-            mooring.drinkFromNeighbours();
+            Essentia.draw(level, pos, mooring, mooring::drinks);
         }
         if (mooring.changed && Math.floorMod(time, SHOW_TICKS) == 0) {
             mooring.show();
@@ -108,24 +105,6 @@ public final class BrassMooringBlockEntity extends BlockEntity implements IEssen
     }
 
     /** Tubes and jars never push, so whoever wants essentia has to draw it. */
-    private void drinkFromNeighbours() {
-        for (Direction side : Direction.values()) {
-            BlockPos next = worldPosition.relative(side);
-            if (!connectsOn(side) || !level.isLoaded(next)) {
-                continue;
-            }
-            Direction theirs = side.getOpposite();
-            IEssentiaConduit from = EssentiaAccess.conduit(level, next, theirs);
-            if (from == null || !from.connectsOn(theirs) || from.pull(theirs).strength() >= PULL || from.pullThreshold() > PULL) {
-                continue;
-            }
-            Holder<IAspect> offered = from.heldAspect(theirs);
-            if (drinks(offered)) {
-                EssentiaTransfer.transfer(from, theirs, this, side, offered, 1, false);
-            }
-        }
-    }
-
     private void show() {
         changed = false;
         int height = full() ? BrassMooringBlock.FULL : Mth.clamp(
@@ -250,7 +229,7 @@ public final class BrassMooringBlockEntity extends BlockEntity implements IEssen
         }
         Essence wanted = drunk.essence() != Essence.NONE ? drunk.essence()
                 : level.getGameTime() / CALL_TICKS % 2 == 0 ? Essence.ORDO : Essence.VACUOS;
-        return EssentiaPull.of(wanted.aspect(level), PULL);
+        return EssentiaPull.of(wanted.aspect(level), Essentia.PULL);
     }
 
     @Override

@@ -1,7 +1,6 @@
 package thaumation.block;
 
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
-import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaTransferFeedback;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaItemStorage;
 import com.leclowndu93150.thaumaturge.api.essentia.ItemEssentiaTransferResult;
@@ -36,6 +35,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import thaumation.Thaumation;
+import thaumation.essentia.Essentia;
 
 public final class BrassMooringBlock extends TetheredBlock {
     public static final EnumProperty<Essence> ESSENCE = EnumProperty.create("essence", Essence.class);
@@ -98,7 +98,7 @@ public final class BrassMooringBlock extends TetheredBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack one = stack.copyWithCount(1);
-        IEssentiaItemStorage vessel = stack.isEmpty() ? null : one.getCapability(EssentiaCapabilities.ITEM_STORAGE);
+        IEssentiaItemStorage vessel = Essentia.vessel(one);
         if (vessel == null || vessel.contents().totalAmount() <= 0 || !(level.getBlockEntity(pos) instanceof BrassMooringBlockEntity mooring)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -115,7 +115,7 @@ public final class BrassMooringBlock extends TetheredBlock {
                 ItemEssentiaTransferResult poured = vessel.extract(held.aspect(), Math.min(held.amount(), mooring.room()));
                 mooring.drink(held.aspect(), poured.amountMoved());
                 if (poured.amountMoved() > 0) {
-                    replaceOne(player, hand, stack, poured.resultingStack());
+                    Essentia.replaceOne(player, hand, stack, poured.resultingStack());
                     EssentiaTransferFeedback.playDrain(player, poured.resultingStack(), poured.amountMoved());
                 }
                 problem = mooring.status();
@@ -124,15 +124,6 @@ public final class BrassMooringBlock extends TetheredBlock {
         }
         player.displayClientMessage(problem, true);
         return ItemInteractionResult.CONSUME;
-    }
-
-    private static void replaceOne(Player player, InteractionHand hand, ItemStack stack, ItemStack with) {
-        if (stack.getCount() == 1) {
-            player.setItemInHand(hand, with);
-        } else {
-            stack.shrink(1);
-            player.getInventory().placeItemBackInInventory(with);
-        }
     }
 
     @Override
