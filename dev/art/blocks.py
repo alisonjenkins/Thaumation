@@ -1,4 +1,4 @@
-"""Original textures and models for the Eddy Heart and the Brass Mooring.
+"""Original textures and models for the blocks. The Engine's moving parts are drawn by EngineRenderer.
 usage, from the repository root inside `nix develop`: python3 dev/art/blocks.py"""
 import json, math, random, struct, zlib
 from pathlib import Path
@@ -31,6 +31,7 @@ def shade(colour, k, alpha=255):
 
 
 BRASS, WOOD, TEAL = (198, 148, 66), (92, 62, 84), (70, 196, 204)
+OLD_BRASS, STONE = (150, 112, 62), (100, 118, 110)
 
 
 def brass(x, y):
@@ -64,6 +65,29 @@ def glass(x, y):
     return (206, 236, 232, 190) if edge else (206, 236, 232, 70 if (x + y) % 9 == 2 else 26)
 
 
+def old_brass(x, y):
+    """Brass left to darken, with worn edges."""
+    k = 0.9 + 0.12 * math.sin(x * 0.9 - y * 1.4) + random.uniform(-0.07, 0.07)
+    if x in (0, 15) or y in (0, 15):
+        k = 1.15 if x == 0 or y == 0 else 0.68
+    return shade(OLD_BRASS, k)
+
+
+def engine_stone(x, y):
+    """Dressed stone: two courses of blocks with a chiselled edge."""
+    k = 0.96 + 0.06 * math.sin(x * 1.1 + y * 0.7) + random.uniform(-0.07, 0.07)
+    if y % 8 == 7 or x == (3 if y < 8 else 11):
+        k = 0.66
+    elif y % 8 == 0:
+        k *= 1.14
+    return shade(STONE, k)
+
+
+def engine_window(x, y):
+    """Smoked glass, for the wheels to turn in front of."""
+    return shade((46, 38, 44), 0.9 + 0.25 * (1 - (x + y) / 30) + random.uniform(-0.05, 0.05))
+
+
 def essence(colour):
     """Slow bands of light and dark, as if it were turning."""
     return lambda x, y: shade(colour, 1 + 0.14 * math.sin((x + 2 * y) * math.pi / 8) + random.uniform(-0.03, 0.03), 225)
@@ -83,14 +107,14 @@ def heart(x, y):
     return shade(TEAL, 0.25 + 0.75 * max(0, arm) * (1.2 - r / 8))
 
 
-def box(a, b, texture, faces="up down north south east west", uv=None, turn=None, shade_=True):
+def box(a, b, texture, faces="up down north south east west", uv=None, turn=None, shade_=True, cull=True):
     sides = {}
     for f in faces.split():
         u, v = {"up": (0, 2), "down": (0, 2), "north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1)}[f]
         w, h = min(16, abs(b[u] - a[u])), min(16, abs(b[v] - a[v]))
         sides[f] = {"texture": f"#{texture}", "uv": uv or ([0, 0, 16, 16] if texture == "crystal" else [a[u] % 16, 0, a[u] % 16 + w, h] if a[u] % 16 + w <= 16 else [0, 0, w, h])}
         edge = {"up": (1, 16, b), "down": (1, 0, a), "north": (2, 0, a), "south": (2, 16, b), "east": (0, 16, b), "west": (0, 0, a)}[f]
-        if edge[2][edge[0]] == edge[1]:
+        if cull and edge[2][edge[0]] == edge[1]:
             sides[f]["cullface"] = f
     out = {"from": a, "to": b, "faces": sides}
     if turn:
@@ -125,6 +149,95 @@ def eddy_heart():
                          "crystal": "crystal"}, parts)
 
 
+def quartered(half, y0, y1, texture):
+    """A slab around the middle of the Engine, cut in four so that the texture keeps its size."""
+    return [box([16 - half if west else 16, y0, 16 - half if north else 16],
+                [16 if west else 16 + half, y1, 16 if north else 16 + half], texture, cull=False,
+                faces=f"up down {'north' if north else 'south'} {'west' if west else 'east'}")
+            for west in (True, False) for north in (True, False)]
+
+
+def octagon(apothem, y0, y1, texture, faces="up north south east west"):
+    """Four crossed boxes, each a little lower than the last so that their tops never fight."""
+    side = round(apothem * math.tan(math.pi / 8), 2)
+    parts = []
+    for i, (x, z, angle) in enumerate(((apothem, side, 0), (side, apothem, 0), (apothem, side, 45), (side, apothem, 45))):
+        ends = "east west" if x > z else "north south"
+        kept = " ".join(f for f in faces.split() if f in ("up", "down") or f in ends)
+        parts.append(box([round(16 - x, 2), y0, round(16 - z, 2)], [round(16 + x, 2), round(y1 - 0.04 * i, 2), round(16 + z, 2)],
+                         texture, kept, turn=([16, 0, 16], "y", angle) if angle else None, cull=False))
+    return parts
+
+
+def around(x0, x1, y0, y1, width, texture):
+    """One upright on each of the octagon's eight corners."""
+    parts = []
+    for angle in (-22.5, 22.5):
+        for a, b in (([16 + x0, y0, 16 - width], [16 + x1, y1, 16 + width]), ([16 - x1, y0, 16 - width], [16 - x0, y1, 16 + width]),
+                     ([16 - width, y0, 16 + x0], [16 + width, y1, 16 + x1]), ([16 - width, y0, 16 - x1], [16 + width, y1, 16 - x0])):
+            parts.append(box(a, b, texture, turn=([16, 0, 16], "y", angle), cull=False))
+    return parts
+
+
+def engine_base():
+    """What never moves. Sixteen to a block, with the middle of the Engine at 16, 16."""
+    parts = quartered(15.5, 0, 2.25, "stone") + quartered(14.7, 2.25, 4.2, "stone")
+    for x in (0.5, 29.25):
+        for z in (0.5, 29.25):
+            parts.append(box([x, 0, z], [x + 2.25, 4.8, z + 2.25], "brass", cull=False))
+    parts += octagon(11.2, 4.2, 12, "wood", "north south east west")
+    parts += octagon(11.7, 4.2, 5.2, "brass") + octagon(11.5, 11.4, 12.4, "brass") + octagon(10.2, 12.4, 13.9, "old")
+    parts += around(11.4, 12.5, 5.2, 11.4, 0.4, "brass")
+    for z0, z1, face in ((27.2, 27.5, "south"), (4.5, 4.8, "north")):
+        parts.append(box([12.2, 5.7, z0], [19.8, 10.6, z1], "window", f"{face} up down east west", uv=[0, 0, 16, 10], cull=False))
+    for z in (8, 24):
+        for x0, x1, rim0, rim1 in ((0.6, 9, 0, 1.4), (23, 31.4, 30.6, 32)):
+            parts.append(box([x0, 6.2, z - 1.8], [x1, 9.8, z + 1.8], "old", cull=False))
+            parts.append(box([rim0, 5.2, z - 2.8], [rim1, 10.8, z + 2.8], "brass", cull=False))
+    for z, turn in ((29, 45), (3, -45)):
+        x = 3
+        parts.append(box([x - 2.4, 4.2, z - 2.4], [x + 2.4, 5, z + 2.4], "brass", cull=False))
+        parts.append(box([x - 2.1, 12, z - 2.1], [x + 2.1, 12.9, z + 2.1], "brass", cull=False))
+        parts.append(box([x - 0.5, 12.9, z - 0.5], [x + 0.5, 14.6, z + 0.5], "old", cull=False))
+        parts.append(box([x - 0.5, 14.4, z - 0.5], [x + 8.5, 15.2, z + 0.5], "old", turn=([x, 14, z], "y", turn), cull=False))
+    parts.append(box([27, 4.2, 27], [31, 5.5, 31], "brass", cull=False))
+    parts.append(box([28.7, 5.5, 28.7], [29.3, 14.5, 29.3], "old", cull=False))
+    parts.append(box([28.4, 14.5, 28.4], [29.6, 15.7, 29.6], "brass", cull=False))
+    return parts
+
+
+ENGINE_TEXTURES = {"particle": "brass", "stone": "engine_stone", "wood": "arcane_wood", "brass": "brass", "old": "old_brass",
+                   "window": "engine_window"}
+
+
+def essentia_engine():
+    model("essentia_engine", ENGINE_TEXTURES, engine_base())
+    folded = octagon(7.5, 13.9, 15.2, "brass")
+    for angle in (0, 45):
+        for a, b in (([21, 15, 14.5], [22, 27, 17.5]), ([10, 15, 14.5], [11, 27, 17.5]), ([14.5, 15, 21], [17.5, 27, 22]), ([14.5, 15, 10], [17.5, 27, 11])):
+            folded.append(box(a, b, "brass" if angle else "old", turn=([16, 0, 16], "y", angle) if angle else None, cull=False))
+    folded.append(box([13.5, 20, 13.5], [18.5, 25, 18.5], "crystal", "up north south east west", shade_=False))
+    view = {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.31, 0.31, 0.31]}
+    hand = {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.19, 0.19, 0.19]}
+    first = {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.2, 0.2, 0.2]}
+    # Items turn about the middle of one block, so move the two blocks' middle there.
+    model("essentia_engine_item", {**ENGINE_TEXTURES, "crystal": "crystal"}, [moved(part) for part in engine_base() + folded],
+          display={"gui": view, "ground": {"translation": [0, 3, 0], "scale": [0.13, 0.13, 0.13]}, "fixed": {"scale": [0.25, 0.25, 0.25]},
+                   "thirdperson_righthand": hand, "firstperson_righthand": first, "firstperson_lefthand": first})
+    (ASSETS / "blockstates/essentia_engine.json").write_text('{ "variants": { "": { "model": "thaumation:block/essentia_engine" } } }\n')
+    (ASSETS / "models/item/essentia_engine.json").write_text('{ "parent": "thaumation:block/essentia_engine_item" }\n')
+
+
+def moved(part):
+    def shift(at):
+        return [round(at[0] - 8, 2), round(at[1] - 5, 2), round(at[2] - 8, 2)]
+
+    out = {**part, "from": shift(part["from"]), "to": shift(part["to"])}
+    if "rotation" in out:
+        out["rotation"] = {**out["rotation"], "origin": shift(out["rotation"]["origin"])}
+    return out
+
+
 def brass_mooring(name="brass_mooring", essence=None, level=0):
     parts = [
         box([2, 0, 2], [14, 2, 14], "wood"),
@@ -144,10 +257,12 @@ def brass_mooring(name="brass_mooring", essence=None, level=0):
 
 
 for texture, paint in {"brass": brass, "arcane_wood": wood, "crystal": crystal, "mooring_glass": glass,
-                       "eddy_heart_top": heart, "essence_ordo": essence((214, 212, 236)),
+                       "eddy_heart_top": heart, "old_brass": old_brass, "engine_stone": engine_stone, "engine_window": engine_window,
+                       "essence_ordo": essence((214, 212, 236)),
                        "essence_vacuos": essence((92, 84, 112))}.items():
     write_png(texture, paint)
 eddy_heart()
+essentia_engine()
 brass_mooring()
 for kind in ("ordo", "vacuos"):
     for height in range(1, 5):
