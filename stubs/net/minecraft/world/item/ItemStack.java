@@ -4,6 +4,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public <T> T remove(net.minecraft.core.component.DataComponentType<? extends T> a0) { throw new AssertionError(); }
     public <T> T set(net.minecraft.core.component.DataComponentType<? super T> a0, T a1) { throw new AssertionError(); }
     public ItemStack(net.minecraft.world.level.ItemLike a0) { }
+    public boolean hasFoil() { throw new AssertionError(); }
     public boolean isEmpty() { throw new AssertionError(); }
     public int getCount() { throw new AssertionError(); }
     public int getMaxStackSize() { throw new AssertionError(); }
