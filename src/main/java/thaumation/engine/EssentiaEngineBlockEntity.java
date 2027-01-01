@@ -33,6 +33,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -65,6 +68,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
     private static final float CRYSTAL_SURCHARGE = 1.25F;
     private static final int BEAT_TICKS = 10;
     private static final int WHOLE_TICKS = 100;
+    private static final int HUM_TICKS = 80;
     private static final int SHOW_TICKS = 4;
 
     final SimpleContainer pattern = new Cells(CELLS);
@@ -111,10 +115,17 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
             }
         }
         engine.work((ServerLevel) level, beat);
+        if (engine.state == EngineState.WRONG_ESSENTIA && Math.floorMod(time, HUM_TICKS) == 0) {
+            engine.sound(SoundEvents.BEACON_AMBIENT, 0.3F, 0.7F);
+        }
         if (engine.changed && Math.floorMod(time, SHOW_TICKS) == 0) {
             engine.changed = false;
             level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
         }
+    }
+
+    private void sound(SoundEvent sound, float volume, float pitch) {
+        level.playSound(null, worldPosition.getX() + 1, worldPosition.getY() + 1.5, worldPosition.getZ() + 1, sound, SoundSource.BLOCKS, volume, pitch);
     }
 
     private void work(ServerLevel level, boolean beat) {
@@ -136,6 +147,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
             progress = 0;
             done++;
             changed = true;
+            sound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.5F, 0.8F);
             AuraHelper.addFlux(level, worldPosition, Config.ENGINE_STRAIN.get().floatValue());
         } else {
             resting = problem.resting();
