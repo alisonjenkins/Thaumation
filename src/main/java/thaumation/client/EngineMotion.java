@@ -3,7 +3,13 @@ package thaumation.client;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import thaumation.Config;
 import thaumation.engine.EngineState;
 import thaumation.engine.EssentiaEngineBlockEntity;
@@ -18,6 +24,8 @@ final class EngineMotion {
     /** Springs stay steady in steps of this length. */
     private static final float SPRING_STEP = 1 / 60F;
     private static final float FOLD_SECONDS = 0.55F;
+    private static final float CRUMB_SECONDS = 0.15F;
+    private static final int SPARKS = 12;
     private static final Map<EssentiaEngineBlockEntity, EngineMotion> ALL = new WeakHashMap<>();
 
     final float[][] arms = new float[ARMS][];
@@ -48,6 +56,10 @@ final class EngineMotion {
     private int done = -1;
     /** Goes from 1 to 0 after something was made. */
     float made;
+    /** What a single thing was last made into. */
+    ItemStack out = ItemStack.EMPTY;
+    private ItemStack coming = ItemStack.EMPTY;
+    private float crumbs;
 
     private EngineMotion(EssentiaEngineBlockEntity engine) {
         shape = EngineShape.of(engine.aspect());
@@ -95,7 +107,12 @@ final class EngineMotion {
         }
         if (done >= 0 && engine.done() != done) {
             made = 1;
+            if (engine.engineWork().single()) {
+                out = coming;
+                crumbs(engine, out, SPARKS);
+            }
         }
+        coming = engine.result();
         done = engine.done();
         made = Math.max(0, made - dt * 1.6F);
         holds = engine.aspect() != null;
@@ -103,6 +120,11 @@ final class EngineMotion {
         fold = Math.max(0, fold - dt);
         boolean folded = fold > 0;
         time += dt;
+        crumbs += runs && engine.engineWork().single() ? dt : 0;
+        if (crumbs > CRUMB_SECONDS) {
+            crumbs = 0;
+            crumbs(engine, engine.input(), 1);
+        }
         speed = near(speed, runs ? 1 : holds ? 0.22F : 0.12F, dt * 2.4F);
         work += dt * speed * 2.6F;
         for (float left = dt; left > 1e-5F; left -= SPRING_STEP) {
@@ -155,6 +177,22 @@ final class EngineMotion {
                 speeds[i][q] += ((to[q] + add[q] - arms[i][q]) * stiff * (1 - 0.05F * i) - speeds[i][q] * damping) * dt;
                 arms[i][q] += speeds[i][q] * dt;
             }
+        }
+    }
+
+    /** Chips fly from what is ground or cut, and drops from what is washed. */
+    private void crumbs(EssentiaEngineBlockEntity engine, ItemStack stack, int count) {
+        Level level = engine.getLevel();
+        if (level == null || stack.isEmpty()) {
+            return;
+        }
+        ParticleOptions crumb = shape == EngineShape.AQUA ? ParticleTypes.SPLASH : new ItemParticleOption(ParticleTypes.ITEM, stack);
+        BlockPos pos = engine.getBlockPos();
+        for (int i = 0; i < count; i++) {
+            float angle = level.random.nextFloat() * Mth.TWO_PI;
+            float push = 0.04F + 0.05F * level.random.nextFloat();
+            level.addParticle(crumb, pos.getX() + 1 + 0.15 * Mth.cos(angle), pos.getY() + itemHeight, pos.getZ() + 1 + 0.15 * Mth.sin(angle),
+                    push * Mth.cos(angle), 0.08, push * Mth.sin(angle));
         }
     }
 

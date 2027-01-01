@@ -28,6 +28,9 @@ import thaumation.engine.EssentiaEngineBlockEntity;
 final class EngineRenderer implements BlockEntityRenderer<EssentiaEngineBlockEntity> {
     private static final int VIEW_DISTANCE = 96;
     private static final double ITEMS_FROM = 40;
+    private static final float ITEM_SIZE = 0.9F;
+    /** The share of the time after the work in which its result is seen. */
+    private static final float SHOWN = 0.6F;
     private static final float ARM_RADIUS = 0.4F;
     private static final float ARM_HEIGHT = 0.95F;
     private static final float CORNER = 0.8125F;
@@ -69,7 +72,9 @@ final class EngineRenderer implements BlockEntityRenderer<EssentiaEngineBlockEnt
         Matrix4f base = pose.last().pose();
         solid(motion, parts, base, buffers.getBuffer(SOLID), above);
         jars(engine, motion, parts, base, buffers.getBuffer(SOLID));
-        if (distance < ITEMS_FROM && !engine.result().isEmpty() && EngineShape.of(engine.aspect()) == EngineShape.FABRICO) {
+        if (distance < ITEMS_FROM && engine.engineWork().single()) {
+            oneItem(engine, motion, pose, buffers, above);
+        } else if (distance < ITEMS_FROM && !engine.result().isEmpty() && EngineShape.of(engine.aspect()) == EngineShape.FABRICO) {
             items(engine, motion, pose, buffers, above);
         }
         glass(motion, parts, base, buffers.getBuffer(GLASS), above);
@@ -227,7 +232,7 @@ final class EngineRenderer implements BlockEntityRenderer<EssentiaEngineBlockEnt
     }
 
     private static void items(EssentiaEngineBlockEntity engine, EngineMotion motion, PoseStack pose, MultiBufferSource buffers, int light) {
-        item(engine, engine.result(), 0, motion.itemHeight - 0.12F, motion.time * 0.8F, 0.75F + 0.35F * motion.made, pose, buffers, light);
+        item(engine, engine.result(), ItemDisplayContext.GROUND, 0, motion.itemHeight - 0.12F, motion.time * 0.8F, 0.75F + 0.35F * motion.made, pose, buffers, light);
         if (engine.state() != EngineState.WORKING) {
             return;
         }
@@ -238,18 +243,35 @@ final class EngineRenderer implements BlockEntityRenderer<EssentiaEngineBlockEnt
             float radius = 0.44F - 0.3F * motion.made;
             pose.pushPose();
             pose.mulPose(Axis.YP.rotation(angle));
-            item(engine, parts.get(i), radius, motion.itemHeight - 0.08F + 0.04F * Mth.sin(motion.time * 2 + i), motion.time, 0.38F, pose, buffers, light);
+            item(engine, parts.get(i), ItemDisplayContext.GROUND, radius, motion.itemHeight - 0.08F + 0.04F * Mth.sin(motion.time * 2 + i), motion.time, 0.38F, pose, buffers, light);
             pose.popPose();
         }
     }
 
-    private static void item(EssentiaEngineBlockEntity engine, ItemStack stack, float x, float y, float turn, float size, PoseStack pose,
+    /** What was made shows for a moment, and then the next thing sinks into its place. */
+    private static void oneItem(EssentiaEngineBlockEntity engine, EngineMotion motion, PoseStack pose, MultiBufferSource buffers, int light) {
+        float age = 1 - motion.made;
+        if (age < SHOWN && !motion.out.isEmpty()) {
+            float size = workSize(motion.out) * Math.min(1, Math.min(age, SHOWN - age) * 7);
+            item(engine, motion.out, ItemDisplayContext.FIXED, 0, motion.itemHeight, motion.time * 0.8F, size, pose, buffers, light);
+        } else if (!engine.input().isEmpty()) {
+            float in = motion.out.isEmpty() ? 1 : (age - SHOWN) / (1 - SHOWN);
+            item(engine, engine.input(), ItemDisplayContext.FIXED, 0, motion.itemHeight + 0.4F * (1 - in) * (1 - in), motion.time * 0.8F, workSize(engine.input()) * in, pose, buffers, light);
+        }
+    }
+
+    /** A piece being worked on shows around the orb, not inside it. */
+    private static float workSize(ItemStack stack) {
+        return Minecraft.getInstance().getItemRenderer().getModel(stack, null, null, 0).isGui3d() ? 1.15F : 0.65F;
+    }
+
+    private static void item(EssentiaEngineBlockEntity engine, ItemStack stack, ItemDisplayContext as, float x, float y, float turn, float size, PoseStack pose,
             MultiBufferSource buffers, int light) {
         pose.pushPose();
         pose.translate(x, y, 0);
         pose.mulPose(Axis.YP.rotation(turn));
         pose.scale(size, size, size);
-        Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers,
+        Minecraft.getInstance().getItemRenderer().renderStatic(stack, as, light, OverlayTexture.NO_OVERLAY, pose, buffers,
                 engine.getLevel(), 0);
         pose.popPose();
     }
