@@ -21,6 +21,12 @@ neoForge {
             client()
             gameDirectory = file("$gameDir/client")
         }
+        // The Nix-built jar from the game folder's mods/, not the Gradle classes.
+        packaged {
+            client()
+            loadedMods = []
+            gameDirectory = file("$gameDir/packaged")
+        }
         server {
             server()
             gameDirectory = file("$gameDir/server")
