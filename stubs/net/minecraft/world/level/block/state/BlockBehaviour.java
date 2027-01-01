@@ -17,6 +17,7 @@ public abstract class BlockBehaviour implements net.minecraft.world.flag.Feature
     public static <B extends net.minecraft.world.level.block.Block> com.mojang.serialization.MapCodec<B> simpleCodec(java.util.function.Function<net.minecraft.world.level.block.state.BlockBehaviour.Properties, B> a0) { throw new AssertionError(); }
     public abstract static class BlockStateBase extends net.minecraft.world.level.block.state.StateHolder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState> {
         public boolean canBeReplaced(net.minecraft.world.item.context.BlockPlaceContext a0) { throw new AssertionError(); }
+        public boolean is(net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> a0) { throw new AssertionError(); }
         public boolean is(net.minecraft.world.level.block.Block a0) { throw new AssertionError(); }
         public boolean isCollisionShapeFullBlock(net.minecraft.world.level.BlockGetter a0, net.minecraft.core.BlockPos a1) { throw new AssertionError(); }
         public boolean isSolidRender(net.minecraft.world.level.BlockGetter a0, net.minecraft.core.BlockPos a1) { throw new AssertionError(); }

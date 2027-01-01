@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:ender_chest",
+    "thaumation:eddy_heart",
+    "thaumation:essentia_engine",
+    { "id": "#c:chests/ender", "required": false },
+    { "id": "#lootr:containers", "required": false }
+  ]
+}

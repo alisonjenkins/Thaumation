@@ -2,6 +2,7 @@ package net.minecraft.world.entity;
 
 public abstract class Entity extends net.neoforged.neoforge.attachment.AttachmentHolder implements net.minecraft.network.syncher.SyncedDataHolder, net.minecraft.world.Nameable, net.minecraft.world.level.entity.EntityAccess, net.minecraft.commands.CommandSource, net.minecraft.world.scores.ScoreHolder, net.neoforged.neoforge.common.extensions.IEntityExtension {
     public boolean canTrample(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.core.BlockPos a1, float a2) { throw new AssertionError(); }
+    public boolean isShiftKeyDown() { throw new AssertionError(); }
     public boolean isSpectator() { throw new AssertionError(); }
     public final <T> T setData(net.neoforged.neoforge.attachment.AttachmentType<T> a0, T a1) { throw new AssertionError(); }
     public final boolean isAddedToLevel() { throw new AssertionError(); }
@@ -18,4 +19,5 @@ public abstract class Entity extends net.neoforged.neoforge.attachment.Attachmen
     public void onAddedToLevel() { throw new AssertionError(); }
     public void onRemovedFromLevel() { throw new AssertionError(); }
     public void revive() { throw new AssertionError(); }
+    public void setShiftKeyDown(boolean a0) { throw new AssertionError(); }
 }

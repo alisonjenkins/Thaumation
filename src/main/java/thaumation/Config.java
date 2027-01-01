@@ -26,6 +26,8 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue ENGINE_VIS_STOP;
     public static final ModConfigSpec.DoubleValue ENGINE_VIS_START;
     public static final ModConfigSpec.DoubleValue ENGINE_SPILL;
+    public static final ModConfigSpec.IntValue ZEPHYR_REACH;
+    public static final ModConfigSpec.IntValue ZEPHYR_CHESTS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -64,6 +66,11 @@ public final class Config {
                 .defineInRange("vis_start", 0.25, 0.0, 1.0);
         ENGINE_SPILL = b.comment("Flux for each essentia that runs out when an Engine is emptied or broken")
                 .defineInRange("spill", 0.25, 0.0, 10.0);
+        b.pop().push("zephyr");
+        ZEPHYR_REACH = b.comment("How far a Zephyr can be from the chests that it knows, in blocks")
+                .defineInRange("reach", 8, 1, 32);
+        ZEPHYR_CHESTS = b.comment("Chests that a Zephyr knows. A double chest counts as one")
+                .defineInRange("chests", 16, 1, 256);
         b.pop();
         SPEC = b.build();
     }
