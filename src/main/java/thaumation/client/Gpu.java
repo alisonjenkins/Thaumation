@@ -51,7 +51,6 @@ final class Gpu {
         return array;
     }
 
-    /** Points the bound vertex array at captured vertices, in the order of {@link Capture#INTS}. */
     /** Whether a draw with the present state mixes with what is there. Buffers of whole numbers never do. */
     static boolean blends() {
         int target = GL33C.glGetInteger(GL33C.GL_DRAW_BUFFER0);
@@ -63,6 +62,7 @@ final class Gpu {
         return type != GL33C.GL_INT && type != GL33C.GL_UNSIGNED_INT;
     }
 
+    /** Points the bound vertex array at captured vertices, in the order of {@link Capture#INTS}. */
     private static void attachCaptured(int buffer) {
         GlStateManager._glBindBuffer(GL33C.GL_ARRAY_BUFFER, buffer);
         int stride = Arena.VERTEX_BYTES;
