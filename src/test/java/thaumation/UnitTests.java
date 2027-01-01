@@ -3,11 +3,13 @@ package thaumation;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.Objects;
 import thaumation.storage.VaultTest;
+import thaumation.stream.WebTest;
 
 /** Runs every public static method of the test classes. Needs no game and no test library. */
 public final class UnitTests {
-    private static final List<Class<?>> TESTS = List.of(VaultTest.class);
+    private static final List<Class<?>> TESTS = List.of(VaultTest.class, WebTest.class);
 
     public static void main(String[] args) throws IllegalAccessException {
         int ran = 0;
@@ -34,7 +36,7 @@ public final class UnitTests {
     }
 
     public static void equal(Object expected, Object actual) {
-        if (!expected.equals(actual)) {
+        if (!Objects.equals(expected, actual)) {
             throw new AssertionError("expected " + expected + " but got " + actual);
         }
     }
