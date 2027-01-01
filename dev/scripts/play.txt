@@ -39,6 +39,11 @@ finish
 expect research thaumation:eddy_heart 1
 expect has thaumaturge:hungry_chest 0
 shot 08-heart-plans
+key 262
+sleep 1
+shot 08-heart-plans-more
+key 263
+sleep 1
 # the recipe is behind the bookmark at the right edge of the book
 mouse 645 178 0
 sleep 1
