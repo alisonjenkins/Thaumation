@@ -159,11 +159,11 @@ public final class Driver {
             case "set" -> onGame(() -> StormHooks.set(a[0], a[1]));
             case "note" -> {
                 int asked = Naive.asked;
-                int shadow = Naive.askedForShadow;
+                int shadow = Naive.shadowsWanted;
                 long from = frames;
                 frames(60);
-                LOG.info("SCRIPT note {}, in {} frames drawn {} times and {} times for shadows", StormHooks.describe(),
-                        frames - from, Naive.asked - asked, Naive.askedForShadow - shadow);
+                LOG.info("SCRIPT note {}, in {} frames drawn {} times, with {} shadow passes for entities", StormHooks.describe(),
+                        frames - from, Naive.asked - asked, Naive.shadowsWanted - shadow);
             }
             default -> throw new IllegalArgumentException("unknown step " + name);
         }

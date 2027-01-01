@@ -32,7 +32,7 @@ import visstorm.client.Storms;
 
 /**
  * Stands in for the storm's renderer and can draw the items the plain way, one item renderer call each, to compare
- * speed and looks. Being a renderer itself, it is asked for shadows too, as any other mod's would be.
+ * speed and looks.
  */
 final class Naive implements BlockEntityRenderer<StormBlockEntity> {
     enum Mode {
@@ -50,9 +50,9 @@ final class Naive implements BlockEntityRenderer<StormBlockEntity> {
 
     static Mode mode = Mode.GPU;
 
-    /** How often the game has asked for a storm, for the picture and for shadows. */
+    /** How often the game has asked for a storm, and how often the pack took shadows of entities. */
     static int asked;
-    static int askedForShadow;
+    static int shadowsWanted;
 
     private static final Map<Integer, Vector3f[]> BOXES = new HashMap<>();
 
@@ -83,12 +83,11 @@ final class Naive implements BlockEntityRenderer<StormBlockEntity> {
 
     @Override
     public void render(StormBlockEntity storm, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (ShaderPacks.shadowPass()) {
-            askedForShadow++;
-        } else {
+        boolean shadow = ShaderPacks.shadowPass();
+        if (!shadow) {
             asked++;
         }
-        if (mode == Mode.OFF || mode == Mode.GPU) {
+        if (mode == Mode.OFF || mode == Mode.GPU || shadow) {
             real.render(storm, partialTick, pose, buffers, light, overlay);
             return;
         }
@@ -107,8 +106,12 @@ final class Naive implements BlockEntityRenderer<StormBlockEntity> {
 
     /** The storm casts its shadows from this event, so for a fair picture the plain items do too. */
     static void castShadows(RenderLevelStageEvent event) {
-        if (mode != Mode.TWIN || event.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS
                 || !ShaderPacks.shadowPass() || !ShaderPacks.entityShadows()) {
+            return;
+        }
+        shadowsWanted++;
+        if (mode != Mode.TWIN && mode != Mode.NAIVE) {
             return;
         }
         Vec3 camera = event.getCamera().getPosition();
@@ -118,7 +121,12 @@ final class Naive implements BlockEntityRenderer<StormBlockEntity> {
                 pose.mulPose(event.getModelViewMatrix());
                 Vec3 from = Vec3.atBottomCenterOf(storm.getBlockPos()).subtract(camera);
                 pose.translate(from.x, from.y, from.z);
-                twins(storm, storm.getLevel(), pose, DIRECT);
+                if (mode == Mode.TWIN) {
+                    twins(storm, storm.getLevel(), pose, DIRECT);
+                } else {
+                    BOXES.clear();
+                    rough(storm, storm.getLevel(), pose, DIRECT);
+                }
                 DIRECT.endBatch();
             }
         });

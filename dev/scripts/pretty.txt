@@ -1,0 +1,35 @@
+# Pictures that show the storm well. Needs Iris, cr.zip and photon.zip.
+world pretty
+cmd weather clear
+cmd gamerule doDaylightCycle false
+cmd time set 1000
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+cmd setblock 0 -60 0 minecraft:air
+cmd setblock 0 -60 0 visstorm:storm
+cmd visstorm fill 0 -60 0 1000
+look 10 -57 10 135 -8
+sleep 4
+shaders cr.zip
+cmd time set 1000
+look 10 -57 10 135 -8
+sleep 3
+shot cr-side
+look 8 -46 8 135 48
+sleep 1
+shot cr-above
+cmd time set 12600
+look -9 -58 4 -114 -14
+sleep 2
+shot cr-evening
+shaders photon.zip
+cmd time set 1000
+look 10 -57 10 135 -8
+sleep 3
+shot photon-side
+look 8 -46 8 135 48
+sleep 1
+shot photon-above
+cmd time set 12600
+look -9 -58 4 -114 -14
+sleep 2
+shot photon-evening

@@ -1,0 +1,49 @@
+# What the storm costs under a shader pack that casts its shadows. Needs Iris, cr.zip and cr-noshadow.zip. Run it alone.
+# cr-noshadow.zip is Complementary again, with ENTITY_SHADOW=-1 in cr-noshadow.zip.txt, so that entities cast no shadows.
+world bench
+cmd weather clear
+cmd gamerule doDaylightCycle false
+cmd time set 3000
+cmd fill -12 -61 -12 12 -61 12 minecraft:smooth_stone
+cmd setblock 0 -60 0 minecraft:air
+look 11 -55 11 135 5
+shaders cr.zip
+sleep 4
+bench absent 3
+cmd setblock 0 -60 0 visstorm:storm
+cmd visstorm fill 0 -60 0 250
+sleep 3
+bench gpu-250 3
+set draw naive
+frames 20
+bench naive-250 3
+set draw gpu
+cmd visstorm fill 0 -60 0 1000
+sleep 3
+note
+bench gpu-1000 3
+set draw naive
+frames 20
+bench naive-1000 3
+set draw gpu
+cmd visstorm fill 0 -60 0
+sleep 4
+note
+bench gpu-all 3
+shot gpu-all
+set draw naive
+frames 20
+bench naive-all 3
+shot naive-all
+set draw gpu
+cmd visstorm fill 0 -60 0 5000
+sleep 5
+note
+bench gpu-5000 3
+shaders cr-noshadow.zip
+sleep 4
+note
+bench gpu-5000-noshadow 3
+cmd setblock 0 -60 0 minecraft:air
+sleep 1
+bench absent-noshadow 3
