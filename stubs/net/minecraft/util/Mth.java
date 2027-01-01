@@ -1,10 +1,12 @@
 package net.minecraft.util;
 
 public class Mth {
+    public static double clamp(double a0, double a1, double a2) { throw new AssertionError(); }
     public static final float DEG_TO_RAD = (float) 0.017453292;
     public static final float HALF_PI = (float) 1.5707964;
     public static final float PI = (float) 3.1415927;
     public static final float TWO_PI = (float) 6.2831855;
+    public static float clamp(float a0, float a1, float a2) { throw new AssertionError(); }
     public static float cos(float a0) { throw new AssertionError(); }
     public static float frac(float a0) { throw new AssertionError(); }
     public static float sin(float a0) { throw new AssertionError(); }
