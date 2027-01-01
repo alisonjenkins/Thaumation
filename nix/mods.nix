@@ -1,0 +1,27 @@
+# The other mods, each fetched from its own publisher by hash. None of them is stored in this
+# repository or copied into the Thaumation jar.
+{ lib, fetchurl, linkFarm }:
+let
+  jar = url: hash: fetchurl {
+    inherit url hash;
+    name = lib.replaceStrings [ "%2B" ] [ "+" ] (baseNameOf url);
+  };
+  modrinth = path: jar "https://cdn.modrinth.com/data/${path}";
+
+  # Thaumation does not load without these.
+  required = {
+    thaumaturge = jar "https://mediafilez.forgecdn.net/files/10744/799/thaumaturge-1.21.1-NeoForge-1.2.1.jar"
+      "sha256-KsqGkD2bSjZAZC2yOK5YkZGoTgalcKl3F1104YoFe+g=";
+    curios = modrinth "vvuO3ImH/versions/8lywiRts/curios-neoforge-9.6.1%2B1.21.1.jar"
+      "sha512:da2b98fac6c9c01cddbc37e35392f9ba4ef430b580549297bfbff2f04632d31b63da66f5db281e28bc7828f7a0f31672c0a71008ac8f2f530fe43e78ae0c4bc0";
+    lithostitched = modrinth "XaDC71GB/versions/cZu4cHY3/lithostitched-1.8.1-neoforge-21.1.jar"
+      "sha512:6c02b8b269269d5aa84cb03bf824a1b5d52838e806c2fec8727eb4049925592dac9bb65c996858751fbb722f22ac59c4be09860e1f01e8f7b97c95be3faf7a57";
+  };
+
+  folder = name: mods: linkFarm name (lib.mapAttrs' (mod: lib.nameValuePair "${mod}.jar") mods);
+in
+{
+  # The only one the code is compiled against.
+  inherit (required) thaumaturge;
+  requiredFolder = folder "thaumation-required-mods" required;
+}

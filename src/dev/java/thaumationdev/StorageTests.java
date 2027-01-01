@@ -4,6 +4,8 @@ import io.netty.buffer.Unpooled;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
@@ -35,6 +37,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 import thaumation.StormCommand;
 import thaumation.Thaumation;
@@ -304,12 +307,10 @@ public final class StorageTests {
     }
 
     private static void playerBreaks(GameTestHelper h, GameType mode) {
-        ServerPlayer player = h.makeMockServerPlayerInLevel();
+        ServerPlayer player = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "breaker"));
         player.setGameMode(mode);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
         h.assertTrue(player.gameMode.destroyBlock(h.absolutePos(POS)), "the player could not break it");
-        player.discard();
-        h.getLevel().getServer().getPlayerList().remove(player);
     }
 
     private static ItemStack breakAndCollect(GameTestHelper h, BlockPos pos) {

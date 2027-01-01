@@ -4,6 +4,7 @@ let
   inherit (lib.head modsToml.mods) version;
   jdk = jdk21;
   filename = "thaumation-${version}.jar";
+  mods = callPackage ./nix/mods.nix { };
 in
 stdenvNoCC.mkDerivation {
   pname = "thaumation";
@@ -16,7 +17,8 @@ stdenvNoCC.mkDerivation {
 
   nativeBuildInputs = [ jdk python3 ];
 
-  classpath = lib.concatMapStringsSep ":" toString (callPackage ./nix/compile-jars.nix { });
+  classpath = lib.concatMapStringsSep ":" toString
+    (callPackage ./nix/compile-jars.nix { } ++ [ mods.thaumaturge ]);
 
   buildPhase = ''
     runHook preBuild
@@ -50,11 +52,11 @@ stdenvNoCC.mkDerivation {
 
   passthru = {
     inherit filename;
-    devShell = callPackage ./shell.nix { inherit jdk; };
+    devShell = callPackage ./shell.nix { inherit jdk mods; };
   };
 
   meta = {
-    description = "NeoForge test mod: a storage block whose items fly in a storm";
+    description = "Addon for Thaumaturge: an Eddy Heart keeps your things in a storm you can see";
     license = lib.licenses.unfree;
     platforms = lib.platforms.linux;
   };

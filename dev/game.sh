@@ -18,4 +18,6 @@ case $run in
   *) echo "unknown run: $run" >&2; exit 2 ;;
 esac
 cd "${THAUMATION_GAME:-$THAUMATION_GAME_DIR/$(sed 's/S/-s/' <<<"$run")}"
+mkdir -p mods
+ln -sf "$THAUMATION_MODS"/*.jar mods/
 exec java "@$args/${run}RunVmArgs.txt" "$@" -cp "$classpath" "@$args/${run}RunProgramArgs.txt"

@@ -1,5 +1,5 @@
 # Tools for running thaumation in the real game: `nix develop`.
-{ mkShell, lib, jdk, gradle_8, sway, xwayland, grim, python3, imagemagick
+{ mkShell, lib, jdk, mods, gradle_8, sway, xwayland, grim, python3, imagemagick
 , libGL, glfw3-minecraft, openal, libpulseaudio, udev, flite
 , libx11, libxcursor, libxext, libxrandr, libxxf86vm, libxi, libxinerama }:
 let
@@ -18,6 +18,8 @@ mkShell {
 
   LD_LIBRARY_PATH = lib.makeLibraryPath nativeLibs;
   JAVA_HOME = jdk.home;
+  THAUMATION_MODS = mods.requiredFolder;
+  THAUMATION_COMPILE_MODS = mods.thaumaturge;
 
   # Everything large goes to disk: /tmp may be a small tmpfs.
   shellHook = ''

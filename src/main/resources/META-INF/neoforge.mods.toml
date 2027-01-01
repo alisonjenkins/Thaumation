@@ -7,7 +7,7 @@ modId = "thaumation"
 version = "0.1.0"
 displayName = "Thaumation"
 authors = "Alison Jenkins"
-description = "Test mod: a storage block whose items fly in a storm."
+description = "An addon for Thaumaturge. Catch a little of what is left of the Eldritch maelstrom, and let it keep your things."
 
 [[dependencies.thaumation]]
 modId = "neoforge"
@@ -21,4 +21,11 @@ modId = "minecraft"
 type = "required"
 versionRange = "[1.21.1]"
 ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.thaumation]]
+modId = "thaumaturge"
+type = "required"
+versionRange = "[1.2.1,)"
+ordering = "AFTER"
 side = "BOTH"
