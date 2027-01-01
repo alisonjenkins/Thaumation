@@ -5,6 +5,8 @@ public class BlockPos extends net.minecraft.core.Vec3i {
     public net.minecraft.core.BlockPos above() { throw new AssertionError(); }
     public net.minecraft.core.BlockPos above(int a0) { throw new AssertionError(); }
     public net.minecraft.core.BlockPos immutable() { throw new AssertionError(); }
+    public net.minecraft.core.BlockPos offset(int a0, int a1, int a2) { throw new AssertionError(); }
     public net.minecraft.core.BlockPos relative(net.minecraft.core.Direction a0) { throw new AssertionError(); }
+    public static net.minecraft.core.BlockPos containing(net.minecraft.core.Position a0) { throw new AssertionError(); }
     public static net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.core.BlockPos> STREAM_CODEC;
 }

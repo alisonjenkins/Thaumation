@@ -9,6 +9,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public int getCount() { throw new AssertionError(); }
     public int getMaxStackSize() { throw new AssertionError(); }
     public java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> getTooltipImage() { throw new AssertionError(); }
+    public net.minecraft.nbt.Tag saveOptional(net.minecraft.core.HolderLookup.Provider a0) { throw new AssertionError(); }
     public net.minecraft.network.chat.Component getHoverName() { throw new AssertionError(); }
     public net.minecraft.world.item.Item getItem() { throw new AssertionError(); }
     public net.minecraft.world.item.ItemStack copy() { throw new AssertionError(); }
@@ -18,6 +19,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public static int hashItemAndComponents(net.minecraft.world.item.ItemStack a0) { throw new AssertionError(); }
     public static net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.ItemStack> STREAM_CODEC;
     public static net.minecraft.world.item.ItemStack EMPTY;
+    public static net.minecraft.world.item.ItemStack parseOptional(net.minecraft.core.HolderLookup.Provider a0, net.minecraft.nbt.CompoundTag a1) { throw new AssertionError(); }
     public void applyComponents(net.minecraft.core.component.DataComponentMap a0) { throw new AssertionError(); }
     public void applyComponents(net.minecraft.core.component.DataComponentPatch a0) { throw new AssertionError(); }
     public void shrink(int a0) { throw new AssertionError(); }

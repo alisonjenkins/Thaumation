@@ -4,6 +4,7 @@ public class Minecraft extends net.minecraft.util.thread.ReentrantBlockableEvent
     public boolean isPaused() { throw new AssertionError(); }
     public com.mojang.blaze3d.platform.Window getWindow() { throw new AssertionError(); }
     public net.minecraft.client.multiplayer.ClientLevel level;
+    public net.minecraft.client.multiplayer.MultiPlayerGameMode gameMode;
     public net.minecraft.client.renderer.GameRenderer gameRenderer;
     public net.minecraft.client.renderer.entity.ItemRenderer getItemRenderer() { throw new AssertionError(); }
     public static net.minecraft.client.Minecraft getInstance() { throw new AssertionError(); }

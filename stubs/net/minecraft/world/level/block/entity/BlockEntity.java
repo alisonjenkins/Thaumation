@@ -21,6 +21,7 @@ public abstract class BlockEntity extends net.neoforged.neoforge.attachment.Atta
     public net.minecraft.world.level.block.state.BlockState getBlockState() { throw new AssertionError(); }
     public void removeComponentsFromTag(net.minecraft.nbt.CompoundTag a0) { throw new AssertionError(); }
     public void setChanged() { throw new AssertionError(); }
+    public void setRemoved() { throw new AssertionError(); }
     protected interface DataComponentInput {
         public abstract <T> T get(net.minecraft.core.component.DataComponentType<T> a0);
         public abstract <T> T getOrDefault(net.minecraft.core.component.DataComponentType<? extends T> a0, T a1);

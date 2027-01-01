@@ -1,4 +1,8 @@
 package net.minecraft.world.item.crafting;
 
 public interface Recipe<T extends net.minecraft.world.item.crafting.RecipeInput> {
+    default public boolean isSpecial() { throw new AssertionError(); }
+    default public net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> getRemainingItems(T a0) { throw new AssertionError(); }
+    public abstract boolean matches(T a0, net.minecraft.world.level.Level a1);
+    public abstract net.minecraft.world.item.ItemStack assemble(T a0, net.minecraft.core.HolderLookup.Provider a1);
 }
