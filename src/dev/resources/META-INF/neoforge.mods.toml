@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved (see LICENSE)"
+
+[[mods]]
+modId = "visstormdev"
+version = "0"
+displayName = "Vis Storm tests"
+
+[[dependencies.visstormdev]]
+modId = "visstorm"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

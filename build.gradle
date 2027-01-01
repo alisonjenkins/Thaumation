@@ -9,15 +9,22 @@ def gameDir = providers.environmentVariable('VISSTORM_GAME_DIR').getOrElse("$pro
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
+// Game tests and the in-game test driver: a mod of its own, so none of it ships.
 sourceSets {
+    dev {
+        compileClasspath += main.output
+        runtimeClasspath += main.output
+    }
     tools
 }
 
 neoForge {
     version = neoforgeVersion
+    addModdingDependenciesTo sourceSets.dev
 
     mods {
         visstorm { sourceSet sourceSets.main }
+        visstormdev { sourceSet sourceSets.dev }
     }
 
     runs {
@@ -28,7 +35,7 @@ neoForge {
         // The Nix-built jar from the game folder's mods/, not the Gradle classes.
         packaged {
             client()
-            loadedMods = []
+            loadedMods = [mods.visstormdev]
             gameDirectory = file("$gameDir/packaged")
         }
         server {
