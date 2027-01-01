@@ -1,9 +1,20 @@
 # Thaumation
 
-A magic mod for Minecraft 1.21.1 on NeoForge, in early development. It is not ready to play.
+An addon for [Thaumaturge](https://www.curseforge.com/projects/1628024), for Minecraft 1.21.1 on NeoForge.
+It is in early development, and 0.1 is the first version to play.
 
-So far the repository holds one experiment, `thaumation`: a storage block whose items fly around it in a storm.
-The graphics card works out the motion, so thousands of items cost very little time per frame.
+It adds a Thaumation tab to the Thaumonomicon. It appears once you have unlocked Thaumaturge's artifice and
+warded jars, and finished the entry that leads to it. In 0.1 it holds two things:
+
+- **Eddy Heart**: a storm that carries what you give it, 64 kinds and 8,192 items. Everything you see flying is
+  really in there. Use an item on it to store it, or an empty hand to call something back.
+- **Brass Mooring**: placed near a Heart, it drinks one jar of essentia, once. Ordo lets the storm carry
+  48 more kinds, Vacuos 8,192 more items. A Heart takes four.
+
+The limits are in the server config. The graphics card works out the motion, so thousands of items cost very little
+time per frame, with shader packs too.
+
+It needs Thaumaturge 1.2.1 or newer, and the mods that Thaumaturge needs (Curios and Lithostitched).
 
 ## Build
 
@@ -21,9 +32,9 @@ The jar is in `result/`. The build also runs the unit tests.
 
 | Command | What it does |
 |---|---|
-| `gradle runGametest` | Storage tests on a game server |
+| `gradle runGametest` | Storage, essentia, screen and research tests on a game server |
 | `gradle prepareClientRun devClasses` | Prepares the game for the scripts below |
-| `dev/script.sh dev/scripts/twin.txt` | Plays a script in the real game and takes pictures |
+| `dev/script.sh dev/scripts/play.txt` | Plays all of 0.1 in the real game, from the first research on, and takes pictures |
 
 Worlds, downloads and pictures go to `~/.cache/thaumation`. Set `THAUMATION_WORK` to use another folder.
 
@@ -31,6 +42,7 @@ Worlds, downloads and pictures go to `~/.cache/thaumation`. Set `THAUMATION_WORK
 
 `stubs/` holds only the names and signatures of Minecraft and NeoForge classes, without their code.
 The Nix build compiles against them, so it needs no game files. They never ship in the jar.
+Thaumaturge itself is fetched by hash from its own download page, and is not part of this repository or the jar.
 `gradle stubs` writes them again.
 
 ## Licence
