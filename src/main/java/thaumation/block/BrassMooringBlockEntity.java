@@ -21,12 +21,10 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 import thaumation.Config;
 import thaumation.Thaumation;
 import thaumation.essentia.Essentia;
@@ -167,12 +165,7 @@ public final class BrassMooringBlockEntity extends BlockEntity implements IEssen
                 return false;
             }
         }
-        Vec3 from = Vec3.atCenterOf(worldPosition);
-        Vec3 to = Vec3.atCenterOf(storm);
-        return BlockGetter.traverseBlocks(from, to, level, (l, pos) -> {
-            boolean end = pos.equals(worldPosition) || pos.equals(storm);
-            return end || l.getBlockState(pos).getCollisionShape(l, pos).clip(from, to, pos) == null ? null : false;
-        }, l -> true);
+        return Sightline.clear(level, worldPosition, storm);
     }
 
     /** True while the storm holds more than it could without this. */
