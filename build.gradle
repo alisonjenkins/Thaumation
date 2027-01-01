@@ -43,6 +43,12 @@ neoForge {
             gameDirectory = file("$gameDir/server")
             programArgument '--nogui'
         }
+        packagedServer {
+            server()
+            loadedMods = []
+            gameDirectory = file("$gameDir/packaged-server")
+            programArgument '--nogui'
+        }
         gametest {
             type = 'gameTestServer'
             gameDirectory = file("$gameDir/gametest")
