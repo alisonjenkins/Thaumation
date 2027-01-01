@@ -1,6 +1,7 @@
 package thaumation.client;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import org.lwjgl.opengl.GL33C;
 
 /** The programs and captured items that all storms share. */
@@ -20,6 +21,27 @@ final class Gpu {
 
     Program shaper() {
         return shaper;
+    }
+
+    /**
+     * Lets go of the mod's vertex array. The game draws on with the array it bound last, and ours have no index buffer:
+     * a draw with one of them crashes the driver.
+     */
+    static void releaseArray() {
+        GlStateManager._glBindVertexArray(0);
+        BufferUploader.invalidate();
+    }
+
+    /**
+     * Puts the state back after the transform feedback passes. Without the flush, a Ryzen's own graphics (Mesa 26.3)
+     * loses the game's next draw.
+     */
+    static void endCapture() {
+        GL33C.glBindBufferBase(GL33C.GL_TRANSFORM_FEEDBACK_BUFFER, 0, 0);
+        GL33C.glBindTexture(GL33C.GL_TEXTURE_BUFFER, 0);
+        GL33C.glDisable(GL33C.GL_RASTERIZER_DISCARD);
+        releaseArray();
+        GL33C.glFlush();
     }
 
     /** Points the bound vertex array at captured vertices, in the order of {@link Capture#INTS}. */

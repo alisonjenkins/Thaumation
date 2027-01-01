@@ -77,7 +77,7 @@ final class StormRenderer implements BlockEntityRenderer<EddyHeartBlockEntity> {
             }
             batch.layer().clearRenderState();
         }
-        BufferUploader.invalidate();
+        Gpu.releaseArray();
     }
 
     @Override

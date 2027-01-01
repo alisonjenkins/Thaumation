@@ -298,6 +298,7 @@ final class StormView {
             Arrays.fill(open, OPEN);
             room.write(0, open);
         }
+        Gpu.releaseArray();
     }
 
     private static int fresh(int old) {
@@ -355,9 +356,7 @@ final class StormView {
         GL33C.glMultiDrawArrays(GL33C.GL_POINTS, firsts, counts);
         GL33C.glEndTransformFeedback();
 
-        GL33C.glBindBufferBase(GL33C.GL_TRANSFORM_FEEDBACK_BUFFER, 0, 0);
-        GL33C.glBindTexture(GL33C.GL_TEXTURE_BUFFER, 0);
-        GL33C.glDisable(GL33C.GL_RASTERIZER_DISCARD);
+        Gpu.endCapture();
     }
 
     /** Binds a vertex array that feeds the finished vertices to shaders of this format. */
