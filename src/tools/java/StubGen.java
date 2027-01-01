@@ -43,13 +43,16 @@ public final class StubGen {
     private final ClassLoader loader = StubGen.class.getClassLoader();
     private final Set<Class<?>> types = new HashSet<>();
     private final Set<Object> members = new HashSet<>();
+    private final Set<Field> constants = new HashSet<>();
     private final Deque<Class<?>> queue = new ArrayDeque<>();
 
     public static void main(String[] args) throws Exception {
         StubGen gen = new StubGen();
         for (String line : Files.readAllLines(Path.of(args[1]))) {
             String[] parts = line.split("#");
-            gen.add(gen.load(parts[0]).getDeclaredField(parts[1]));
+            Field constant = gen.load(parts[0]).getDeclaredField(parts[1]);
+            gen.constants.add(constant);
+            gen.add(constant);
         }
         for (String dir : Arrays.copyOfRange(args, 2, args.length)) {
             try (Stream<Path> files = Files.walk(Path.of(dir))) {
@@ -352,18 +355,14 @@ public final class StubGen {
         return found;
     }
 
-    private static String field(Field f) {
+    private String field(Field f) {
         int mods = f.getModifiers() & ~Modifier.FINAL;
         String value = "";
-        if (Modifier.isStatic(mods) && Modifier.isFinal(f.getModifiers())) {
-            Class<?> t = f.getType();
-            boolean constant = t.isPrimitive() || t == String.class;
-            if (constant) {
-                mods |= Modifier.FINAL;
-                value = " = " + literal(f);
-            } else if (f.getDeclaringClass().isInterface()) {
-                value = " = null";
-            }
+        if (constants.contains(f)) {
+            mods |= Modifier.FINAL;
+            value = " = " + literal(f);
+        } else if (f.getDeclaringClass().isInterface()) {
+            value = " = null";
         }
         return word(Modifier.toString(mods)) + name(f.getGenericType()) + " " + f.getName() + value + ";";
     }
