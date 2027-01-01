@@ -1,0 +1,33 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "vis": 10,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "pattern": [
+    "Q",
+    "I",
+    "B"
+  ],
+  "key": {
+    "Q": {
+      "tag": "c:nuggets/quicksilver"
+    },
+    "I": {
+      "tag": "c:strings"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    }
+  },
+  "result": {
+    "id": "thaumation:sigil_draw",
+    "count": 1
+  },
+  "research": {
+    "entry": "thaumation:spouts"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.spouts.title",
+  "parents": [
+    "thaumation:streams"
+  ],
+  "column": 4,
+  "row": 5,
+  "icons": [
+    "thaumation:spout"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumation.spouts.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.spouts.stage_1",
+      "recipes": [
+        "thaumation:arcane_workbench/spout",
+        "thaumation:arcane_workbench/sigil_draw",
+        "thaumation:arcane_workbench/sigil_keep",
+        "thaumation:arcane_workbench/sigil_welcome"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 3
+    }
+  ],
+  "complexity": 1
+}

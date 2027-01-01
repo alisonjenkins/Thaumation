@@ -1,0 +1,37 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "vis": 20,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "pattern": [
+    " B ",
+    "TMB",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "T": {
+      "item": "thaumaturge:tube"
+    },
+    "M": {
+      "item": "thaumaturge:mechanism_simple"
+    }
+  },
+  "result": {
+    "id": "thaumation:spout",
+    "count": 2
+  },
+  "research": {
+    "entry": "thaumation:spouts"
+  }
+}

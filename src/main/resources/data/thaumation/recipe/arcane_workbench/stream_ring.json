@@ -1,0 +1,30 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "vis": 20,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    }
+  ],
+  "pattern": [
+    " B ",
+    "BAB",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "A": {
+      "tag": "c:gems/amber"
+    }
+  },
+  "result": {
+    "id": "thaumation:stream_ring",
+    "count": 4
+  },
+  "research": {
+    "entry": "thaumation:streams"
+  }
+}

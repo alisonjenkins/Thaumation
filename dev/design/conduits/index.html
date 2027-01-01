@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Conduits and automation</title>
+<meta name="claude:search" content="An interactive 3D mockup of a magical item transport system: streams of light run through floating brass rings between a storm of stored items and the chests, farms and machines around it. Pick a piece to see it up close, ask for 16 cakes or break a ring and watch the items reroute. A magical take on pipe mods and factory automation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almendra:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#0d2423;color:#f3ead3;color-scheme:dark;font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#stage{position:relative;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header{position:absolute;inset:0 0 auto;padding:16px max(16px,3vw);pointer-events:none;text-shadow:0 1px 8px #0d2423,0 0 2px #0d2423}
+h1{font:700 clamp(28px,4vw,42px)/1.05 Almendra,Georgia,serif;margin:0 0 4px}header p{margin:0;max-width:46ch}
+#labels button{position:absolute;left:0;top:0;font-weight:700;font-size:15px;min-height:30px;padding:4px 11px;border-radius:15px;background:#0d2423e6;border:2px solid var(--c);white-space:nowrap;will-change:transform}
+#labels button small{font-size:14px;font-weight:500;color:#cfd9c6;margin-left:6px}#labels button.bad{background:#7a3d08;border-color:#ffab3d}#labels button.bad small{color:#ffe6c2}
+#labels.off,#labels button[hidden]{display:none}
+footer{background:#153634;padding:12px max(16px,3vw) 14px;display:grid;gap:10px;max-height:52vh;overflow:auto}
+#cap{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-height:84px}#cap h2{font:700 24px/1.15 Almendra,Georgia,serif;margin:0 0 2px}#cap p{margin:0;max-width:104ch}
+button{font:500 16px/1.2 "Alegreya Sans",system-ui,sans-serif;color:inherit;background:#0d2423;border:0;border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer}
+button:hover{background:#1f4a46}button:focus-visible{outline:3px solid #8fe3d0;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>span{min-width:52px;color:#cfd9c6}
+button[aria-pressed=true]{background:#e2b65a;color:#1d1a10}#cakes{background:#c8472f;color:#fff;font-weight:700}#cakes:hover{background:#dc5a41}
+.both{display:flex;flex-wrap:wrap;gap:10px 26px}.both .row>span{min-width:0}.both #try>span{min-width:52px}.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 28px}.side{display:grid;gap:4px;align-content:start}#stats{min-height:24px;color:#cfd9c6;font-variant-numeric:tabular-nums}#note{position:absolute;inset:auto 0 45%;margin:0;text-align:center}#note[hidden],#again[hidden]{display:none}#note span{background:#0d2423d9;padding:8px 14px;border-radius:6px}
+@media(max-width:900px){.top{display:contents}#pieces{order:1}.both{order:2}.side{order:3}#traffic button{padding-inline:12px}.both>*{width:100%}body{font-size:16px}header p{display:none}.row.nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.nav button,.nav span{flex:none}#labels button small{display:none}#cap{min-height:118px}footer{max-height:58vh}}
+</style></head><body>
+<div id="stage"><canvas id="c" aria-label="A workshop around a storm of items, joined by streams of light"></canvas>
+<div id="labels"></div>
+<header><h1>Conduits and automation</h1><p>Drag to look around and scroll to zoom. Click a brass ring to break or mend it.</p></header><p id="note"><span>Waking the storm…</span> <button id="again" hidden>Start it again</button></p></div>
+<footer>
+<div class="top"><div id="cap" aria-live="polite"><h2 id="name">A workshop around the storm</h2><p id="text"></p></div>
+<div class="side"><div class="row" id="traffic" role="group" aria-label="Traffic"><span>Traffic</span><button data-v="0.35" aria-pressed="false">Quiet</button><button data-v="1" aria-pressed="true">Steady</button><button data-v="4" aria-pressed="false">Rush</button><button id="names" aria-pressed="true">Names</button></div><span id="stats"></span></div>
+</div>
+<div class="row nav" id="pieces" role="group" aria-label="Look at a piece"><span>Pieces</span></div>
+<div class="both"><div class="row nav" id="try" role="group" aria-label="Try something"><span>Try it</span><button id="cakes">Ask for 16 cakes</button><button id="break" aria-pressed="false">Break a ring</button><button id="full" aria-pressed="false">Fill the kitchen chest</button><button id="motus" aria-pressed="false">Run out of Motus</button></div>
+</div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="items.js"></script><script src="storm.js"></script><script src="workshop.js"></script><script src="engine.js"></script><script src="devices.js"></script><script src="conduits.js"></script>
+</body></html>
