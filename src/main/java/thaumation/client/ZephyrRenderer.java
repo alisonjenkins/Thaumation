@@ -1,19 +1,13 @@
 package thaumation.client;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -36,18 +30,8 @@ final class ZephyrRenderer implements BlockEntityRenderer<ZephyrBlockEntity> {
     private static final float FOOT = 0.34F;
     private static final float HEIGHT = 0.62F;
     private static final Vec3 HEART = new Vec3(0.5, 0.6, 0.5);
-    private static final int AIR = 0xCEECE8;
+    private static final int AIR = 0xE6FAF6;
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "textures/entity/zephyr.png");
-    private static final RenderType BREATH = RenderType.entityTranslucentEmissive(TEXTURE);
-    /** The same, but it leaves depth: Noble paints its sky over whatever does not. */
-    private static final RenderType PACK_BREATH = RenderType.create("thaumation_zephyr", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS,
-            1536, true, true, RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
-                    .setTextureState(new RenderStateShard.TextureStateShard(TEXTURE, false, false))
-                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                    .setCullState(RenderStateShard.NO_CULL)
-                    .setOverlayState(RenderStateShard.OVERLAY)
-                    .createCompositeState(false));
     private static final Map<ZephyrBlockEntity, Motion> ALL = new WeakHashMap<>();
 
     private final Quaternionf eye = new Quaternionf();
@@ -88,13 +72,11 @@ final class ZephyrRenderer implements BlockEntityRenderer<ZephyrBlockEntity> {
         if (ShaderPack.shadowPass()) {
             return;
         }
-        // Air has no light of its own, so it is as dark as its surroundings.
-        float day = Math.max(LightTexture.block(above), LightTexture.sky(above) * ((ClientLevel) zephyr.getLevel()).getSkyDarken(partialTick)) / 15F;
-        boolean pack = ShaderPack.inUse();
-        VertexConsumer out = buffers.getBuffer(pack ? PACK_BREATH : BREATH);
-        float dim = 0.35F + 0.65F * day;
-        // Packs light even what glows: too much is a lamp in Noble, too little is smoke in Complementary.
-        int lit = pack ? LightTexture.pack(Math.round(8 + 7 * day), LightTexture.sky(above)) : LightTexture.FULL_BRIGHT;
+        float day = Glow.day(zephyr.getLevel(), above, partialTick);
+        VertexConsumer out = buffers.getBuffer(Glow.layer(TEXTURE));
+        // Air has no light of its own, so it is darker at night, but never lost.
+        float dim = 0.75F + 0.25F * day;
+        int lit = Glow.lit(day, above);
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
         ribbons(motion, pose.last(), out, dim, lit);
@@ -106,7 +88,7 @@ final class ZephyrRenderer implements BlockEntityRenderer<ZephyrBlockEntity> {
     }
 
     private static void ribbons(Motion motion, PoseStack.Pose at, VertexConsumer out, float shade, int lit) {
-        int colour = colour(shade, 150 + 70 * motion.lively);
+        int colour = colour(shade, 195 + 60 * motion.lively);
         for (int ribbon = 0; ribbon < RIBBONS; ribbon++) {
             for (int i = 0; i < SEGMENTS; i++) {
                 ribbon(motion, ribbon, i, 1, at, out, colour, lit);
