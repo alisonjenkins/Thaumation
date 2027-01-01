@@ -2,7 +2,7 @@
 
 A magic mod for Minecraft 1.21.1 on NeoForge, in early development. It is not ready to play.
 
-So far the repository holds one experiment, `visstorm`: a storage block whose items fly around it in a storm.
+So far the repository holds one experiment, `thaumation`: a storage block whose items fly around it in a storm.
 The graphics card works out the motion, so thousands of items cost very little time per frame.
 
 ## Build
@@ -25,7 +25,7 @@ The jar is in `result/`. The build also runs the unit tests.
 | `gradle prepareClientRun devClasses` | Prepares the game for the scripts below |
 | `dev/script.sh dev/scripts/twin.txt` | Plays a script in the real game and takes pictures |
 
-Worlds, downloads and pictures go to `~/.cache/vis-storm`. Set `VISSTORM_WORK` to use another folder.
+Worlds, downloads and pictures go to `~/.cache/thaumation`. Set `THAUMATION_WORK` to use another folder.
 
 ## Stubs
 

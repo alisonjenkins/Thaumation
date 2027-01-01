@@ -3,10 +3,10 @@ let
   modsToml = lib.importTOML ./src/main/resources/META-INF/neoforge.mods.toml;
   inherit (lib.head modsToml.mods) version;
   jdk = jdk21;
-  filename = "vis-storm-${version}.jar";
+  filename = "thaumation-${version}.jar";
 in
 stdenvNoCC.mkDerivation {
-  pname = "vis-storm";
+  pname = "thaumation";
   inherit version;
 
   src = lib.fileset.toSource {
@@ -36,7 +36,7 @@ stdenvNoCC.mkDerivation {
   checkPhase = ''
     runHook preCheck
     compile tests src/test/java "build/classes:build/stubs:$classpath"
-    java -ea -cp "build/tests:build/classes:$classpath" visstorm.UnitTests
+    java -ea -cp "build/tests:build/classes:$classpath" thaumation.UnitTests
     runHook postCheck
   '';
 

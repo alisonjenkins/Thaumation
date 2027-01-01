@@ -10,15 +10,15 @@ look 11 -55 11 135 5
 shaders cr.zip
 sleep 4
 bench absent 3
-cmd setblock 0 -60 0 visstorm:storm
-cmd visstorm fill 0 -60 0 250
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd thaumation fill 0 -60 0 250
 sleep 3
 bench gpu-250 3
 set draw naive
 frames 20
 bench naive-250 3
 set draw gpu
-cmd visstorm fill 0 -60 0 1000
+cmd thaumation fill 0 -60 0 1000
 sleep 3
 note
 bench gpu-1000 3
@@ -26,7 +26,7 @@ set draw naive
 frames 20
 bench naive-1000 3
 set draw gpu
-cmd visstorm fill 0 -60 0
+cmd thaumation fill 0 -60 0
 sleep 4
 note
 bench gpu-all 3
@@ -36,7 +36,7 @@ frames 20
 bench naive-all 3
 shot naive-all
 set draw gpu
-cmd visstorm fill 0 -60 0 5000
+cmd thaumation fill 0 -60 0 5000
 sleep 5
 note
 bench gpu-5000 3

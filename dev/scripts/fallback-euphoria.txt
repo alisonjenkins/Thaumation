@@ -5,8 +5,8 @@ cmd gamerule doDaylightCycle false
 cmd time set 3000
 cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
 cmd setblock 0 -60 0 minecraft:air
-cmd setblock 0 -60 0 visstorm:storm
-cmd visstorm fill 0 -60 0 1000
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd thaumation fill 0 -60 0 1000
 look 9 -52 9 135 25
 set broken true
 shaders euphoria

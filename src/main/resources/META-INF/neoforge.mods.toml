@@ -3,20 +3,20 @@ loaderVersion = "[4,)"
 license = "All Rights Reserved (see LICENSE)"
 
 [[mods]]
-modId = "visstorm"
+modId = "thaumation"
 version = "0.1.0"
-displayName = "Vis Storm"
+displayName = "Thaumation"
 authors = "Alison Jenkins"
 description = "Test mod: a storage block whose items fly in a storm."
 
-[[dependencies.visstorm]]
+[[dependencies.thaumation]]
 modId = "neoforge"
 type = "required"
 versionRange = "[21.1,21.2)"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.visstorm]]
+[[dependencies.thaumation]]
 modId = "minecraft"
 type = "required"
 versionRange = "[1.21.1]"

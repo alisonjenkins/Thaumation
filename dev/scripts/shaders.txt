@@ -6,7 +6,7 @@ cmd gamerule doDaylightCycle false
 cmd time set 3000
 cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
 cmd setblock 0 -60 0 minecraft:air
-cmd setblock 0 -60 0 visstorm:storm
+cmd setblock 0 -60 0 thaumation:eddy_heart
 store 0 -60 0 minecraft:diamond_sword[enchantment_glint_override=true]
 store 0 -60 0 minecraft:chest
 store 0 -60 0 minecraft:shield

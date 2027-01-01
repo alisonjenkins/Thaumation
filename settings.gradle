@@ -5,4 +5,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'vis-storm'
+rootProject.name = 'thaumation'

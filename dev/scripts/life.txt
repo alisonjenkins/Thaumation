@@ -4,8 +4,8 @@ cmd gamerule doDaylightCycle false
 cmd time set noon
 cmd fill -12 -61 -12 12 -61 12 minecraft:smooth_stone
 cmd setblock 8 -60 -8 minecraft:air
-cmd setblock 0 -60 0 visstorm:storm
-cmd visstorm fill 0 -60 0 1000
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd thaumation fill 0 -60 0 1000
 look 9 -56 9 135 5
 sleep 5
 note
@@ -27,8 +27,8 @@ look 9 -56 9 135 5
 sleep 5
 note
 shot 4-rejoined
-cmd setblock 8 -60 -8 visstorm:storm
-cmd visstorm fill 8 -60 -8 300
+cmd setblock 8 -60 -8 thaumation:eddy_heart
+cmd thaumation fill 8 -60 -8 300
 sleep 4
 note
 shot 5-two
@@ -39,11 +39,11 @@ shot 6-one-broken
 cmd setblock 8 -60 -8 minecraft:air
 sleep 2
 note
-cmd setblock 0 -60 0 visstorm:storm
-cmd visstorm fill 0 -60 0 1000
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd thaumation fill 0 -60 0 1000
 sleep 4
 note
-cmd visstorm clear 0 -60 0
+cmd thaumation clear 0 -60 0
 sleep 4
 note
 shot 7-cleared

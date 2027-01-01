@@ -2,7 +2,7 @@
 world empty
 cmd time set noon
 cmd fill -12 -61 -12 12 -61 12 minecraft:smooth_stone
-cmd setblock 0 -60 0 visstorm:storm
+cmd setblock 0 -60 0 thaumation:eddy_heart
 look 9 -56 9 135 20
 sleep 3
 bench empty 4

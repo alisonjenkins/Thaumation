@@ -1,4 +1,4 @@
-# Tools for running vis-storm in the real game: `nix develop`.
+# Tools for running thaumation in the real game: `nix develop`.
 { mkShell, lib, jdk, gradle_8, sway, xwayland, grim, python3, imagemagick
 , libGL, glfw3-minecraft, openal, libpulseaudio, udev, flite
 , libx11, libxcursor, libxext, libxrandr, libxxf86vm, libxi, libxinerama }:
@@ -21,11 +21,11 @@ mkShell {
 
   # Everything large goes to disk: /tmp may be a small tmpfs.
   shellHook = ''
-    export VISSTORM_WORK="''${VISSTORM_WORK:-$HOME/.cache/vis-storm}"
-    export VISSTORM_GAME_DIR="$VISSTORM_WORK/game"
-    export GRADLE_USER_HOME="$VISSTORM_WORK/gradle"
-    export TMPDIR="$VISSTORM_WORK/tmp"
-    export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$VISSTORM_WORK/tmp"
-    mkdir -p "$VISSTORM_GAME_DIR" "$GRADLE_USER_HOME" "$TMPDIR"
+    export THAUMATION_WORK="''${THAUMATION_WORK:-$HOME/.cache/thaumation}"
+    export THAUMATION_GAME_DIR="$THAUMATION_WORK/game"
+    export GRADLE_USER_HOME="$THAUMATION_WORK/gradle"
+    export TMPDIR="$THAUMATION_WORK/tmp"
+    export JAVA_TOOL_OPTIONS="-Djava.io.tmpdir=$THAUMATION_WORK/tmp"
+    mkdir -p "$THAUMATION_GAME_DIR" "$GRADLE_USER_HOME" "$TMPDIR"
   '';
 }

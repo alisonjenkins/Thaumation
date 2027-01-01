@@ -5,8 +5,8 @@ cmd gamerule doDaylightCycle false
 cmd time set 1000
 cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
 cmd setblock 0 -60 0 minecraft:air
-cmd setblock 0 -60 0 visstorm:storm
-cmd visstorm fill 0 -60 0 1000
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd thaumation fill 0 -60 0 1000
 look 10 -57 10 135 -8
 sleep 4
 shaders cr.zip

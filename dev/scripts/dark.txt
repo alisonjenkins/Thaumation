@@ -4,9 +4,9 @@ cmd gamerule doDaylightCycle false
 cmd gamerule doWeatherCycle false
 cmd time set midnight
 cmd fill -12 -61 -12 12 -61 12 minecraft:smooth_stone
-cmd setblock 0 -60 0 visstorm:storm
+cmd setblock 0 -60 0 thaumation:eddy_heart
 cmd setblock 3 -60 0 minecraft:torch
-cmd visstorm fill 0 -60 0 1000
+cmd thaumation fill 0 -60 0 1000
 look 7 -56 7 135 5
 sleep 5
 set run false

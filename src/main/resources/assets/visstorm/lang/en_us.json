@@ -1,7 +1,0 @@
-{
-  "block.visstorm.storm": "Vis Storm",
-  "commands.visstorm.cleared": "Cleared the storm",
-  "commands.visstorm.filled": "Added %s kinds of item to the storm",
-  "commands.visstorm.no_storm": "There is no storm there",
-  "item.visstorm.storm.packed": "Holds %s items of %s kinds"
-}

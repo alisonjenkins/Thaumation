@@ -3,8 +3,8 @@ world twin
 cmd gamerule doDaylightCycle false
 cmd time set noon
 cmd fill -12 -61 -12 12 -61 12 minecraft:smooth_stone
-cmd setblock 0 -60 0 visstorm:storm
-cmd visstorm fill 0 -60 0 12
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd thaumation fill 0 -60 0 12
 look 3 -58 4 145 5
 sleep 4
 set run false
@@ -19,7 +19,7 @@ frames 5
 shot 12-none
 set draw gpu
 set run true
-cmd visstorm fill 0 -60 0
+cmd thaumation fill 0 -60 0
 look 7 -56 7 135 5
 sleep 6
 set run false

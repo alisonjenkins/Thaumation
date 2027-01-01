@@ -28,5 +28,9 @@
   "message.thaumation.mooring.no_heart": "There is no storm near enough to moor",
   "message.thaumation.mooring.obstructed": "The Mooring has no clear line to the Heart",
   "message.thaumation.mooring.wrong_essentia": "The brass has no use for this essentia",
-  "message.thaumation.mooring.filled": "The Mooring has drunk its fill"
+  "message.thaumation.mooring.filled": "The Mooring has drunk its fill",
+  "item.thaumation.eddy_heart.packed": "A storm is folded up inside: %1$s in all, of %2$s kinds",
+  "commands.thaumation.cleared": "The storm is empty",
+  "commands.thaumation.filled": "Gave the storm %s kinds of thing",
+  "commands.thaumation.no_storm": "There is no storm there"
 }

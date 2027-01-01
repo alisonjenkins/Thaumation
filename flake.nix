@@ -8,13 +8,13 @@
       pkgs = import nixpkgs {
         system = "x86_64-linux";
         # The mod has its own licence, which Nix can only call unfree.
-        config.allowUnfreePredicate = package: nixpkgs.lib.getName package == "vis-storm";
+        config.allowUnfreePredicate = package: nixpkgs.lib.getName package == "thaumation";
       };
-      vis-storm = pkgs.callPackage ./default.nix { };
+      thaumation = pkgs.callPackage ./default.nix { };
     in
     {
-      packages.x86_64-linux.default = vis-storm;
-      checks.x86_64-linux.default = vis-storm;
-      devShells.x86_64-linux.default = vis-storm.devShell;
+      packages.x86_64-linux.default = thaumation;
+      checks.x86_64-linux.default = thaumation;
+      devShells.x86_64-linux.default = thaumation.devShell;
     };
 }

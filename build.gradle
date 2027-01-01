@@ -4,7 +4,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.152'
 }
 
-def gameDir = providers.environmentVariable('VISSTORM_GAME_DIR').getOrElse("$projectDir/run")
+def gameDir = providers.environmentVariable('THAUMATION_GAME_DIR').getOrElse("$projectDir/run")
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
@@ -23,8 +23,8 @@ neoForge {
     addModdingDependenciesTo sourceSets.dev
 
     mods {
-        visstorm { sourceSet sourceSets.main }
-        visstormdev { sourceSet sourceSets.dev }
+        thaumation { sourceSet sourceSets.main }
+        thaumationdev { sourceSet sourceSets.dev }
     }
 
     runs {
@@ -35,7 +35,7 @@ neoForge {
         // The Nix-built jar from the game folder's mods/, not the Gradle classes.
         packaged {
             client()
-            loadedMods = [mods.visstormdev]
+            loadedMods = [mods.thaumationdev]
             gameDirectory = file("$gameDir/packaged")
         }
         server {
@@ -52,7 +52,7 @@ neoForge {
         gametest {
             type = 'gameTestServer'
             gameDirectory = file("$gameDir/gametest")
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'visstorm'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'thaumation'
         }
     }
 }
@@ -60,7 +60,7 @@ neoForge {
 // Plain Java, no test framework: the Nix build runs the same class.
 tasks.register('unitTest', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
-    mainClass = 'visstorm.UnitTests'
+    mainClass = 'thaumation.UnitTests'
     jvmArgs '-ea'
 }
 

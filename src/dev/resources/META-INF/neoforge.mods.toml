@@ -3,12 +3,12 @@ loaderVersion = "[4,)"
 license = "All Rights Reserved (see LICENSE)"
 
 [[mods]]
-modId = "visstormdev"
+modId = "thaumationdev"
 version = "0"
-displayName = "Vis Storm tests"
+displayName = "Thaumation tests"
 
-[[dependencies.visstormdev]]
-modId = "visstorm"
+[[dependencies.thaumationdev]]
+modId = "thaumation"
 type = "required"
 versionRange = "[0,)"
 ordering = "AFTER"
