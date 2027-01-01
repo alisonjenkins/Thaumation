@@ -77,6 +77,10 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         return shownRevision;
     }
 
+    boolean holdsAnything() {
+        return level != null && level.isClientSide ? !shown.isEmpty() : !contents.isEmpty();
+    }
+
     /** True once the contents have left in an item, so the block must not drop a second one. */
     boolean packed() {
         return packed;

@@ -213,10 +213,29 @@ public final class StorageTests {
     }
 
     @GameTest(template = "empty")
+    public static void playersCannotBreakAStormThatHoldsAnything(GameTestHelper h) {
+        EddyHeartBlockEntity storm = place(h, POS);
+        ServerPlayer player = player(h, GameType.SURVIVAL);
+        h.assertTrue(h.getBlockState(POS).getDestroyProgress(player, h.getLevel(), h.absolutePos(POS)) > 0, "an empty storm can't be mined");
+        storm.insert(new ItemStack(Items.EMERALD, 9));
+        equal(h, 0f, h.getBlockState(POS).getDestroyProgress(player, h.getLevel(), h.absolutePos(POS)));
+        for (GameType mode : List.of(GameType.SURVIVAL, GameType.CREATIVE)) {
+            h.assertTrue(!playerBreaks(h, mode), mode + " broke it");
+            equal(h, 9L, storm(h, POS).contents().vault().total());
+            h.assertTrue(drops(h).isEmpty(), mode + " left a drop");
+        }
+        storm.extract(storm.contents().vault().entries().getFirst().id(), 9);
+        h.assertTrue(playerBreaks(h, GameType.SURVIVAL), "could not break an empty storm");
+        h.assertBlockPresent(Blocks.AIR, POS);
+        equal(h, 1, drops(h).size());
+        h.killAllEntities();
+        h.succeed();
+    }
+
+    /** No player can break a full storm, but commands and other mods still can. */
+    @GameTest(template = "empty")
     public static void everyWayToBreakDropsOnce(GameTestHelper h) {
         Map<String, Runnable> ways = Map.of(
-                "survival player", () -> playerBreaks(h, GameType.SURVIVAL),
-                "creative player", () -> playerBreaks(h, GameType.CREATIVE),
                 "explosion", () -> h.getLevel().getBlockState(h.absolutePos(POS)).onBlockExploded(h.getLevel(), h.absolutePos(POS),
                         new Explosion(h.getLevel(), null, 0, 0, 0, 4, false, Explosion.BlockInteraction.DESTROY)),
                 "replaced", () -> h.setBlock(POS, Blocks.STONE),
@@ -242,7 +261,7 @@ public final class StorageTests {
         EddyHeartBlockEntity storm = place(h, POS);
         storm.insert(new ItemStack(Items.EMERALD, 9));
         Vec3 at = h.absoluteVec(POS.getCenter());
-        h.getLevel().explode(null, at.x, at.y, at.z, 4, Level.ExplosionInteraction.TNT);
+        h.getLevel().explode(null, at.x, at.y, at.z, 30, Level.ExplosionInteraction.TNT);
         equal(h, 9L, storm(h, POS).contents().vault().total());
         h.assertTrue(drops(h).isEmpty(), "a storm still standing dropped something");
         h.succeed();
@@ -326,11 +345,17 @@ public final class StorageTests {
         place(h, pos).applyComponentsFromItemStack(packed);
     }
 
-    private static void playerBreaks(GameTestHelper h, GameType mode) {
-        ServerPlayer player = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "breaker"));
+    /** The framework's own mock players have no connection, and Curios sends them packets. */
+    private static ServerPlayer player(GameTestHelper h, GameType mode) {
+        ServerPlayer player = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "tester"));
         player.setGameMode(mode);
+        return player;
+    }
+
+    private static boolean playerBreaks(GameTestHelper h, GameType mode) {
+        ServerPlayer player = player(h, mode);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
-        h.assertTrue(player.gameMode.destroyBlock(h.absolutePos(POS)), "the player could not break it");
+        return player.gameMode.destroyBlock(h.absolutePos(POS));
     }
 
     private static ItemStack breakAndCollect(GameTestHelper h, BlockPos pos) {

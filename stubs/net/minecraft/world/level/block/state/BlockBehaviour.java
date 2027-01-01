@@ -2,11 +2,13 @@ package net.minecraft.world.level.block.state;
 
 public abstract class BlockBehaviour implements net.minecraft.world.flag.FeatureElement {
     protected abstract com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.Block> codec();
+    protected float getDestroyProgress(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.entity.player.Player a1, net.minecraft.world.level.BlockGetter a2, net.minecraft.core.BlockPos a3) { throw new AssertionError(); }
     protected java.util.List<net.minecraft.world.item.ItemStack> getDrops(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.level.storage.loot.LootParams.Builder a1) { throw new AssertionError(); }
     protected net.minecraft.world.InteractionResult useWithoutItem(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.level.Level a1, net.minecraft.core.BlockPos a2, net.minecraft.world.entity.player.Player a3, net.minecraft.world.phys.BlockHitResult a4) { throw new AssertionError(); }
     protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack a0, net.minecraft.world.level.block.state.BlockState a1, net.minecraft.world.level.Level a2, net.minecraft.core.BlockPos a3, net.minecraft.world.entity.player.Player a4, net.minecraft.world.InteractionHand a5, net.minecraft.world.phys.BlockHitResult a6) { throw new AssertionError(); }
     protected net.minecraft.world.level.block.RenderShape getRenderShape(net.minecraft.world.level.block.state.BlockState a0) { throw new AssertionError(); }
     protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.level.BlockGetter a1, net.minecraft.core.BlockPos a2, net.minecraft.world.phys.shapes.CollisionContext a3) { throw new AssertionError(); }
+    protected void attack(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.level.Level a1, net.minecraft.core.BlockPos a2, net.minecraft.world.entity.player.Player a3) { throw new AssertionError(); }
     protected void onRemove(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.level.Level a1, net.minecraft.core.BlockPos a2, net.minecraft.world.level.block.state.BlockState a3, boolean a4) { throw new AssertionError(); }
     public static <B extends net.minecraft.world.level.block.Block> com.mojang.serialization.MapCodec<B> simpleCodec(java.util.function.Function<net.minecraft.world.level.block.state.BlockBehaviour.Properties, B> a0) { throw new AssertionError(); }
     public abstract static class BlockStateBase extends net.minecraft.world.level.block.state.StateHolder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState> {
@@ -17,6 +19,7 @@ public abstract class BlockBehaviour implements net.minecraft.world.flag.Feature
     public static class Properties {
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties mapColor(net.minecraft.world.level.material.MapColor a0) { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties noOcclusion() { throw new AssertionError(); }
+        public net.minecraft.world.level.block.state.BlockBehaviour.Properties pushReaction(net.minecraft.world.level.material.PushReaction a0) { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties sound(net.minecraft.world.level.block.SoundType a0) { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties strength(float a0, float a1) { throw new AssertionError(); }
         public static net.minecraft.world.level.block.state.BlockBehaviour.Properties of() { throw new AssertionError(); }

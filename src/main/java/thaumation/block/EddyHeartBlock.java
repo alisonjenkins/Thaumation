@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -13,9 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -29,7 +28,7 @@ import thaumation.Thaumation;
 import thaumation.storage.ItemKey;
 import thaumation.storage.Vault;
 
-public final class EddyHeartBlock extends BaseEntityBlock {
+public final class EddyHeartBlock extends TetheredBlock {
     private static final MapCodec<EddyHeartBlock> CODEC = simpleCodec(EddyHeartBlock::new);
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
 
@@ -54,8 +53,10 @@ public final class EddyHeartBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState state) {
-        return RenderShape.MODEL;
+    @Nullable
+    protected Component refusal(BlockGetter level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof EddyHeartBlockEntity storm && storm.holdsAnything()
+                ? Component.translatable("message.thaumation.eddy.not_empty") : null;
     }
 
     @Override
