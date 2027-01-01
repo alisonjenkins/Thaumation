@@ -13,6 +13,7 @@ public class GuiGraphics implements net.neoforged.neoforge.client.extensions.IGu
     public void renderFakeItem(net.minecraft.world.item.ItemStack a0, int a1, int a2) { throw new AssertionError(); }
     public void renderItem(net.minecraft.world.item.ItemStack a0, int a1, int a2) { throw new AssertionError(); }
     public void renderItemDecorations(net.minecraft.client.gui.Font a0, net.minecraft.world.item.ItemStack a1, int a2, int a3, java.lang.String a4) { throw new AssertionError(); }
+    public void renderOutline(int a0, int a1, int a2, int a3, int a4) { throw new AssertionError(); }
     public void renderTooltip(net.minecraft.client.gui.Font a0, java.util.List<? extends net.minecraft.util.FormattedCharSequence> a1, int a2, int a3) { throw new AssertionError(); }
     public void renderTooltip(net.minecraft.client.gui.Font a0, java.util.List<net.minecraft.network.chat.Component> a1, java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> a2, net.minecraft.world.item.ItemStack a3, int a4, int a5) { throw new AssertionError(); }
     public void renderTooltip(net.minecraft.client.gui.Font a0, net.minecraft.network.chat.Component a1, int a2, int a3) { throw new AssertionError(); }

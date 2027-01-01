@@ -2,6 +2,7 @@ package net.minecraft.world;
 
 public class SimpleContainer implements net.minecraft.world.Container, net.minecraft.world.inventory.StackedContentsCompatible {
     public SimpleContainer(int a0) { }
+    public boolean isEmpty() { throw new AssertionError(); }
     public int getContainerSize() { throw new AssertionError(); }
     public net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> getItems() { throw new AssertionError(); }
     public net.minecraft.world.item.ItemStack addItem(net.minecraft.world.item.ItemStack a0) { throw new AssertionError(); }

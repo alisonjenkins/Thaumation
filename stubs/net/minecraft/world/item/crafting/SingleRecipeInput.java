@@ -7,4 +7,5 @@ public final class SingleRecipeInput implements net.minecraft.world.item.craftin
     public final java.lang.String toString() { throw new AssertionError(); }
     public int size() { throw new AssertionError(); }
     public net.minecraft.world.item.ItemStack getItem(int a0) { throw new AssertionError(); }
+    public net.minecraft.world.item.ItemStack item() { throw new AssertionError(); }
 }
