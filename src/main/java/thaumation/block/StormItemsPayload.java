@@ -1,6 +1,5 @@
 package thaumation.block;
 
-import io.netty.buffer.Unpooled;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -11,11 +10,10 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.connection.ConnectionType;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumation.Thaumation;
 import thaumation.storage.ItemKey;
+import thaumation.storage.KindPacker;
 import thaumation.storage.Vault;
 
 /**
@@ -35,28 +33,8 @@ public record StormItemsPayload(BlockPos pos, boolean reset, boolean last, List<
             ByteBufCodecs.BYTE_ARRAY, StormItemsPayload::added,
             StormItemsPayload::new);
 
-    /** Well under the 1 MiB limit of a client-bound payload. */
-    private static final int SPLIT_BYTES = 256 * 1024;
-    /** A bigger item is sent without its components: it may look plain, but can't break the connection. */
-    private static final int MAX_ITEM_BYTES = 32 * 1024;
-
-    public record Kind(int id, ItemStack stack) {
-    }
-
     public static List<StormItemsPayload> encode(BlockPos pos, boolean full, Vault.Changes<ItemKey> changes, RegistryAccess registries) {
-        List<byte[]> parts = new ArrayList<>();
-        RegistryFriendlyByteBuf part = buffer(registries, null);
-        for (Vault.Entry<ItemKey> e : changes.added()) {
-            byte[] item = encodeItem(e.key().toStack(1), registries);
-            part.writeVarInt(e.id());
-            part.writeByteArray(item);
-            if (part.readableBytes() >= SPLIT_BYTES) {
-                parts.add(drain(part));
-            }
-        }
-        if (part.readableBytes() > 0 || parts.isEmpty()) {
-            parts.add(drain(part));
-        }
+        List<byte[]> parts = KindPacker.pack(changes.added().stream().map(e -> new KindPacker.Kind(e.id(), e.key().toStack(1))).toList(), registries);
         List<StormItemsPayload> payloads = new ArrayList<>();
         for (int i = 0; i < parts.size(); i++) {
             payloads.add(new StormItemsPayload(pos, full && i == 0, i == parts.size() - 1,
@@ -65,50 +43,14 @@ public record StormItemsPayload(BlockPos pos, boolean reset, boolean last, List<
         return payloads;
     }
 
-    public void forEachAdded(RegistryAccess registries, Consumer<Kind> out) {
-        RegistryFriendlyByteBuf in = buffer(registries, added);
-        while (in.isReadable()) {
-            int id = in.readVarInt();
-            byte[] item = in.readByteArray();
-            try {
-                out.accept(new Kind(id, ItemStack.STREAM_CODEC.decode(buffer(registries, item))));
-            } catch (RuntimeException e) {
-                Thaumation.LOG.warn("Can't read item {} of the storm at {}, so it won't be shown", id, pos, e);
-            }
-        }
+    public void forEachAdded(RegistryAccess registries, Consumer<KindPacker.Kind> out) {
+        KindPacker.unpack(added, registries, out);
     }
 
     static void handle(StormItemsPayload payload, IPayloadContext context) {
         if (context.player().level().getBlockEntity(payload.pos) instanceof EddyHeartBlockEntity storm) {
             storm.receive(payload);
         }
-    }
-
-    private static byte[] encodeItem(ItemStack stack, RegistryAccess registries) {
-        byte[] bytes = encodeWhole(stack, registries);
-        return bytes.length > 0 && bytes.length <= MAX_ITEM_BYTES ? bytes : encodeWhole(new ItemStack(stack.getItem()), registries);
-    }
-
-    private static byte[] encodeWhole(ItemStack stack, RegistryAccess registries) {
-        RegistryFriendlyByteBuf buf = buffer(registries, null);
-        try {
-            ItemStack.STREAM_CODEC.encode(buf, stack);
-            return drain(buf);
-        } catch (RuntimeException e) {
-            Thaumation.LOG.warn("Can't send the components of {}", stack.getItem(), e);
-            return new byte[0];
-        }
-    }
-
-    private static byte[] drain(RegistryFriendlyByteBuf buf) {
-        byte[] bytes = new byte[buf.readableBytes()];
-        buf.readBytes(bytes);
-        buf.clear();
-        return bytes;
-    }
-
-    private static RegistryFriendlyByteBuf buffer(RegistryAccess registries, byte[] from) {
-        return new RegistryFriendlyByteBuf(from == null ? Unpooled.buffer() : Unpooled.wrappedBuffer(from), registries, ConnectionType.NEOFORGE);
     }
 
     @Override
