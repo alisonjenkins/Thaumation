@@ -17,6 +17,16 @@ public final class Config {
     public static final ModConfigSpec.IntValue MOORING_REACH;
     public static final ModConfigSpec.IntValue MOORINGS;
 
+    public static final ModConfigSpec.IntValue ENGINE_ESSENTIA;
+    public static final ModConfigSpec.IntValue ENGINE_COST;
+    public static final ModConfigSpec.IntValue ENGINE_TICKS;
+    public static final ModConfigSpec.DoubleValue ENGINE_STRAIN;
+    public static final ModConfigSpec.DoubleValue ENGINE_FLUX_STOP;
+    public static final ModConfigSpec.DoubleValue ENGINE_FLUX_START;
+    public static final ModConfigSpec.DoubleValue ENGINE_VIS_STOP;
+    public static final ModConfigSpec.DoubleValue ENGINE_VIS_START;
+    public static final ModConfigSpec.DoubleValue ENGINE_SPILL;
+
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         b.comment("Lowering a limit never destroys items: a storm over its limits only refuses more.").push("eddy");
@@ -35,6 +45,25 @@ public final class Config {
                 .defineInRange("reach", 8, 1, 32);
         MOORINGS = b.comment("Moorings that one Eddy accepts")
                 .defineInRange("moorings", 4, 0, 64);
+        b.pop().push("engine");
+        ENGINE_ESSENTIA = b.comment("Essentia that an Engine holds. A phial needs room for 10")
+                .defineInRange("essentia", 64, 10, 1_000_000);
+        ENGINE_COST = b.comment("Fabrico that one piece of work takes")
+                .defineInRange("fabrico", 1, 0, 10);
+        ENGINE_TICKS = b.comment("Ticks that one piece of work takes")
+                .defineInRange("ticks", 40, 2, 72_000);
+        ENGINE_STRAIN = b.comment("Flux that one piece of work adds to the aura")
+                .defineInRange("strain", 0.05, 0.0, 100.0);
+        ENGINE_FLUX_STOP = b.comment("The Governor rests the Engine when flux reaches this share of the aura's natural vis")
+                .defineInRange("flux_stop", 0.3, 0.0, 10.0);
+        ENGINE_FLUX_START = b.comment("A rested Engine starts again when flux falls below this share. Keep it under flux_stop")
+                .defineInRange("flux_start", 0.15, 0.0, 10.0);
+        ENGINE_VIS_STOP = b.comment("The Governor rests the Engine when vis falls to this share of the aura's natural vis")
+                .defineInRange("vis_stop", 0.1, 0.0, 1.0);
+        ENGINE_VIS_START = b.comment("A rested Engine starts again when vis rises above this share. Keep it over vis_stop")
+                .defineInRange("vis_start", 0.25, 0.0, 1.0);
+        ENGINE_SPILL = b.comment("Flux for each essentia that runs out when an Engine is emptied or broken")
+                .defineInRange("spill", 0.25, 0.0, 10.0);
         b.pop();
         SPEC = b.build();
     }
