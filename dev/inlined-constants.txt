@@ -5,3 +5,9 @@ net.minecraft.world.level.block.Block#UPDATE_SUPPRESS_DROPS
 com.mojang.blaze3d.platform.InputConstants#MOUSE_BUTTON_LEFT
 com.mojang.blaze3d.platform.InputConstants#MOUSE_BUTTON_RIGHT
 com.mojang.blaze3d.platform.InputConstants#KEY_ESCAPE
+net.minecraft.client.renderer.LightTexture#FULL_BRIGHT
+net.minecraft.client.renderer.texture.OverlayTexture#NO_OVERLAY
+net.minecraft.util.Mth#DEG_TO_RAD
+net.minecraft.util.Mth#HALF_PI
+net.minecraft.util.Mth#PI
+net.minecraft.util.Mth#TWO_PI
