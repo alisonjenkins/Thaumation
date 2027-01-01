@@ -35,6 +35,7 @@ public final class ThaumationClient {
             Frames.next();
         });
         NeoForge.EVENT_BUS.addListener(StormRenderer::castShadows);
+        NeoForge.EVENT_BUS.addListener(StormRenderer::shine);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             Storms.forget();
             EngineMotion.forget();

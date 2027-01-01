@@ -1,6 +1,9 @@
 package thaumation.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.world.phys.AABB;
@@ -12,6 +15,11 @@ import thaumation.block.EddyHeartBlockEntity;
 /** Draws a storm and its streams. */
 final class StormRenderer implements BlockEntityRenderer<EddyHeartBlockEntity> {
     private static final int VIEW_DISTANCE = 128;
+
+    private record Late(StormView view, Matrix4f pose, Vec3 origin) {
+    }
+
+    private static final List<Late> LATE = new ArrayList<>();
 
     @Override
     public void render(EddyHeartBlockEntity storm, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
@@ -42,12 +50,24 @@ final class StormRenderer implements BlockEntityRenderer<EddyHeartBlockEntity> {
         });
     }
 
+    /** Light comes after what it winds around: with a shader pack it leaves depth, and would cut holes in Rings. */
+    static void shine(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || LATE.isEmpty() || ShaderPack.shadowPass()) {
+            return;
+        }
+        Minecraft.getInstance().renderBuffers().bufferSource().endBatch(EngineRenderer.SOLID);
+        for (Late late : LATE) {
+            late.view.streams().lights().forEach(light -> light.draw(late.view.camera(), late.pose, late.origin, false));
+        }
+        LATE.clear();
+    }
+
     private static void draw(StormView view, Matrix4f pose, Vec3 origin, boolean shadow) {
         if (view != null) {
             view.drawn().draw(view.camera(), pose, origin, shadow);
             view.streams().items().draw(view.camera(), pose, origin, shadow);
             if (!shadow) {
-                view.streams().lights().forEach(light -> light.draw(view.camera(), pose, origin, false));
+                LATE.add(new Late(view, new Matrix4f(pose), origin));
             }
         }
     }
