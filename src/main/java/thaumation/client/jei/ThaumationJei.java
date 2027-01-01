@@ -6,12 +6,19 @@ import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.builder.IClickableIngredientFactory;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.runtime.IClickableIngredient;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.RecipeManager;
 import thaumation.Thaumation;
 import thaumation.client.SearchScreen;
+import thaumation.engine.EngineWork;
 
 /** Only JEI loads this, so nothing here runs without it. */
 @JeiPlugin
@@ -19,6 +26,26 @@ public final class ThaumationJei implements IModPlugin {
     @Override
     public ResourceLocation getPluginUid() {
         return ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "recipes");
+    }
+
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration registration) {
+        IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
+        registration.addRecipeCategories(new UnmakingCategory(gui, UnmakingCategory.CRUSHING, EngineWork.PERDITIO),
+                new UnmakingCategory(gui, UnmakingCategory.WASHING, EngineWork.AQUA));
+    }
+
+    @Override
+    public void registerRecipes(IRecipeRegistration registration) {
+        RecipeManager recipes = Minecraft.getInstance().level.getRecipeManager();
+        registration.addRecipes(UnmakingCategory.CRUSHING, recipes.getAllRecipesFor(Thaumation.CRUSHING.get()));
+        registration.addRecipes(UnmakingCategory.WASHING, recipes.getAllRecipesFor(Thaumation.WASHING.get()));
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        registration.addRecipeCatalyst(Thaumation.ESSENTIA_ENGINE.get(), UnmakingCategory.CRUSHING, UnmakingCategory.WASHING,
+                RecipeTypes.STONECUTTING, RecipeTypes.CRAFTING);
     }
 
     @Override

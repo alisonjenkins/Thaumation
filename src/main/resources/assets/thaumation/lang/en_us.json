@@ -52,6 +52,8 @@
   "message.thaumation.engine.enough": "The Engine has made enough",
   "message.thaumation.engine.ingredients": "The Engine lacks ingredients",
   "message.thaumation.engine.crystals": "The Engine lacks vis crystals",
+  "jei.thaumation.crushing": "Grinding by Perditio",
+  "jei.thaumation.washing": "Washing by Aqua",
   "message.thaumation.engine.unfit": "The Engine can make nothing of what it holds",
   "message.thaumation.engine.full": "The Engine has no room for what it makes",
   "message.thaumation.engine.working": "The Engine is at work",
