@@ -1,0 +1,8 @@
+# The world that crash.txt left behind. 27 swords and 1600 cobblestone, at once and when all have arrived.
+world crash
+count 4 -60 7 minecraft:wooden_sword
+count 4 -60 7 minecraft:cobblestone
+sleep 90
+count 4 -60 7 minecraft:wooden_sword
+count 4 -60 7 minecraft:cobblestone
+leave

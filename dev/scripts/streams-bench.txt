@@ -1,0 +1,42 @@
+# A thousand journeys at once, on four Hearts: what they cost the server in each tick and the client in each frame.
+world streamsbench new
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule randomTickSpeed 0
+cmd time set noon
+cmd gamemode creative @a
+sleep 10
+cmd gamemode spectator @a
+look 20 -50 -14 0 20
+sleep 60
+ticks none 20
+bench none 5
+cmd gamemode creative @a
+crowd 0 -60 0
+crowd 40 -60 0
+crowd 0 -60 24
+crowd 40 -60 24
+cmd gamemode spectator @a
+look 20 -50 -14 0 20
+sleep 50
+why -11 -60 4
+why 29 -60 4
+why -11 -60 28
+why 29 -60 28
+ticks thousand 20
+bench thousand 5
+note
+shot 1-thousand
+why -11 -60 4
+why 29 -60 4
+why -11 -60 28
+why 29 -60 28
+# Motus lets them all arrive at four times sixty-four a second while as many leave.
+jar 0 -61 0 thaumaturge:motus
+jar 40 -61 0 thaumaturge:motus
+jar 0 -61 24 thaumaturge:motus
+jar 40 -61 24 thaumaturge:motus
+sleep 1
+ticks busy 12
+sleep 30
+ticks after 20

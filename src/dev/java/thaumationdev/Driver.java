@@ -66,6 +66,7 @@ public final class Driver {
     private final ConcurrentLinkedQueue<Runnable> jobs = new ConcurrentLinkedQueue<>();
     private final Path out = Path.of(System.getProperty("thaumation.out", "."));
     private final Bench bench = new Bench();
+    private final ServerTicks serverTicks = new ServerTicks();
     private final Hands hands = new Hands();
     private volatile long frames;
     private volatile int failures;
@@ -206,6 +207,18 @@ public final class Driver {
             // x y z, writes what the Spout there waits for
             case "why" -> onServer(level -> Flows.why(level, Hands.pos(a, 0)));
             // x y z x y z ..., each joined to the next
+            // crowd x y z: a Heart whose long slow stream draws swords out of ten barrels, for 270 journeys of one sword
+            case "crowd" -> onServer(level -> Flows.crowd(level, Hands.pos(a, 0)));
+            // count x y z item: how many there are in the storm, on their way and in every container within ten blocks
+            case "count" -> onServer(level -> Flows.count(level, Hands.pos(a, 0), a[3]));
+            // crash: ends the game at once, without saving, as a power cut does
+            case "crash" -> Runtime.getRuntime().halt(1);
+            // ticks name seconds: how long the server works on each tick
+            case "ticks" -> {
+                serverTicks.start(a[0]);
+                Thread.sleep((long) (Double.parseDouble(a[1]) * 1000));
+                serverTicks.finish();
+            }
             case "link" -> onServer(level -> Flows.join(level, a));
             // x y z; "expect same x y z true" then tells whether anything about that block has changed
             case "remember" -> onServer(level -> Breezes.remember(level, Hands.pos(a, 0)));

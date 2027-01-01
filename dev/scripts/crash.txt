@@ -1,0 +1,23 @@
+# Things go both ways between a storm and two barrels when the power fails. Play crash-open.txt next: nothing may be lost or doubled.
+world crash new
+cmd gamerule doMobSpawning false
+cmd gamerule randomTickSpeed 0
+cmd gamemode creative @a
+sleep 1
+cmd setblock 4 -60 7 thaumation:eddy_heart
+cmd setblock 4 -58 7 thaumation:stream_ring
+cmd setblock 12 -60 2 minecraft:barrel
+cmd setblock 12 -60 12 minecraft:barrel
+store 4 -60 7 minecraft:cobblestone 1600
+stock 12 -60 2 minecraft:wooden_sword 27
+link 4 -60 7 4 -58 7
+spout 12 -60 3 north draw 0
+spout 12 -60 11 south welcome 0 minecraft:cobblestone
+link 4 -58 7 12 -60 3
+link 4 -58 7 12 -60 11
+count 4 -60 7 minecraft:wooden_sword
+count 4 -60 7 minecraft:cobblestone
+sleep 24
+count 4 -60 7 minecraft:wooden_sword
+count 4 -60 7 minecraft:cobblestone
+crash

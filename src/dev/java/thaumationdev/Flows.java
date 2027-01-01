@@ -15,7 +15,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import thaumation.Thaumation;
 import thaumation.block.Sightline;
 import thaumation.Permission;
@@ -64,6 +67,39 @@ final class Flows {
         LogUtils.getLogger().info("SCRIPT {} waits for {}, {} on their way, thirsty {}", spout.sigil(), spout.waitsFor(), streams.traffic().journeys().size(), streams.thirsty());
     }
 
+    static void count(ServerLevel level, BlockPos heart, String item) {
+        Item wanted = BuiltInRegistries.ITEM.get(ResourceLocation.parse(item));
+        EddyHeartBlockEntity storm = (EddyHeartBlockEntity) level.getBlockEntity(heart);
+        long stored = storm.contents().vault().entries().stream().filter(e -> e.key().toStack(1).is(wanted)).mapToLong(e -> e.count()).sum();
+        long moving = storm.streams().traffic().journeys().stream().filter(j -> j.item().toStack(1).is(wanted)).mapToLong(j -> j.count()).sum();
+        long held = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(heart.offset(-10, -10, -10), heart.offset(10, 10, 10))) {
+            if (level.getBlockEntity(pos) instanceof Container container) {
+                held += container.countItem(wanted);
+            }
+        }
+        LogUtils.getLogger().info("SCRIPT count {}: {} in all, {} in the storm, {} on their way, {} in containers", item, stored + moving + held, stored, moving, held);
+    }
+
+    /** Six Rings wind a stream of some eighty blocks between the Heart and ten barrels; without Motus that is minutes of travel. */
+    static void crowd(ServerLevel level, BlockPos heart) {
+        level.setBlockAndUpdate(heart, Thaumation.EDDY_HEART.get().defaultBlockState());
+        BlockPos before = heart;
+        for (int i = 0; i < 6; i++) {
+            BlockPos ring = heart.offset(i % 2 == 0 ? 7 : -7, 4 + i, i % 2);
+            level.setBlockAndUpdate(ring, Thaumation.STREAM_RING.get().defaultBlockState());
+            join(level, words(before, ring));
+            before = ring;
+        }
+        for (int i = 0; i < 10; i++) {
+            BlockPos spout = heart.offset(i - 11, 0, 4);
+            level.setBlockAndUpdate(spout.south(), Blocks.BARREL.defaultBlockState());
+            Breezes.stock(level, spout.south(), "minecraft:wooden_sword", 27);
+            spout(level, spout, new String[] {"south", "draw", "0"});
+            join(level, words(before, spout));
+        }
+    }
+
     /** Joins each place to the one after it, as a wand does. */
     static void join(ServerLevel level, String[] words) {
         ServerPlayer player = level.players().getFirst();
@@ -78,6 +114,10 @@ final class Flows {
                 }
             }
         }
+    }
+
+    private static String[] words(BlockPos from, BlockPos to) {
+        return new String[] {"" + from.getX(), "" + from.getY(), "" + from.getZ(), "" + to.getX(), "" + to.getY(), "" + to.getZ()};
     }
 
     private static EddyHeartBlockEntity storm(ServerLevel level, BlockPos near) {
