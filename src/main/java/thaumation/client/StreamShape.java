@@ -51,7 +51,7 @@ final class StreamShape {
         }
 
         private void settle(boolean thirsty) {
-            float goal = !open ? 0 : Math.min(1, 0.16F + load * 0.3F) * (thirsty ? 0.5F : 1);
+            float goal = !open ? 0 : Math.min(1, 0.16F + load * 0.45F) * (thirsty ? 0.5F : 1);
             float ease = 1 - (float) Math.exp(-Frames.seconds * 3);
             busy += (goal - busy) * ease;
             int to = load > 0 ? colour : IDLE;

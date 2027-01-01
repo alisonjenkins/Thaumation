@@ -94,25 +94,25 @@ void main() {
     vec3 colour = tint.rgb;
     vec3 third = cross(along.xyz, across.xyz);
     if (kind == 0) {
-        float r = (.1 + .2 * busy) * (1. + .16 * sin(far * 3. - t * 5.)) * (.45 + .55 * ends);
+        float r = (.1 + .26 * busy) * (1. + .16 * sin(far * 3. - t * 5.)) * (.45 + .55 * ends);
         outPos = at + normalize(cross(along.xyz, at)) * spot.x * (solid ? 0. : r);
         outUv = vec2(far * .22 - t * (.12 + .3 * busy), .25 + spot.x * .24);
-        outColor = paint(colour, more.y * (.4 + .5 * busy));
+        outColor = paint(colour, more.y * (.4 + .6 * busy));
     } else if (kind <= 3) {
         float way = kind == 3 ? -1. : 1.;
         float angle = far * 1.5 * way + TURN * float(kind) / 3. - t * (.8 + 1.6 * busy);
         float r = (.035 + .24 * busy) * (.25 + .75 * ends);
         vec3 on = at + (across.xyz * cos(angle) + third * sin(angle)) * r;
-        outPos = on + normalize(cross(along.xyz, on)) * spot.x * (.018 + .034 * busy);
+        outPos = on + normalize(cross(along.xyz, on)) * spot.x * (.018 + .045 * busy);
         outUv = vec2(far * .3 - t * .5 * way, .625 + spot.x * .11);
-        outColor = paint(mix(colour, vec3(1.), .45), more.y * (.55 + .45 * busy));
+        outColor = paint(mix(colour, vec3(1.), .3), more.y * (.55 + .45 * busy));
     } else {
         float way = spot.w > 1.5 ? -1. : 1.;
         float life = fract(spot.z + t * (.25 + .35 * busy));
         float angle = spot.z * 40. + life * 3.;
         float r = (.05 + .3 * busy) * (.4 + .6 * fract(spot.z * 7.3));
         vec3 on = at + along.xyz * (life - .5) * 1.6 * way * ends + (across.xyz * cos(angle) + third * sin(angle)) * r;
-        outPos = facing(on, (.022 + .03 * busy) * sin(life * 3.14159));
+        outPos = facing(on, (.022 + .04 * busy) * sin(life * 3.14159));
         outUv = dotUv();
         outColor = paint(mix(colour, vec3(1.), .6), more.y * (.35 + .65 * busy));
     }

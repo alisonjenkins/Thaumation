@@ -25,7 +25,7 @@ final class StreamView {
     private static final int TUBE = 0;
     private static final int STRANDS = 3;
     private static final int SPECK = 4;
-    private static final int SPECKS = 8;
+    private static final int SPECKS = 14;
     private static final int WAKE = 5;
     private static final int WAKE_SPECKS = 9;
     private static final float[][] CORNERS = {{-1, -1}, {-1, 1}, {1, 1}, {1, -1}};
