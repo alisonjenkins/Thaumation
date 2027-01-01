@@ -6,6 +6,7 @@ import com.mojang.math.Axis;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -76,7 +77,7 @@ final class ZephyrRenderer implements BlockEntityRenderer<ZephyrBlockEntity> {
             return;
         }
         // Air has no light of its own, so it is as dark as its surroundings.
-        float day = Math.max(LightTexture.block(above), LightTexture.sky(above)) / 15F;
+        float day = Math.max(LightTexture.block(above), LightTexture.sky(above) * ((ClientLevel) zephyr.getLevel()).getSkyDarken(partialTick)) / 15F;
         VertexConsumer out = buffers.getBuffer(BREATH);
         pose.pushPose();
         pose.translate(0.5, 0, 0.5);
@@ -150,7 +151,7 @@ final class ZephyrRenderer implements BlockEntityRenderer<ZephyrBlockEntity> {
         float eased = t * t * (3 - 2 * t);
         float way = seen.drift().toChest() ? 1 - eased : eased;
         Vec3 chest = Vec3.atLowerCornerOf(seen.drift().chest().subtract(zephyr.getBlockPos())).add(0.5, 0.7, 0.5);
-        Vec3 top = chest.add(HEART).scale(0.5).add(0, 0.5 + 0.15 * chest.distanceTo(HEART), 0);
+        Vec3 top = chest.add(HEART).scale(0.5).add(0, 0.3 + 0.12 * chest.distanceTo(HEART), 0);
         Vec3 at = chest.lerp(top, way).lerp(top.lerp(HEART, way), way);
         float size = 0.55F * Math.min(1, 5 * Math.min(t, 1 - t));
         pose.pushPose();
