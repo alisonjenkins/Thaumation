@@ -7,20 +7,21 @@ ASSETS = Path("src/main/resources/assets/thaumation")
 SIZE = 16
 
 
-def write_png(name, pixel):
+def write_png(name, pixel, size=SIZE, folder="block"):
     random.seed(name)
     rows = b"".join(
-        b"\0" + b"".join(bytes(max(0, min(255, round(c))) for c in pixel(x, y)) for x in range(SIZE))
-        for y in range(SIZE)
+        b"\0" + b"".join(bytes(max(0, min(255, round(c))) for c in pixel(x, y)) for x in range(size))
+        for y in range(size)
     )
 
     def chunk(tag, data):
         return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
 
-    path = ASSETS / "textures/block" / f"{name}.png"
+    path = ASSETS / "textures" / folder / f"{name}.png"
+    path.parent.mkdir(exist_ok=True)
     path.write_bytes(
         b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", struct.pack(">IIBBBBB", SIZE, SIZE, 8, 6, 0, 0, 0))
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0))
         + chunk(b"IDAT", zlib.compress(rows, 9))
         + chunk(b"IEND", b"")
     )
@@ -86,6 +87,59 @@ def engine_stone(x, y):
 def engine_window(x, y):
     """Smoked glass, for the wheels to turn in front of."""
     return shade((46, 38, 44), 0.9 + 0.25 * (1 - (x + y) / 30) + random.uniform(-0.05, 0.05))
+
+
+def grain(k):
+    """Hammered metal for the moving parts, which is tinted when they are drawn."""
+    return lambda x, y: shade((255, 255, 255), 0.88 + 0.06 * math.sin(x * k) + random.uniform(-0.05, 0.05))
+
+
+def leaf_glass(x, y):
+    """Clear glass with two bright veins that meet at the tip."""
+    vein = abs(abs(x - 7.5) - 5.5 * math.sin((y + 0.5) * math.pi / 16)) < 0.8
+    streak = (x + y) % 11 == 3
+    return (255, 255, 255, 215 if vein else 150 if streak else 104)
+
+
+def swirl(x, y):
+    k = math.sin((x + 0.5) * math.pi / 8 + 2 * math.sin((y + 0.5) * math.pi / 8)) * math.sin((y + 0.5) * math.pi / 8 + 1)
+    return shade((255, 255, 255), 0.76 + 0.24 * k)
+
+
+def runes():
+    """A row of invented letters, each a stem with a few strokes and dots."""
+    random.seed("runes")
+    lit = set()
+    for letter in range(8):
+        left = letter * 8 + 1
+        stem = left + random.choice((1, 2, 3))
+        lit |= {(stem, y) for y in range(3, 13)}
+        for _ in range(3):
+            y, way, run = random.randrange(3, 12), random.choice((-1, 0, 1)), random.randrange(2, 5)
+            side = 1 if stem < left + 3 else random.choice((-1, 1))
+            lit |= {(stem + side * i, max(2, min(13, y + way * i))) for i in range(run)}
+        if random.random() < 0.5:
+            lit.add((left + 5, random.choice((3, 12))))
+    return lit
+
+
+LETTERS = runes()
+ENGINE_TILES = {(0, 0): grain(0.6), (1, 0): leaf_glass, (2, 0): swirl}
+
+
+def engine_parts(x, y):
+    """Tiles of 16: metal, glass and essence in the first row, and letters along the second."""
+    if y < 16:
+        tile = ENGINE_TILES.get((x // 16, 0))
+        return tile(x % 16, y) if tile else (0, 0, 0, 0)
+    if y < 32:
+        return (255, 255, 255, 255 if (x, y - 16) in LETTERS else 0)
+    return (0, 0, 0, 0)
+
+
+def glow(x, y):
+    d = max(0, 1 - math.hypot(x - 15.5, y - 15.5) / 15.5)
+    return shade((255, 255, 255), d * d)
 
 
 def essence(colour):
@@ -261,6 +315,8 @@ for texture, paint in {"brass": brass, "arcane_wood": wood, "crystal": crystal, 
                        "essence_ordo": essence((214, 212, 236)),
                        "essence_vacuos": essence((92, 84, 112))}.items():
     write_png(texture, paint)
+write_png("essentia_engine", engine_parts, 64, "entity")
+write_png("engine_glow", glow, 32, "entity")
 eddy_heart()
 essentia_engine()
 brass_mooring()
