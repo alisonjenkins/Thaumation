@@ -1,0 +1,19 @@
+package net.minecraft.world.entity;
+
+public abstract class Entity extends net.neoforged.neoforge.attachment.AttachmentHolder implements net.minecraft.network.syncher.SyncedDataHolder, net.minecraft.world.Nameable, net.minecraft.world.level.entity.EntityAccess, net.minecraft.commands.CommandSource, net.minecraft.world.scores.ScoreHolder, net.neoforged.neoforge.common.extensions.IEntityExtension {
+    public boolean canTrample(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.core.BlockPos a1, float a2) { throw new AssertionError(); }
+    public final <T> T setData(net.neoforged.neoforge.attachment.AttachmentType<T> a0, T a1) { throw new AssertionError(); }
+    public final boolean isAddedToLevel() { throw new AssertionError(); }
+    public final boolean isInFluidType() { throw new AssertionError(); }
+    public final boolean isInFluidType(java.util.function.BiPredicate<net.neoforged.neoforge.fluids.FluidType, java.lang.Double> a0, boolean a1) { throw new AssertionError(); }
+    public final double getFluidTypeHeight(net.neoforged.neoforge.fluids.FluidType a0) { throw new AssertionError(); }
+    public final net.neoforged.neoforge.fluids.FluidType getEyeInFluidType() { throw new AssertionError(); }
+    public java.util.Collection<net.minecraft.world.entity.item.ItemEntity> captureDrops() { throw new AssertionError(); }
+    public java.util.Collection<net.minecraft.world.entity.item.ItemEntity> captureDrops(java.util.Collection<net.minecraft.world.entity.item.ItemEntity> a0) { throw new AssertionError(); }
+    public net.minecraft.nbt.CompoundTag getPersistentData() { throw new AssertionError(); }
+    public net.minecraft.world.level.Level level() { throw new AssertionError(); }
+    public net.neoforged.neoforge.fluids.FluidType getMaxHeightFluidType() { throw new AssertionError(); }
+    public void onAddedToLevel() { throw new AssertionError(); }
+    public void onRemovedFromLevel() { throw new AssertionError(); }
+    public void revive() { throw new AssertionError(); }
+}

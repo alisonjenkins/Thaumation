@@ -9,6 +9,10 @@ def gameDir = providers.environmentVariable('VISSTORM_GAME_DIR').getOrElse("$pro
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
+sourceSets {
+    tools
+}
+
 neoForge {
     version = neoforgeVersion
 
@@ -38,4 +42,14 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', 'visstorm'
         }
     }
+}
+
+// Reads the game's classes by reflection, without starting it.
+sourceSets.tools.compileClasspath += sourceSets.main.compileClasspath
+tasks.register('stubs', JavaExec) {
+    classpath = sourceSets.tools.output + sourceSets.main.runtimeClasspath
+    mainClass = 'StubGen'
+    def out = file('stubs')
+    doFirst { delete out }
+    args out, file('dev/inlined-constants.txt'), *sourceSets.main.output.classesDirs.files.toList()
 }

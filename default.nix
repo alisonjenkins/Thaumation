@@ -4,6 +4,19 @@ let
   inherit (lib.head modsToml.mods) version;
   jdk = magic-vr-pack-server.jre;
   filename = "vis-storm-${version}.jar";
+
+  # Minecraft's own classes come from ./stubs, as its jars must not reach the binary cache.
+  # `gradle stubs` in the dev shell rewrites them from the real jars.
+  libraries = lib.mapAttrsToList magic-vr-memory.minecraftMaven {
+    "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar" = "sha256-dmrSoHg/JoeWLIrXTO7MOKKLn3Ki0IXuQ4t4E+ko0Mc=";
+    "io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar" = "sha256-pDk/WzlUhsx00DJcm0ExGruVE7oP1++M9G6TRcO/++o=";
+    "io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar" = "sha256-GX/S1sa0r+Z32elb8uNrSaC8q9/OBYNoP7c/KaP1pAc=";
+    "io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar" = "sha256-qKygyOk0esx1yIXsx0kZXZd1NpqlILknby0RKCEKbBc=";
+    "org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar" = "sha256-e5a/PuaJSau1vEZVWawnDgVRWW+jRSP934kOxBjd4Tw=";
+  } ++ [
+    (magic-vr-memory.neoforgeMaven "net/neoforged/bus/8.0.5/bus-8.0.5.jar"
+      "sha256-cF4k83dSgJSZpc0MfdMeqr89kzxdOyBgFo6U6e9iWTo=")
+  ];
 in
 stdenvNoCC.mkDerivation {
   pname = "vis-storm";
@@ -11,18 +24,22 @@ stdenvNoCC.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./src ];
+    fileset = lib.fileset.unions [ ./src/main ./stubs ];
   };
 
   nativeBuildInputs = [ jdk python3 ];
 
-  classpath = lib.concatMapStringsSep ":" toString magic-vr-memory.platformJars;
+  classpath = lib.concatMapStringsSep ":" toString (magic-vr-memory.platformJars ++ libraries);
 
   buildPhase = ''
     runHook preBuild
-    mkdir -p build/classes
-    find src/main/java -name '*.java' | sort > build/classes.txt
-    javac --release 21 -proc:none -encoding UTF-8 -d build/classes -cp "$classpath" @build/classes.txt
+    compile() {
+      mkdir -p "build/$1"
+      find "$2" -name '*.java' | sort > "build/$1.txt"
+      javac --release 21 -proc:none -encoding UTF-8 -d "build/$1" -cp "$3" @"build/$1.txt"
+    }
+    compile stubs stubs "$classpath"
+    compile classes src/main/java "build/stubs:$classpath"
     python3 -I ${../magic-vr-memory/pack.py} ${filename} build/classes src/main/resources
     runHook postBuild
   '';
