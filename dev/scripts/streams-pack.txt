@@ -1,0 +1,77 @@
+# Streams among the other mods of a full pack: chests of other mods, loot, land that others own, and both its shader packs.
+# Needs FTB Chunks, Sophisticated Storage, Lootr and Iris.
+world streamspack new
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule sendCommandFeedback false
+cmd time set 3000
+cmd weather clear
+cmd gamemode survival @a
+cmd clear @a
+cmd setblock 8 -60 2 thaumation:eddy_heart
+cmd setblock 8 -56 5 thaumation:stream_ring
+jar 8 -57 5 thaumaturge:motus
+cmd setblock 2 -60 10 minecraft:chest[facing=north]
+stock 2 -60 10 minecraft:diamond 64
+cmd setblock 5 -60 10 sophisticatedstorage:chest[facing=north]
+stock 5 -60 10 minecraft:gold_ingot 64
+cmd setblock 8 -60 10 sophisticatedstorage:barrel
+# loot that nobody has opened
+cmd setblock 11 -60 10 lootr:lootr_chest[facing=north]{LootTable:"minecraft:chests/simple_dungeon"}
+cmd setblock 14 -60 10 minecraft:barrel[facing=north]{LootTable:"minecraft:chests/simple_dungeon"}
+# a stranger's land
+cmd setblock 17 -60 10 minecraft:chest[facing=north]
+cmd item replace block 17 -60 10 container.0 with minecraft:emerald 5
+claim 17 10
+sleep 1
+remember 11 -60 10
+remember 14 -60 10
+remember 17 -60 10
+spout 2 -60 9 south draw 64
+spout 5 -60 9 south draw 64
+spout 8 -60 9 south welcome 64 minecraft:gold_ingot
+spout 11 -60 9 south draw 64
+spout 14 -60 9 south draw 64
+spout 17 -60 9 south draw 64
+cmd gamemode creative @a
+link 8 -60 2 8 -56 5 2 -60 9
+link 8 -56 5 5 -60 9
+link 8 -56 5 8 -60 9
+link 8 -56 5 11 -60 9
+link 8 -56 5 14 -60 9
+link 8 -56 5 17 -60 9
+cmd gamemode spectator @a
+look 8 -55 -3 0 32
+sleep 2
+shot 1-plain
+sleep 14
+why 2 -60 9
+why 5 -60 9
+why 8 -60 9
+why 11 -60 9
+why 14 -60 9
+why 17 -60 9
+expect same 11 -60 10 true
+expect same 14 -60 10 true
+expect same 17 -60 10 true
+count 8 -60 2 minecraft:diamond
+count 8 -60 2 minecraft:gold_ingot
+count 8 -60 2 minecraft:emerald
+cmd fill 8 -60 10 8 -60 10 minecraft:air
+cmd setblock 8 -60 10 sophisticatedstorage:barrel
+store 8 -60 2 minecraft:gold_ingot 640
+stock 2 -60 10 minecraft:oak_log 64
+shaders ComplementaryReimagined_r5.10.1.zip
+sleep 4
+shot 2-complementary-day
+cmd time set 18000
+sleep 2
+shot 2-complementary-night
+store 8 -60 2 minecraft:gold_ingot 640
+shaders Noble v1.9.9.zip
+cmd time set 3000
+sleep 4
+shot 3-noble-day
+shaders off
+sleep 2
+count 8 -60 2 minecraft:diamond
