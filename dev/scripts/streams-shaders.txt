@@ -1,0 +1,37 @@
+# The streams under each shader pack, by day and night.
+# Needs Iris, and in the game's shaderpacks folder: cr.zip and noble.zip.
+include streams-hall.txt
+# A pack loaded right after blocks change can leave them out, vanilla ones too.
+sleep 3
+shaders cr.zip
+cmd time set 3000
+look 7 -54 9 150 22
+sleep 5
+note
+shot cr-day
+look 9 -58 -2 180 15
+frames 20
+shot cr-draw
+look 3 -55 -2 135 10
+frames 20
+shot cr-ring
+cmd time set 18000
+look 7 -54 9 150 22
+sleep 3
+shot cr-night
+shaders noble.zip
+cmd time set 3000
+look 7 -54 9 150 22
+sleep 5
+note
+shot noble-day
+look 9 -58 -2 180 15
+frames 20
+shot noble-draw
+look 3 -55 -2 135 10
+frames 20
+shot noble-ring
+cmd time set 18000
+look 7 -54 9 150 22
+sleep 3
+shot noble-night

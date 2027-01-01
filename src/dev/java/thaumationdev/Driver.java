@@ -101,18 +101,25 @@ public final class Driver {
         player.start();
     }
 
+    /** {@code include FILE} plays another script of the same folder first. */
+    private void steps(Path script) throws Exception {
+        for (String line : Files.readAllLines(script)) {
+            String step = line.strip();
+            if (step.startsWith("include ")) {
+                steps(script.resolveSibling(step.substring(8)));
+            } else if (!step.isEmpty() && !step.startsWith("#")) {
+                LOG.info("SCRIPT > {}", step);
+                step(step.split(" ", 2)[0], step.contains(" ") ? step.split(" ", 2)[1] : "");
+            }
+        }
+    }
+
     private void play(Path script) {
         try {
             Files.createDirectories(out);
             until("title screen", () -> mc.screen instanceof TitleScreen && mc.getOverlay() == null);
             onGame(() -> LOG.info("SCRIPT GL_RENDERER {} / {}", GL11C.glGetString(GL11C.GL_RENDERER), GL11C.glGetString(GL11C.GL_VERSION)));
-            for (String line : Files.readAllLines(script)) {
-                String step = line.strip();
-                if (!step.isEmpty() && !step.startsWith("#")) {
-                    LOG.info("SCRIPT > {}", step);
-                    step(step.split(" ", 2)[0], step.contains(" ") ? step.split(" ", 2)[1] : "");
-                }
-            }
+            steps(script);
         } catch (Throwable t) {
             LOG.error("SCRIPT failed", t);
             failures++;
