@@ -10,9 +10,11 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import thaumation.Thaumation;
@@ -23,12 +25,19 @@ import thaumation.zephyr.Breeze;
 /** Shows what is in the chests close by. They can change at any time, so it looks again while it is open. */
 public final class ZephyrMenu extends SearchMenu {
     public static final int INVENTORY_Y = 155;
+    private static final int GRID_X = 44;
+    private static final int GRID_Y = 97;
+    private static final int RESULT_X = 134;
+    private static final int RESULT_Y = 115;
+    public static final int GRID_SLOT = INVENTORY_SLOTS;
+    public static final int RESULT_SLOT = GRID_SLOT + Workbench.WIDTH * Workbench.WIDTH;
     private static final int TICKS_BETWEEN_LOOKS = 20;
 
     private final ContainerLevelAccess access;
     /** Null on the client. */
     @Nullable
     private final Breeze breeze;
+    private final Workbench workbench;
 
     private final Map<ItemKey, Integer> ids = new HashMap<>();
     private final Map<Integer, ItemStack> shown = new LinkedHashMap<>();
@@ -41,6 +50,66 @@ public final class ZephyrMenu extends SearchMenu {
         super(Thaumation.ZEPHYR_MENU.get(), containerId, inventory, INVENTORY_Y);
         access = ContainerLevelAccess.create(player.level(), pos);
         breeze = player instanceof ServerPlayer server ? new Breeze(server, pos) : null;
+        workbench = new Workbench(this, player, breeze);
+        for (int i = 0; i < workbench.grid.getContainerSize(); i++) {
+            addSlot(new Slot(workbench.grid, i, GRID_X + i % Workbench.WIDTH * 18, GRID_Y + i / Workbench.WIDTH * 18));
+        }
+        addSlot(workbench.resultSlot(RESULT_X, RESULT_Y));
+    }
+
+    @Override
+    public void slotsChanged(Container container) {
+        workbench.changed();
+    }
+
+    @Override
+    public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
+        return slot.container != workbench.result;
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        if (index < GRID_SLOT) {
+            return super.quickMoveStack(player, index);
+        }
+        if (breeze != null && slots.get(index).hasItem()) {
+            ticksUntilLook = 0;
+            if (index == RESULT_SLOT) {
+                makeAStack(slots.get(index));
+            } else {
+                clear(slots.get(index));
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** Stops before it makes something that the player has no room for. */
+    private void makeAStack(Slot result) {
+        ItemStack kind = result.getItem().copy();
+        int made = 0;
+        while (made + kind.getCount() <= Math.max(kind.getCount(), kind.getMaxStackSize())
+                && ItemStack.matches(result.getItem(), kind) && leftOver(kind) == 0) {
+            ItemStack taken = result.safeTake(kind.getCount(), kind.getCount(), player);
+            made += taken.getCount();
+            moveItemStackTo(taken, 0, INVENTORY_SLOTS, true);
+            if (!taken.isEmpty()) {
+                player.getInventory().placeItemBackInInventory(taken);
+            }
+        }
+    }
+
+    private void clear(Slot slot) {
+        ItemStack rest = breeze.putAway(slot.getItem());
+        moveItemStackTo(rest, 0, INVENTORY_SLOTS, false);
+        slot.setByPlayer(rest);
+    }
+
+    @Override
+    public void removed(Player player) {
+        super.removed(player);
+        if (breeze != null) {
+            clearContainer(player, workbench.grid);
+        }
     }
 
     @Override

@@ -6,6 +6,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public ItemStack(net.minecraft.world.level.ItemLike a0) { }
     public boolean hasFoil() { throw new AssertionError(); }
     public boolean isEmpty() { throw new AssertionError(); }
+    public boolean isItemEnabled(net.minecraft.world.flag.FeatureFlagSet a0) { throw new AssertionError(); }
     public int getCount() { throw new AssertionError(); }
     public int getMaxStackSize() { throw new AssertionError(); }
     public java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> getTooltipImage() { throw new AssertionError(); }
@@ -15,6 +16,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public net.minecraft.world.item.ItemStack copy() { throw new AssertionError(); }
     public net.minecraft.world.item.ItemStack copyWithCount(int a0) { throw new AssertionError(); }
     public static boolean isSameItemSameComponents(net.minecraft.world.item.ItemStack a0, net.minecraft.world.item.ItemStack a1) { throw new AssertionError(); }
+    public static boolean matches(net.minecraft.world.item.ItemStack a0, net.minecraft.world.item.ItemStack a1) { throw new AssertionError(); }
     public static com.mojang.serialization.Codec<net.minecraft.world.item.ItemStack> SINGLE_ITEM_CODEC;
     public static int hashItemAndComponents(net.minecraft.world.item.ItemStack a0) { throw new AssertionError(); }
     public static net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.ItemStack> STREAM_CODEC;

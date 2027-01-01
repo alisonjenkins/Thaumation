@@ -85,7 +85,8 @@ public abstract class SearchMenu extends AbstractContainerMenu {
         }
     }
 
-    private int leftOver(ItemStack offered) {
+    /** How much of a stack the player has no room for. */
+    protected final int leftOver(ItemStack offered) {
         int left = offered.getCount();
         for (int i = 0; i < INVENTORY_SLOTS && left > 0; i++) {
             ItemStack there = slots.get(i).getItem();

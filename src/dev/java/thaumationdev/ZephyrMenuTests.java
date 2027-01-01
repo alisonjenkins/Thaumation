@@ -221,6 +221,110 @@ public final class ZephyrMenuTests {
         h.succeed();
     }
 
+    @GameTest(template = "room")
+    public static void craftingIsFilledFromTheChests(GameTestHelper h) {
+        fill(h, NEAR, new ItemStack(Items.OAK_PLANKS, 9));
+        ZephyrMenu menu = open(h);
+        lay(menu, Items.OAK_PLANKS, 0, 3);
+        equal(h, 4, menu.slots.get(ZephyrMenu.RESULT_SLOT).getItem().getCount());
+        menu.clicked(ZephyrMenu.RESULT_SLOT, 0, ClickType.PICKUP, playerOf(menu));
+        h.assertTrue(menu.getCarried().is(Items.STICK), "no sticks in hand");
+        equal(h, 4, menu.getCarried().getCount());
+        equal(h, 7, inside(h, NEAR, Items.OAK_PLANKS));
+        equal(h, 1, menu.slots.get(ZephyrMenu.GRID_SLOT).getItem().getCount());
+        menu.clicked(ZephyrMenu.RESULT_SLOT, 0, ClickType.QUICK_MOVE, playerOf(menu));
+        equal(h, 20, playerOf(menu).getInventory().countItem(Items.STICK) + menu.getCarried().getCount());
+        equal(h, 0, inside(h, NEAR, Items.OAK_PLANKS));
+        equal(h, 1, grid(menu, Items.OAK_PLANKS));
+        h.assertTrue(!menu.slots.get(ZephyrMenu.RESULT_SLOT).getItem().is(Items.STICK), "one plank makes sticks");
+        h.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void makesNoMoreThanAStackAndOnlyWithRoom(GameTestHelper h) {
+        fill(h, NEAR, new ItemStack(Items.OAK_PLANKS, 64));
+        ZephyrMenu menu = open(h);
+        lay(menu, Items.OAK_PLANKS, 0, 3);
+        menu.clicked(ZephyrMenu.RESULT_SLOT, 0, ClickType.QUICK_MOVE, playerOf(menu));
+        equal(h, 64, playerOf(menu).getInventory().countItem(Items.STICK));
+        equal(h, 32, inside(h, NEAR, Items.OAK_PLANKS));
+        for (int i = 0; i < 36; i++) {
+            menu.slots.get(i).set(new ItemStack(Items.STONE, 64));
+        }
+        menu.slots.get(5).set(new ItemStack(Items.STICK, 58));
+        menu.clicked(ZephyrMenu.RESULT_SLOT, 0, ClickType.QUICK_MOVE, playerOf(menu));
+        equal(h, 62, menu.slots.get(5).getItem().getCount());
+        equal(h, 30, inside(h, NEAR, Items.OAK_PLANKS));
+        equal(h, 2, grid(menu, Items.OAK_PLANKS));
+        equal(h, 0, onTheGround(h));
+        h.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void craftingLeavesEmptyBuckets(GameTestHelper h) {
+        fill(h, NEAR, new ItemStack(Items.MILK_BUCKET), new ItemStack(Items.WHEAT, 3), new ItemStack(Items.SUGAR, 2), new ItemStack(Items.EGG));
+        ZephyrMenu menu = open(h);
+        lay(menu, Items.MILK_BUCKET, 0, 1, 2);
+        lay(menu, Items.SUGAR, 3, 5);
+        lay(menu, Items.EGG, 4);
+        lay(menu, Items.WHEAT, 6, 7, 8);
+        menu.clicked(ZephyrMenu.RESULT_SLOT, 0, ClickType.PICKUP, playerOf(menu));
+        h.assertTrue(menu.getCarried().is(Items.CAKE), "no cake");
+        equal(h, 3, grid(menu, Items.BUCKET));
+        equal(h, 1, inside(h, NEAR, Items.MILK_BUCKET));
+        equal(h, 3, grid(menu, Items.WHEAT));
+        equal(h, 0, inside(h, NEAR, Items.WHEAT));
+        h.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void closingGivesTheGridBack(GameTestHelper h) {
+        ZephyrMenu menu = open(h);
+        ServerPlayer player = playerOf(menu);
+        lay(menu, Items.DIAMOND, 0, 4);
+        player.doCloseContainer();
+        equal(h, 2, player.getInventory().countItem(Items.DIAMOND));
+        equal(h, 0, grid(menu, Items.DIAMOND));
+        h.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void leavingDropsTheGridOnce(GameTestHelper h) {
+        ZephyrMenu menu = open(h);
+        ServerPlayer player = playerOf(menu);
+        lay(menu, Items.DIAMOND, 0, 4);
+        player.disconnect();
+        player.doCloseContainer();
+        player.doCloseContainer();
+        equal(h, 2, player.getInventory().countItem(Items.DIAMOND) + onTheGround(h));
+        equal(h, 0, grid(menu, Items.DIAMOND));
+        h.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void clearingAPlaceGoesToTheChestThenThePlayer(GameTestHelper h) {
+        fill(h, NEAR, new ItemStack(Items.DIRT, 5));
+        ZephyrMenu menu = open(h);
+        lay(menu, Items.DIRT, 0);
+        lay(menu, Items.DIAMOND, 1);
+        menu.clicked(ZephyrMenu.GRID_SLOT, 0, ClickType.QUICK_MOVE, playerOf(menu));
+        menu.clicked(ZephyrMenu.GRID_SLOT + 1, 0, ClickType.QUICK_MOVE, playerOf(menu));
+        equal(h, 6, inside(h, NEAR, Items.DIRT));
+        equal(h, 1, playerOf(menu).getInventory().countItem(Items.DIAMOND));
+        equal(h, 0, grid(menu, Items.DIRT) + grid(menu, Items.DIAMOND));
+        h.succeed();
+    }
+
+    static void lay(ZephyrMenu menu, Item item, int... places) {
+        for (int place : places) {
+            menu.slots.get(ZephyrMenu.GRID_SLOT + place).set(new ItemStack(item));
+        }
+    }
+
+    static int grid(ZephyrMenu menu, Item item) {
+        return menu.slots.get(ZephyrMenu.GRID_SLOT).container.countItem(item);
+    }
+
     static void fill(GameTestHelper h, BlockPos pos, ItemStack... stacks) {
         h.setBlock(pos, Blocks.BARREL);
         Container chest = h.getBlockEntity(pos);
