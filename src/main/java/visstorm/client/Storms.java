@@ -22,6 +22,7 @@ public final class Storms {
     private static long lastNanos;
     private static double seconds;
     private static long captureUntil;
+    private static Object shaderPack;
 
     private Storms() {
     }
@@ -90,6 +91,10 @@ public final class Storms {
         }
         if (captureUntil == 0) {
             captureUntil = System.nanoTime() + CAPTURE_NANOS;
+            if (shaderPack != ShaderPack.identity()) {
+                shaderPack = ShaderPack.identity();
+                forget();
+            }
         }
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         StormView view = VIEWS.computeIfAbsent(storm, s -> new StormView(s.getBlockPos()));

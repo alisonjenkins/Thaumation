@@ -60,9 +60,9 @@ final class Capture implements MultiBufferSource {
         boolean usable = type.format() == DefaultVertexFormat.NEW_ENTITY && type.mode() == VertexFormat.Mode.QUADS;
         if (!usable) {
             dropped++;
-            return new Sink();
+            return new Sink(0);
         }
-        return sinks.computeIfAbsent(type, k -> new Sink());
+        return sinks.computeIfAbsent(type, k -> new Sink(ShaderPack.ids()));
     }
 
     private Map<RenderType, IntArrayList> finish(int kind) {
@@ -114,8 +114,13 @@ final class Capture implements MultiBufferSource {
     private static final class Sink implements VertexConsumer {
         final IntArrayList data = new IntArrayList();
         boolean solid = true;
+        private final long ids;
         private boolean spriteKnown;
         private int at = -INTS;
+
+        Sink(long ids) {
+            this.ids = ids;
+        }
 
         @Override
         public void putBulkData(PoseStack.Pose pose, BakedQuad quad, float[] brightness, float r, float g, float b, float a,
@@ -211,6 +216,8 @@ final class Capture implements MultiBufferSource {
                     put(7, v);
                     data.set(at + 9, tangent);
                     data.set(at + 10, kind);
+                    data.set(at + 12, (int) ids);
+                    data.set(at + 13, (int) (ids >>> 32));
                 }
             }
             if (!solid) {

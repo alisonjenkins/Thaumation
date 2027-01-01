@@ -62,6 +62,8 @@ final class StormView {
     private final Int2ObjectOpenHashMap<Shown> byKind = new Int2ObjectOpenHashMap<>();
     private final List<Shown> leaving = new ArrayList<>();
     private final Queue<Map.Entry<Integer, ItemStack>> waiting = new ArrayDeque<>();
+    /** When items appeared that wait to be captured again, so that they don't fade in a second time. */
+    private final Map<Integer, Float> appeared = new HashMap<>();
     private int revision = -1;
     private int generation = -1;
 
@@ -151,6 +153,7 @@ final class StormView {
         if (generation != arena.generation()) {
             generation = arena.generation();
             revision = -1;
+            byId.forEach((id, shown) -> appeared.put(id, shown.appears));
             byId.clear();
             byKind.clear();
             leaving.clear();
@@ -171,6 +174,7 @@ final class StormView {
             changed = true;
             return true;
         });
+        appeared.keySet().retainAll(target.keySet());
         waiting.clear();
         target.forEach((id, stack) -> {
             if (!byId.containsKey(id)) {
@@ -189,8 +193,9 @@ final class StormView {
                 back.stack = next.getValue();
                 byId.put(next.getKey(), back);
             } else {
-                float delay = (float) random.nextDouble() * .8F;
-                Shown shown = new Shown(kind, next.getValue(), now() + delay);
+                Float before = appeared.remove(next.getKey());
+                float appears = before != null ? before : now() + (float) random.nextDouble() * .8F;
+                Shown shown = new Shown(kind, next.getValue(), appears);
                 byId.put(next.getKey(), shown);
                 byKind.put(kind.index(), shown);
             }
