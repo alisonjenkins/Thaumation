@@ -67,7 +67,7 @@ public final class EddyMenu extends SearchMenu {
         vault.entries().forEach(e -> now.put(e.id(), e.count()));
         revision = vault.revision();
         EddyAmountsPayload payload =
-                new EddyAmountsPayload(containerId, vault.limits().kinds(), vault.limits().items(), vault.total(), changesTo(now));
+                new EddyAmountsPayload(containerId, vault.limits().kinds(), vault.limits().items(), vault.usedItems(), changesTo(now));
         receive(payload);
         PacketDistributor.sendToPlayer(to, payload);
     }

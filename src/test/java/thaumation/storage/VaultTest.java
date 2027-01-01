@@ -173,4 +173,68 @@ public final class VaultTest {
             equal(model.values().stream().mapToLong(Long::longValue).sum(), v.total());
         }
     }
+
+    public static void roomIsKeptForWhatIsAway() {
+        Vault<String> v = new Vault<>(() -> new Vault.Limits(2, 10));
+        v.insert("a", 6, false);
+        equal(4L, v.send(v.entry("a").id(), 4));
+        equal(2L, v.total());
+        equal(6L, v.usedItems());
+        equal(4L, v.insert("b", 100, false));
+        equal(0L, v.insert("a", 1, true));
+        v.arrive("a", 4);
+        equal(6L, v.entry("a").count());
+        equal(10L, v.usedItems());
+    }
+
+    public static void aKindThatIsAwayStillCounts() {
+        Vault<String> v = new Vault<>(() -> new Vault.Limits(2, 100));
+        v.insert("a", 3, false);
+        v.insert("b", 3, false);
+        v.send(v.entry("a").id(), 3);
+        check(!v.contains("a"), "all of a has left");
+        equal(2, v.usedKinds());
+        equal(0L, v.insert("c", 1, false));
+        equal(1L, v.insert("a", 1, false));
+        equal(2, v.usedKinds());
+        v.settle("a", 3);
+        v.extract(v.entry("a").id(), 1, false);
+        equal(1L, v.insert("c", 1, false));
+    }
+
+    public static void whatIsExpectedTakesRoom() {
+        Vault<String> v = new Vault<>(() -> new Vault.Limits(1, 10));
+        equal(8L, v.expect("a", 8));
+        equal(2L, v.expect("a", 8));
+        equal(0L, v.expect("a", 8));
+        equal(0L, v.expect("b", 1));
+        equal(0L, v.total());
+        v.settle("a", 2);
+        v.arrive("a", 8);
+        equal(8L, v.total());
+        equal(8L, v.usedItems());
+    }
+
+    public static void moreCannotSettleThanIsAway() {
+        Vault<String> v = new Vault<>(() -> new Vault.Limits(1, 10));
+        v.expect("a", 2);
+        try {
+            v.arrive("a", 3);
+        } catch (IllegalStateException expected) {
+            equal(0L, v.total());
+            return;
+        }
+        throw new AssertionError("3 came back though only 2 were away");
+    }
+
+    public static void kindsRevisionFollowsKindsOnly() {
+        Vault<String> v = new Vault<>(() -> new Vault.Limits(4, 100));
+        v.insert("a", 3, false);
+        int before = v.kindsRevision();
+        v.insert("a", 3, false);
+        v.extract(v.entry("a").id(), 2, false);
+        equal(before, v.kindsRevision());
+        v.extract(v.entry("a").id(), 4, false);
+        check(before != v.kindsRevision(), "a has gone");
+    }
 }

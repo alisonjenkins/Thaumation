@@ -101,7 +101,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
 
     boolean needs(BlockPos mooring) {
         Vault.Limits without = limitsWithout(mooring);
-        return contents.vault().kinds() > without.kinds() || contents.vault().total() > without.items();
+        return contents.vault().usedKinds() > without.kinds() || contents.vault().usedItems() > without.items();
     }
 
     /** A Mooring in a chunk that is not loaded still counts. */
@@ -124,7 +124,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     /** Why {@link #insert} left this over. */
     public Component whyFull(ItemStack rest) {
         Vault<ItemKey> vault = contents.vault();
-        boolean roomForKind = vault.contains(ItemKey.of(rest)) || vault.kinds() < vault.limits().kinds();
+        boolean roomForKind = vault.roomForKind(ItemKey.of(rest));
         return Component.translatable("message.thaumation.eddy." + (roomForKind ? "full_amount" : "full_kinds"));
     }
 
