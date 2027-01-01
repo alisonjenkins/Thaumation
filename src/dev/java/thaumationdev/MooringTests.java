@@ -29,6 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import thaumation.StormCommand;
 import thaumation.Thaumation;
 import thaumation.block.BrassMooringBlockEntity;
 import thaumation.block.Drunk;
@@ -205,6 +206,21 @@ public final class MooringTests {
             h.assertTrue(!breaks(h, heart.east(2), GameType.SURVIVAL), "took one in use after loading");
             h.succeed();
         });
+    }
+
+    /** The limits can shrink under a storm, by the config or a lost Mooring; nothing may be dropped for it. */
+    @GameTest(template = "empty")
+    public static void keepsMoreThanItsLimitsWhenSaved(GameTestHelper h) {
+        BlockPos heart = new BlockPos(1, 1, 1);
+        h.setBlock(heart, Thaumation.EDDY_HEART.get());
+        StormCommand.fill(h.<EddyHeartBlockEntity>getBlockEntity(heart), 100);
+        reload(h, heart);
+        EddyHeartBlockEntity storm = h.getBlockEntity(heart);
+        StorageTests.equal(h, 100, storm.contents().vault().kinds());
+        ItemStack extra = StorageTests.named(Items.STICK, 1);
+        StorageTests.equal(h, 1, storm.insert(extra.copy()).getCount());
+        StorageTests.equal(h, 100L, storm.contents().vault().total());
+        h.succeed();
     }
 
     /** Replaces the block entity by what would be read from disk. */
