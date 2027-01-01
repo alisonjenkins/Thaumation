@@ -9,9 +9,11 @@ import org.joml.Vector3f;
 /** The line that a stream of light follows between two places: it sways a little, and falls into a Spout from above. */
 final class StreamCurve {
     private static final float SWAY = 0.3F;
-    private static final float DROP = 0.6F;
-    private static final float STEPS = 3;
-    private static final int FEWEST = 8;
+    private static final float DROP = 0.7F;
+    /** How far before a Spout the fall into it begins. */
+    private static final float BEFORE = 0.6F;
+    private static final float STEPS = 4;
+    private static final int FEWEST = 20;
 
     final Vector3f[] at;
     /** Which way it goes at each point, and a direction across it that turns as little as possible. */
@@ -26,13 +28,16 @@ final class StreamCurve {
     /** {@code outOfA} and {@code outOfB} are the ways it has to leave each end, or null where any will do. */
     StreamCurve(Vector3f a, boolean dropsToA, @Nullable Vector3f outOfA, Vector3f b, boolean dropsToB, @Nullable Vector3f outOfB) {
         List<Vector3f> through = through(a, dropsToA, b, dropsToB);
+        Vector3f up = new Vector3f(0, 1, 0);
+        Vector3f firstWay = dropsToA ? up : outOfA;
+        Vector3f lastWay = dropsToB ? up : outOfB;
         int steps = Math.max(FEWEST, Mth.ceil(a.distance(b) * STEPS));
         at = new Vector3f[steps + 1];
         along = new Vector3f[steps + 1];
         across = new Vector3f[steps + 1];
         far = new float[steps + 1];
         for (int i = 0; i <= steps; i++) {
-            at[i] = point(through, outOfA, outOfB, (float) i / steps * (through.size() - 1));
+            at[i] = point(through, firstWay, lastWay, (float) i / steps * (through.size() - 1));
             far[i] = i == 0 ? 0 : far[i - 1] + at[i].distance(at[i - 1]);
         }
         for (int i = 0; i <= steps; i++) {
@@ -45,8 +50,8 @@ final class StreamCurve {
     private static List<Vector3f> through(Vector3f a, boolean dropsToA, Vector3f b, boolean dropsToB) {
         List<Vector3f> through = new ArrayList<>();
         through.add(a);
-        Vector3f from = dropsToA ? new Vector3f(a).add(0, DROP, 0) : a;
-        Vector3f to = dropsToB ? new Vector3f(b).add(0, DROP, 0) : b;
+        Vector3f from = dropsToA ? above(a, b) : a;
+        Vector3f to = dropsToB ? above(b, a) : b;
         if (dropsToA) {
             through.add(from);
         }
@@ -64,6 +69,12 @@ final class StreamCurve {
         }
         through.add(b);
         return through;
+    }
+
+    private static Vector3f above(Vector3f spout, Vector3f other) {
+        Vector3f back = new Vector3f(other.x - spout.x, 0, other.z - spout.z);
+        float length = back.length();
+        return back.mul(Math.min(BEFORE, length / 3) / Math.max(1e-3F, length)).add(spout).add(0, DROP, 0);
     }
 
     private static Vector3f point(List<Vector3f> through, @Nullable Vector3f outOfA, @Nullable Vector3f outOfB, float t) {
