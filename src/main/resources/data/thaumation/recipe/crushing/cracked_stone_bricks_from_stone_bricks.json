@@ -1,0 +1,10 @@
+{
+  "type": "thaumation:crushing",
+  "ingredient": {
+    "item": "minecraft:stone_bricks"
+  },
+  "result": {
+    "id": "minecraft:cracked_stone_bricks",
+    "count": 1
+  }
+}

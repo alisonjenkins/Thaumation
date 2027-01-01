@@ -1,0 +1,10 @@
+{
+  "type": "thaumation:crushing",
+  "ingredient": {
+    "item": "minecraft:cobblestone"
+  },
+  "result": {
+    "id": "minecraft:gravel",
+    "count": 1
+  }
+}

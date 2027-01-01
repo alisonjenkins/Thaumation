@@ -1,0 +1,10 @@
+{
+  "type": "thaumation:crushing",
+  "ingredient": {
+    "item": "minecraft:deepslate_bricks"
+  },
+  "result": {
+    "id": "minecraft:cracked_deepslate_bricks",
+    "count": 1
+  }
+}

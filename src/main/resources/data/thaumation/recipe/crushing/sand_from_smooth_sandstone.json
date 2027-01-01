@@ -1,0 +1,10 @@
+{
+  "type": "thaumation:crushing",
+  "ingredient": {
+    "item": "minecraft:smooth_sandstone"
+  },
+  "result": {
+    "id": "minecraft:sand",
+    "count": 4
+  }
+}

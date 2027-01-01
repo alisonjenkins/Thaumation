@@ -1,0 +1,10 @@
+{
+  "type": "thaumation:washing",
+  "ingredient": {
+    "item": "minecraft:black_concrete_powder"
+  },
+  "result": {
+    "id": "minecraft:black_concrete",
+    "count": 1
+  }
+}

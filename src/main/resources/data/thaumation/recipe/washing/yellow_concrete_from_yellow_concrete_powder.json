@@ -1,0 +1,10 @@
+{
+  "type": "thaumation:washing",
+  "ingredient": {
+    "item": "minecraft:yellow_concrete_powder"
+  },
+  "result": {
+    "id": "minecraft:yellow_concrete",
+    "count": 1
+  }
+}

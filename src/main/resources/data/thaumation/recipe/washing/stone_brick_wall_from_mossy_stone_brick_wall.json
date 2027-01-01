@@ -1,0 +1,10 @@
+{
+  "type": "thaumation:washing",
+  "ingredient": {
+    "item": "minecraft:mossy_stone_brick_wall"
+  },
+  "result": {
+    "id": "minecraft:stone_brick_wall",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "thaumation:washing",
+  "ingredient": {
+    "item": "minecraft:purple_concrete_powder"
+  },
+  "result": {
+    "id": "minecraft:purple_concrete",
+    "count": 1
+  }
+}

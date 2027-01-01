@@ -10,6 +10,8 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -45,6 +47,7 @@ import thaumation.engine.EngineSocket;
 import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.menu.EddyMenu;
 import thaumation.menu.ZephyrMenu;
+import thaumation.recipe.UnmakingRecipe;
 import thaumation.storage.Packed;
 import thaumation.stream.MotusMouth;
 import thaumation.stream.Sigil;
@@ -71,7 +74,15 @@ public final class Thaumation {
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
     private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ID);
+    private static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, ID);
+    private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, ID);
 
+    public static final Supplier<RecipeType<UnmakingRecipe>> CRUSHING = RECIPE_TYPES.register("crushing", id -> RecipeType.simple(id));
+    public static final Supplier<RecipeSerializer<UnmakingRecipe>> CRUSHING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("crushing", () -> new UnmakingRecipe.Serializer(UnmakingRecipe::crushing));
+    public static final Supplier<RecipeType<UnmakingRecipe>> WASHING = RECIPE_TYPES.register("washing", id -> RecipeType.simple(id));
+    public static final Supplier<RecipeSerializer<UnmakingRecipe>> WASHING_SERIALIZER =
+            RECIPE_SERIALIZERS.register("washing", () -> new UnmakingRecipe.Serializer(UnmakingRecipe::washing));
     public static final DeferredBlock<EddyHeartBlock> EDDY_HEART = BLOCKS.registerBlock("eddy_heart", EddyHeartBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3, BLAST_PROOF).pushReaction(PushReaction.BLOCK).sound(SoundType.AMETHYST).noOcclusion());
     public static final DeferredItem<BlockItem> EDDY_HEART_ITEM = ITEMS.registerItem("eddy_heart", p -> new EddyHeartItem(EDDY_HEART.get(), p),
@@ -127,6 +138,8 @@ public final class Thaumation {
         ENTITIES.register(bus);
         MENUS.register(bus);
         COMPONENTS.register(bus);
+        RECIPE_TYPES.register(bus);
+        RECIPE_SERIALIZERS.register(bus);
         bus.addListener(StormSync::registerPayloads);
         bus.addListener(Thaumation::registerCapabilities);
         bus.addListener(Thaumation::fillCreativeTabs);

@@ -1,0 +1,10 @@
+{
+  "type": "thaumation:washing",
+  "ingredient": {
+    "item": "minecraft:mossy_cobblestone_stairs"
+  },
+  "result": {
+    "id": "minecraft:cobblestone_stairs",
+    "count": 1
+  }
+}
