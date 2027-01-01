@@ -1,0 +1,36 @@
+{
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.base_thaumation.title",
+  "parents": [
+    "thaumation:unlock_thaumation"
+  ],
+  "column": 0,
+  "row": 0,
+  "meta": [
+    "round",
+    "hidden"
+  ],
+  "icons": [
+    "thaumation:textures/research/cat_thaumation.png"
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 2
+    }
+  ],
+  "complexity": 1,
+  "stages": [
+    {
+      "text": "research.thaumation.base_thaumation.stage_0"
+    }
+  ]
+}

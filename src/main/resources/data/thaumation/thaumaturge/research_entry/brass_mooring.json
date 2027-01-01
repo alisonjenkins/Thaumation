@@ -1,0 +1,76 @@
+{
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.brass_mooring.title",
+  "parents": [
+    "thaumation:eddy_heart",
+    "thaumaturge:warded_jars"
+  ],
+  "column": 2,
+  "row": 3,
+  "icons": [
+    "thaumation:brass_mooring"
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:metallum",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 3
+    }
+  ],
+  "complexity": 1,
+  "stages": [
+    {
+      "text": "research.thaumation.brass_mooring.stage_0",
+      "obtain": [
+        {
+          "items": [
+            "thaumaturge:phial"
+          ],
+          "amount": 1,
+          "components": {
+            "thaumaturge:aspects": [
+              {
+                "aspect": "thaumaturge:ordo",
+                "amount": 10
+              }
+            ]
+          }
+        },
+        {
+          "items": [
+            "thaumaturge:phial"
+          ],
+          "amount": 1,
+          "components": {
+            "thaumaturge:aspects": [
+              {
+                "aspect": "thaumaturge:vacuos",
+                "amount": 10
+              }
+            ]
+          }
+        }
+      ],
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.brass_mooring.stage_1",
+      "recipes": [
+        "thaumation:arcane_workbench/brass_mooring"
+      ]
+    }
+  ]
+}

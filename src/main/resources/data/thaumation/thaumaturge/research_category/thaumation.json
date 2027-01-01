@@ -1,0 +1,37 @@
+{
+  "required_research": "thaumation:unlock_thaumation",
+  "formula": [
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 20
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 15
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 5
+    }
+  ],
+  "icon": "thaumation:textures/research/cat_thaumation.png",
+  "background": "thaumation:textures/gui/research_back_thaumation.png",
+  "overlay_background": "thaumaturge:textures/gui/gui_research_back_over.png",
+  "index": 0
+}
