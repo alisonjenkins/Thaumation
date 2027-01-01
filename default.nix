@@ -11,7 +11,7 @@ stdenvNoCC.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./src/main ./src/test ./stubs ];
+    fileset = lib.fileset.unions [ ./src/main ./src/test ./stubs ./LICENSE ];
   };
 
   nativeBuildInputs = [ jdk python3 ];
@@ -27,7 +27,8 @@ stdenvNoCC.mkDerivation {
     }
     compile stubs stubs "$classpath"
     compile classes src/main/java "build/stubs:$classpath"
-    python3 -I ${./nix/pack.py} ${filename} build/classes src/main/resources
+    install -Dm644 LICENSE build/license/META-INF/LICENSE
+    python3 -I ${./nix/pack.py} ${filename} build/classes src/main/resources build/license
     runHook postBuild
   '';
 

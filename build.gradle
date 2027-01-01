@@ -73,3 +73,5 @@ tasks.register('stubs', JavaExec) {
     doFirst { delete out }
     args out, file('dev/inlined-constants.txt'), *sourceSets.main.output.classesDirs.files.toList()
 }
+
+jar.metaInf { from 'LICENSE' }
