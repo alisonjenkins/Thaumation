@@ -1,0 +1,43 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "vis": 60,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "pattern": [
+    " F ",
+    "BMB",
+    "WCW"
+  ],
+  "key": {
+    "F": {
+      "item": "minecraft:feather"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "M": {
+      "item": "thaumaturge:mechanism_simple"
+    },
+    "W": {
+      "tag": "c:planks/greatwood"
+    },
+    "C": {
+      "item": "thaumaturge:hungry_chest"
+    }
+  },
+  "result": {
+    "id": "thaumation:zephyr",
+    "count": 1
+  },
+  "research": {
+    "entry": "thaumation:zephyr"
+  }
+}

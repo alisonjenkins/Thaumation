@@ -63,5 +63,11 @@
   "screen.thaumation.engine.show.hint": "Touch with an item to show the Engine a recipe. It takes nothing",
   "screen.thaumation.engine.feed": "Feed it",
   "screen.thaumation.engine.take": "Finished",
-  "screen.thaumation.engine.keep": "Keep"
+  "screen.thaumation.engine.keep": "Keep",
+  "research.thaumation.zephyr.title": "The Zephyr",
+  "research.thaumation.zephyr.stage_0": "Before I let a hunger loose in my laboratory, I would like to see whether I can manage a slight appetite.<BR>A breath of moving air goes everywhere in a room and disturbs nothing. If I could tie one down, it might be persuaded to fetch.",
+  "research.thaumation.zephyr.stage_1": "It is hardly more than a draught with good manners. I have called it a Zephyr.<BR>It keeps nothing of its own. It knows what is in the chests close by, and if I name a thing at the brass dish where it lives, the thing is brought to me. It will also lay out what I need upon a workbench.<BR>A few chests are as much as it can keep in mind, and it does not care to leave the room. Still, it has given me an idea of what a stronger wind might do.",
+  "block.thaumation.zephyr": "Zephyr",
+  "tooltip.thaumation.zephyr": "Knows the chests close by",
+  "message.thaumation.zephyr.too_many": "The Zephyr cannot keep so many chests in mind"
 }

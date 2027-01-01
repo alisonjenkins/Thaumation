@@ -1,0 +1,46 @@
+{
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.zephyr.title",
+  "parents": [
+    "thaumation:base_thaumation",
+    "thaumaturge:hungry_chest"
+  ],
+  "column": -2,
+  "row": 2,
+  "icons": [
+    "thaumation:zephyr"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumation.zephyr.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.zephyr.stage_1",
+      "recipes": [
+        "thaumation:arcane_workbench/zephyr"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:sensus",
+      "amount": 2
+    }
+  ],
+  "complexity": 1
+}
