@@ -1,0 +1,56 @@
+{
+  "type": "thaumaturge:infusion",
+  "category": "misc",
+  "catalyst": {
+    "item": "thaumaturge:hungry_chest"
+  },
+  "components": [
+    {
+      "tag": "c:plates/brass"
+    },
+    {
+      "tag": "thaumaturge:nitors"
+    },
+    {
+      "tag": "c:plates/brass"
+    },
+    {
+      "tag": "c:gems/quicksilver"
+    },
+    {
+      "tag": "c:plates/brass"
+    },
+    {
+      "tag": "thaumaturge:nitors"
+    },
+    {
+      "tag": "c:plates/brass"
+    },
+    {
+      "tag": "c:gems/quicksilver"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 50
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 50
+    },
+    {
+      "aspect": "thaumaturge:desiderium",
+      "amount": 25
+    }
+  ],
+  "instability": 2,
+  "result": {
+    "id": "thaumation:eddy_heart",
+    "count": 1
+  },
+  "research": {
+    "entry": "thaumation:eddy_heart",
+    "stage": 1
+  }
+}

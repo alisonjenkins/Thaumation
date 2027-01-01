@@ -1,0 +1,40 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "vis": 50,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    }
+  ],
+  "pattern": [
+    " B ",
+    "BJB",
+    "WSW"
+  ],
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "J": {
+      "item": "thaumaturge:jar_normal"
+    },
+    "W": {
+      "tag": "c:planks/greatwood"
+    },
+    "S": {
+      "item": "thaumaturge:stone_arcane"
+    }
+  },
+  "result": {
+    "id": "thaumation:brass_mooring",
+    "count": 1
+  },
+  "research": {
+    "entry": "thaumation:brass_mooring"
+  }
+}

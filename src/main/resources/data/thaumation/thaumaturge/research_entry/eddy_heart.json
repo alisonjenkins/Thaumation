@@ -1,0 +1,91 @@
+{
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.eddy_heart.title",
+  "parents": [
+    "thaumation:base_thaumation",
+    "thaumaturge:infusion",
+    "thaumaturge:hungry_chest"
+  ],
+  "column": 0,
+  "row": 2,
+  "meta": [
+    "spiky"
+  ],
+  "icons": [
+    "thaumation:eddy_heart"
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 6
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 6
+    },
+    {
+      "aspect": "thaumaturge:desiderium",
+      "amount": 3
+    }
+  ],
+  "complexity": 2,
+  "stages": [
+    {
+      "text": "research.thaumation.eddy_heart.stage_0",
+      "obtain": [
+        {
+          "items": [
+            "thaumaturge:hungry_chest"
+          ],
+          "amount": 1
+        },
+        {
+          "items": [
+            "thaumaturge:phial"
+          ],
+          "amount": 1,
+          "components": {
+            "thaumaturge:aspects": [
+              {
+                "aspect": "thaumaturge:motus",
+                "amount": 10
+              }
+            ]
+          }
+        }
+      ],
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.eddy_heart.stage_1",
+      "recipes": [
+        "thaumation:infusion/eddy_heart"
+      ],
+      "craft": [
+        {
+          "items": [
+            "thaumation:eddy_heart"
+          ],
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.eddy_heart.stage_2",
+      "recipes": [
+        "thaumation:infusion/eddy_heart"
+      ]
+    }
+  ]
+}

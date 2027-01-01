@@ -1,0 +1,54 @@
+{
+  "category": "thaumaturge:basics",
+  "name": "research.thaumation.unlock_thaumation.title",
+  "parents": [
+    "thaumaturge:unlock_artifice",
+    "thaumaturge:warded_jars"
+  ],
+  "siblings": [
+    "thaumation:base_thaumation"
+  ],
+  "column": 2,
+  "row": 6,
+  "meta": [
+    "round",
+    "spiky"
+  ],
+  "icons": [
+    "thaumation:textures/research/cat_thaumation.png"
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 2
+    }
+  ],
+  "complexity": 1,
+  "stages": [
+    {
+      "text": "research.thaumation.unlock_thaumation.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumaturge:basics",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "thaumaturge:scanned/aspect/thaumaturge/motus",
+        "thaumaturge:scanned/aspect/thaumaturge/vacuos"
+      ]
+    },
+    {
+      "text": "research.thaumation.unlock_thaumation.stage_1"
+    }
+  ]
+}
