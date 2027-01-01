@@ -47,6 +47,8 @@ public final class Driver {
     private volatile long frames;
     private volatile int failures;
 
+    private long lastFrame;
+
     public Driver() {
         String script = System.getProperty("visstorm.script");
         if (script == null) {
@@ -57,9 +59,15 @@ public final class Driver {
                 job.run();
             }
         });
+        NeoForge.EVENT_BUS.register(Naive.class);
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre e) -> bench.frameStart());
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post e) -> {
             bench.frameEnd();
+            long now = System.nanoTime();
+            if (now - lastFrame > 500_000_000 && frames > 0) {
+                LOG.info("SCRIPT slow frame, {} ms", (now - lastFrame) / 1_000_000);
+            }
+            lastFrame = now;
             checkGl();
             frames++;
         });

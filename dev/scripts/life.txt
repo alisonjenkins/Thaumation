@@ -1,0 +1,49 @@
+# The things that break hand-made graphics: reload, resize, rejoin, breaking the block, two storms.
+world life
+cmd gamerule doDaylightCycle false
+cmd time set noon
+cmd fill -12 -61 -12 12 -61 12 minecraft:smooth_stone
+cmd setblock 8 -60 -8 minecraft:air
+cmd setblock 0 -60 0 visstorm:storm
+cmd visstorm fill 0 -60 0 1000
+look 9 -56 9 135 5
+sleep 5
+note
+shot 1-start
+reload
+sleep 4
+note
+shot 2-reloaded
+resize 1280 720
+sleep 2
+shot 3-resized
+resize 1920 1080
+sleep 1
+leave
+sleep 1
+note
+world life
+look 9 -56 9 135 5
+sleep 5
+note
+shot 4-rejoined
+cmd setblock 8 -60 -8 visstorm:storm
+cmd visstorm fill 8 -60 -8 300
+sleep 4
+note
+shot 5-two
+cmd setblock 0 -60 0 minecraft:air
+sleep 2
+note
+shot 6-one-broken
+cmd setblock 8 -60 -8 minecraft:air
+sleep 2
+note
+cmd setblock 0 -60 0 visstorm:storm
+cmd visstorm fill 0 -60 0 1000
+sleep 4
+note
+cmd visstorm clear 0 -60 0
+sleep 4
+note
+shot 7-cleared
