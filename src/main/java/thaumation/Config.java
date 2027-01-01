@@ -28,6 +28,17 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue ENGINE_SPILL;
     public static final ModConfigSpec.IntValue ZEPHYR_REACH;
     public static final ModConfigSpec.IntValue ZEPHYR_CHESTS;
+    public static final ModConfigSpec.IntValue STREAM_LINK;
+    public static final ModConfigSpec.IntValue STREAM_REACH;
+    public static final ModConfigSpec.IntValue STREAM_PLACES;
+    public static final ModConfigSpec.IntValue STREAM_RATE;
+    public static final ModConfigSpec.DoubleValue STREAM_SPEED;
+    public static final ModConfigSpec.DoubleValue STREAM_THIRST;
+    public static final ModConfigSpec.IntValue STREAM_ITEMS_PER_MOTUS;
+    public static final ModConfigSpec.IntValue STREAM_MOTUS;
+    public static final ModConfigSpec.IntValue STREAM_JOURNEYS;
+    public static final ModConfigSpec.IntValue SPOUT_QUICK;
+    public static final ModConfigSpec.IntValue SPOUT_QUIET;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -71,6 +82,30 @@ public final class Config {
                 .defineInRange("reach", 8, 1, 32);
         ZEPHYR_CHESTS = b.comment("Chests that a Zephyr knows. A double chest counts as one")
                 .defineInRange("chests", 16, 1, 256);
+        b.pop().push("stream");
+        STREAM_LINK = b.comment("How many blocks one ribbon of light can stretch")
+                .defineInRange("link", 16, 1, 64);
+        STREAM_REACH = b.comment("How many blocks from the Heart a Ring or a Spout can stand")
+                .defineInRange("reach", 16, 1, 64);
+        STREAM_PLACES = b.comment("Rings and Spouts that one Eddy accepts")
+                .defineInRange("places", 64, 1, 1024);
+        STREAM_RATE = b.comment("Items a second that all the streams of one Eddy move together")
+                .defineInRange("rate", 64, 1, 1_000_000);
+        STREAM_SPEED = b.comment("Blocks a second that an item travels")
+                .defineInRange("speed", 4.6, 0.1, 100.0);
+        STREAM_THIRST = b.comment("How many times slower streams are, in speed and in rate, without Motus")
+                .defineInRange("thirst", 10.0, 1.0, 1000.0);
+        STREAM_ITEMS_PER_MOTUS = b.comment("Items that one Motus moves")
+                .defineInRange("items_per_motus", 256, 1, 1_000_000);
+        STREAM_MOTUS = b.comment("Motus that the streams of one Eddy keep ready")
+                .defineInRange("motus", 16, 1, 1_000_000);
+        STREAM_JOURNEYS = b.comment("Stacks that one Eddy can have on their way at once")
+                .defineInRange("journeys", 256, 1, 100_000);
+        b.pop().push("spout");
+        SPOUT_QUICK = b.comment("Ticks between two looks of a Spout at a busy chest")
+                .defineInRange("quick", 4, 1, 1200);
+        SPOUT_QUIET = b.comment("Ticks between two looks of a Spout at a chest where nothing happens. It gets there step by step")
+                .defineInRange("quiet", 100, 1, 72_000);
         b.pop();
         SPEC = b.build();
     }
