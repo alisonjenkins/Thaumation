@@ -45,16 +45,27 @@ public final class TrafficTest {
         check(!t.arrived(15).home(), "went on");
     }
 
-    public static void aThingThatWaitsIsTriedAgainAndCanTurn() {
+    public static void whatDoesNotFitTurnsHome() {
         Traffic<String, Integer> t = new Traffic<>();
         t.send("log", 5, WAY, 16, 1, 0);
         Traffic.Journey<String, Integer> j = t.arrived(15);
-        t.delay(j, 35);
-        equal(null, t.arrived(34));
-        j = t.arrived(35);
-        equal(15.0, j.at(35));
-        t.turn(j, 2, 35);
-        equal(2, t.arrived(50).count());
+        t.turn(j, 2, 15);
+        equal(null, t.arrived(29));
+        equal(2, t.arrived(30).count());
+    }
+
+    public static void aSlowThingQuickensWhereItIs() {
+        Traffic<Integer, Integer> t = new Traffic<>();
+        t.send(1, 5, WAY, 16, 0.1, 0);
+        t.send(2, 5, WAY, 16, 1, 0);
+        t.quicken(1, 50);
+        equal(null, t.arrived(14));
+        equal(2, t.arrived(50).item());
+        equal(null, t.arrived(59));
+        Traffic.Journey<Integer, Integer> slow = t.arrived(60);
+        equal(1, slow.item());
+        equal(0, slow.id());
+        equal(0, t.size());
     }
 
     public static void onlyWhatIsNewIsNews() {
@@ -100,8 +111,6 @@ public final class TrafficTest {
                 for (Traffic.Journey<Integer, Integer> j = t.arrived(now); j != null; j = t.arrived(now)) {
                     if (j.home()) {
                         storm.arrive(j.item(), j.count());
-                    } else if (random.nextInt(4) == 0) {
-                        t.delay(j, now + 20);
                     } else {
                         int fits = random.nextInt(j.count() + 1);
                         chest.merge(j.item(), fits, Integer::sum);

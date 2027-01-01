@@ -65,11 +65,6 @@ public final class Traffic<K, P> {
         return journeys.isEmpty() || journeys.firstKey().due > now ? null : journeys.pollFirstEntry().getValue();
     }
 
-    /** Puts a journey that {@link #arrived} gave back at the place where it ended, to be looked at again at {@code due}. */
-    public void delay(Journey<K, P> j, long due) {
-        journeys.put(new Turn(due, j.id), new Journey<>(j.id, j.item, j.count, j.way, j.target, j.home, j.from, j.speed, j.left, due));
-    }
-
     /** Sends {@code count} of what {@link #arrived} gave back to the root. */
     public void turn(Journey<K, P> j, int count, long now) {
         set(j.id, j.item, count, j.way, j.target, true, j.at(now), j.speed, now);
@@ -88,13 +83,21 @@ public final class Traffic<K, P> {
         turned.forEach(j -> turn(j, j.count, now));
     }
 
+    /** Brings everything slower than {@code speed} up to it from where it now is. */
+    public void quicken(double speed, long now) {
+        List<Journey<K, P>> slow = journeys.values().stream().filter(j -> j.speed < speed).toList();
+        slow.forEach(j -> {
+            journeys.remove(new Turn(j.due, j.id));
+            set(j.id, j.item, j.count, j.way, j.target, j.home, j.at(now), speed, now);
+        });
+    }
+
     private static <K, P> boolean stillPasses(Journey<K, P> j, P a, P b, long now) {
         List<P> path = j.way.path();
         for (int i = 1; i < path.size(); i++) {
             P from = path.get(i - 1);
             P to = path.get(i);
             if (from.equals(a) && to.equals(b) || from.equals(b) && to.equals(a)) {
-                // One that waits at the end of its way has passed already.
                 return j.way.marks().get(i) > j.at(now);
             }
         }
