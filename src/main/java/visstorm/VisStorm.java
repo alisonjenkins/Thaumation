@@ -53,6 +53,7 @@ public final class VisStorm {
         bus.addListener(StormSync::registerCapabilities);
         bus.addListener(VisStorm::fillCreativeTabs);
         NeoForge.EVENT_BUS.addListener(StormSync::chunkSent);
+        NeoForge.EVENT_BUS.addListener(StormCommand::register);
         LOG.info("Vis Storm loaded");
     }
 
