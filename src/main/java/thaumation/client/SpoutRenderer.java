@@ -17,10 +17,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import thaumation.Thaumation;
+import thaumation.block.EddyHeartBlockEntity;
 import thaumation.stream.Sigil;
 import thaumation.stream.SpoutBlock;
+import thaumation.stream.Flow;
 import thaumation.stream.SpoutBlockEntity;
-import thaumation.stream.Wait;
 
 /** Draws the light in a Spout's collar, its Sigil in the air beside it, and the amber lamp of one that waits. */
 final class SpoutRenderer implements BlockEntityRenderer<SpoutBlockEntity> {
@@ -33,6 +34,9 @@ final class SpoutRenderer implements BlockEntityRenderer<SpoutBlockEntity> {
     private static final EngineMesh ABOVE = collar(0.15F, 6.5F / 16, 9.6F / 16);
     private static final EngineMesh LAMP = new EngineMesh.Maker().tile(2, 0, 1).bar('y', 0, 0.05F, -0.06F, 0, 0, 0, 0, 4, false)
             .bar('y', 0.05F, 0, 0, 0.06F, 0, 0, 0, 4, false).make();
+    private static final ResourceLocation RUNES = ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "textures/entity/rune_ring.png");
+    private static final float BURST_TICKS = 19;
+    private static final float MOUTH = 0.97F;
     private static final Map<Sigil, ResourceLocation> SIGNS = new EnumMap<>(Sigil.class);
 
     static {
@@ -54,7 +58,7 @@ final class SpoutRenderer implements BlockEntityRenderer<SpoutBlockEntity> {
             return;
         }
         float time = (float) (Storms.clock() % 4096) + (spout.getBlockPos().asLong() & 63);
-        boolean waits = spout.waitsFor() != Wait.NOTHING;
+        boolean waits = spout.waitsFor().calls();
         float beat = waits ? 0.55F + 0.45F * Mth.sin(time * 4) : 1;
         Direction facing = spout.getBlockState().getValue(SpoutBlock.FACING);
         pose.pushPose();
@@ -71,8 +75,11 @@ final class SpoutRenderer implements BlockEntityRenderer<SpoutBlockEntity> {
                 LAMP.shine(place, solid, shade(SpoutBlockEntity.AMBER, 0.9F + 0.4F * beat));
             }
             if (sigil != null) {
+                pose.pushPose();
                 pose.translate(away.x, 0.68 + bob, away.z);
                 sign(spout, SIGNS.get(sigil), waits ? AMBER_SIGN : sigil.colour(), time, partialTick, pose, buffers);
+                pose.popPose();
+                burst(spout, sigil.colour(), partialTick, pose, buffers);
             }
         }
         pose.popPose();
@@ -105,6 +112,34 @@ final class SpoutRenderer implements BlockEntityRenderer<SpoutBlockEntity> {
         pose.popPose();
     }
 
+    /** A ring of runes that opens and fades at its mouth whenever something passes through. */
+    private static void burst(SpoutBlockEntity spout, int colour, float partialTick, PoseStack pose, MultiBufferSource buffers) {
+        if (spout.heart() == null || !(spout.getLevel().getBlockEntity(spout.heart()) instanceof EddyHeartBlockEntity storm)) {
+            return;
+        }
+        Flow flow = storm.flow();
+        float q = (float) flow.sincePassed(spout.getBlockPos(), partialTick) / BURST_TICKS;
+        if (q < 0 || q >= 1) {
+            return;
+        }
+        float size = 0.35F + (1 - (1 - q) * (1 - q) * (1 - q)) * 0.95F;
+        int alpha = Math.round(255 * Math.min(1, 1.3F * (1 - q) * (1 - q)));
+        int around = LevelRenderer.getLightColor(spout.getLevel(), spout.getBlockPos());
+        int lit = Glow.lit(Glow.day(spout.getLevel(), around, partialTick), around);
+        pose.pushPose();
+        pose.translate(0, MOUTH, 0);
+        pose.mulPose(Axis.YP.rotation(-q * 0.6F));
+        PoseStack.Pose at = pose.last();
+        VertexConsumer out = buffers.getBuffer(Glow.layer(RUNES));
+        for (int i = 0; i < 4; i++) {
+            float x = i < 2 ? -1 : 1;
+            float z = i == 0 || i == 3 ? -1 : 1;
+            out.addVertex(at, x * size, 0, z * size).setColor(alpha << 24 | colour).setUv((x + 1) / 2, (z + 1) / 2)
+                    .setOverlay(OverlayTexture.NO_OVERLAY).setLight(lit).setNormal(0, 1, 0);
+        }
+        pose.popPose();
+    }
+
     private static int part(int colour, float k) {
         return Math.min(0xFF, (int) ((colour & 0xFF) * k));
     }
@@ -120,6 +155,6 @@ final class SpoutRenderer implements BlockEntityRenderer<SpoutBlockEntity> {
 
     @Override
     public AABB getRenderBoundingBox(SpoutBlockEntity spout) {
-        return new AABB(spout.getBlockPos()).inflate(0.5);
+        return new AABB(spout.getBlockPos()).inflate(1);
     }
 }

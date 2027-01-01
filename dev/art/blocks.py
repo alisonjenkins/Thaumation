@@ -282,9 +282,10 @@ def essentia_engine():
     (ASSETS / "models/item/essentia_engine.json").write_text('{ "parent": "thaumation:block/essentia_engine_item" }\n')
 
 
-def moved(part):
+def moved(part, down=5):
+    """From the middle of the Engine to the middle of a single block."""
     def shift(at):
-        return [round(at[0] - 8, 2), round(at[1] - 5, 2), round(at[2] - 8, 2)]
+        return [round(at[0] - 8, 2), round(at[1] - down, 2), round(at[2] - 8, 2)]
 
     out = {**part, "from": shift(part["from"]), "to": shift(part["to"])}
     if "rotation" in out:
@@ -369,6 +370,17 @@ def segment(px, py, ax, ay, bx, by):
     return math.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay))
 
 
+def rune_ring(x, y):
+    """Twelve letters that stand around a circle, between two thin lines."""
+    dx, dy = (x - 63.5) / 64, (y - 63.5) / 64
+    r = math.hypot(dx, dy)
+    line = max(0, 1 - abs(r - 0.96) / 0.03, 1 - abs(r - 0.57) / 0.03)
+    turn = (math.atan2(dy, dx) / (2 * math.pi) % 1) * 12
+    column, row = int(turn) % 8 * 8 + int(turn % 1 * 11) - 1, int((0.94 - r) / 0.35 * 16)
+    letter = 0 <= turn % 1 * 11 - 1 < 8 and 0 <= row < 16 and (column, row) in LETTERS
+    return (255, 255, 255, 255 * max(line, 0.9 * letter))
+
+
 SIGILS = {
     "draw": ((95, 224, 214), [(64, 92, 64, 36), (44, 56, 64, 34), (64, 34, 84, 56), (42, 94, 86, 94)], []),
     "keep": ((255, 194, 74), [(40, 42, 40, 90), (40, 90, 88, 90), (88, 90, 88, 42)], [(40, 64, 88, 64), (52, 76, 76, 76)]),
@@ -445,7 +457,7 @@ def funnel(y):
 def spout():
     textures = {"particle": "brass", "brass": "brass", "old": "old_brass"}
     sides = "up down north south east west"
-    beside = [moved(part) for part in (
+    beside = [moved(part, down=0) for part in (
         octagon(3.4, 0, 0.9, "brass") + octagon(2.1, 0.9, 1.6, "old") + octagon(2.5, 8.6, 9.5, "old", sides)
         + octagon(2.5, 11.2, 12, "old", sides) + funnel(12))]
     beside += [box([7.1, 1.6, 7.1], [8.9, 5, 8.9], "old", "north south east west"),
@@ -455,7 +467,7 @@ def spout():
                box([4.6, 3.5, 0], [11.4, 10.1, 1], "brass", cull=False),
                box([5.6, 4.5, -1], [10.4, 9.1, 0], "old", "up down east west", cull=False)]
     model("spout", textures, beside)
-    above = [moved(part) for part in (
+    above = [moved(part, down=0) for part in (
         ring(4.3, 5.7, 0, 1.2, "brass") + octagon(3.6, 0, 1.6, "old") + octagon(2.7, 1.6, 3.4, "brass") + octagon(2.1, 3.4, 5.6, "brass")
         + octagon(2.6, 5.6, 6.5, "old", sides) + octagon(2.6, 9.6, 10.5, "old", sides)
         + octagon(1.5, 9.4, 11.8, "old") + funnel(11.6))]
@@ -492,6 +504,7 @@ spout()
 write_json("blockstates/stream_ring", {"variants": {"": {"model": "thaumation:block/stream_ring"}}})
 write_json("models/item/stream_ring", {"parent": "thaumation:block/stream_ring_item"})
 write_json("models/item/spout", {"parent": "thaumation:block/spout_above"})
+write_png("rune_ring", rune_ring, 128, "entity")
 for kind in SIGILS:
     write_png(f"sigil_{kind}", sigil_item(kind), 32, "item")
     write_png(f"sigil_{kind}", sigil_light(kind), 64, "entity")

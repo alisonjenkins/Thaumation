@@ -37,6 +37,9 @@ public final class Flow {
 
     private static final StreamCodec<ByteBuf, List<BlockPos>> PATH = BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list());
 
+    private static final int REMEMBERED_TICKS = 40;
+    private static final double JUST_LEFT = 1.5;
+
     public static final class Seen {
         public final Moving moving;
         public final Web.Way<BlockPos> way;
@@ -61,6 +64,7 @@ public final class Flow {
     }
 
     private final Map<Integer, Seen> moving = new HashMap<>();
+    private final Map<BlockPos, Long> passed = new HashMap<>();
     private List<Stretch> stretches = List.of();
     private boolean thirsty;
     private int revision;
@@ -68,11 +72,24 @@ public final class Flow {
 
     public void tick() {
         now++;
-        moving.values().removeIf(seen -> seen.over(now));
+        moving.values().removeIf(seen -> {
+            boolean over = seen.over(now);
+            if (over && !seen.moving.home) {
+                passed.put(seen.moving.path.getLast(), now);
+            }
+            return over;
+        });
+        passed.values().removeIf(then -> now - then > REMEMBERED_TICKS);
     }
 
     public double now(float partialTick) {
         return now + partialTick;
+    }
+
+    /** Ticks since something last went in or out at the Spout there, or less than none if that is long ago. */
+    public double sincePassed(BlockPos spout, float partialTick) {
+        Long then = passed.get(spout);
+        return then == null ? -1 : now - then + partialTick;
     }
 
     public List<Stretch> stretches() {
@@ -109,7 +126,10 @@ public final class Flow {
         }
         for (Moving m : payload.moving()) {
             if (m.path.size() > 1) {
-                moving.put(m.id, new Seen(m, now));
+                Seen seen = new Seen(m, now);
+                if (moving.put(m.id, seen) == null && m.home && m.at > seen.way.length() - JUST_LEFT) {
+                    passed.put(m.path.getLast(), now);
+                }
             }
         }
     }
