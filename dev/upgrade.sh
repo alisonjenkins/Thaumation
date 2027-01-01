@@ -33,11 +33,17 @@ upgrade() { # upgrade VERSION COMMIT WORLD
   play "$here" "open$3" "$1$3-new"
 }
 
-for release in 0.1:5ee322e 0.2:f4e3014; do
+engine=0.2:f4e3014
+zephyr=0.3:756b85b
+for release in 0.1:5ee322e $engine $zephyr; do
   upgrade "${release%:*}" "${release#*:}" ""
   compare "${release%:*}" "" KEPT 'n: [0-9]*L' 49
   compare "${release%:*}" "" PACKED 'n: [0-9]*L' 49
 done
-upgrade 0.2 f4e3014 -engine
-compare 0.2 -engine KEPT 'thaumaturge:(fabrico|terra)|netherite_ingot|essentia_engine' 8
+for release in $engine $zephyr; do
+  upgrade "${release%:*}" "${release#*:}" -engine
+  compare "${release%:*}" -engine KEPT 'thaumaturge:(fabrico|terra)|netherite_ingot|essentia_engine' 8
+done
+upgrade "${zephyr%:*}" "${zephyr#*:}" -zephyr
+compare "${zephyr%:*}" -zephyr KEPT 'oak_planks|diamond|redstone|golden_apple|thaumation:zephyr' 6
 exit $failed

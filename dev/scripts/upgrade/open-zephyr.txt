@@ -1,0 +1,15 @@
+# The same world, opened by the version under test. dev/upgrade.sh compares what both wrote.
+world upgrade-zephyr
+sleep 5
+cmd say KEPT
+cmd data get block -3 -60 1
+cmd data get block 3 -60 -1
+cmd data get entity @p Inventory
+cmd data get entity @p neoforge:attachments
+cmd say END
+use 0 -59 0
+expect screen ZephyrScreen
+frames 20
+shot 1-new
+close
+leave
