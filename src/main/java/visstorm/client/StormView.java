@@ -247,7 +247,7 @@ final class StormView {
         }
 
         List<RenderType> sorted = new ArrayList<>(layers.keySet());
-        sorted.sort(Comparator.comparing(RenderType::sortOnUpload));
+        sorted.sort(Comparator.comparing(Capture::isGlint).thenComparing(RenderType::sortOnUpload));
         IntArrayList first = new IntArrayList();
         IntArrayList count = new IntArrayList();
         List<Batch> plan = new ArrayList<>();

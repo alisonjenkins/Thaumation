@@ -31,7 +31,11 @@ final class StormRenderer implements BlockEntityRenderer<StormBlockEntity> {
         Matrix4f modelView = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose.last().pose())
                 .translate((float) (camera.x - pos.getX()), (float) (camera.y - pos.getY()), (float) (camera.z - pos.getZ()));
         RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+        boolean shadow = ShaderPack.shadowPass();
         for (StormView.Batch batch : view.batches()) {
+            if (shadow && Capture.isGlint(batch.layer())) {
+                continue;
+            }
             batch.layer().setupRenderState();
             ShaderInstance shader = RenderSystem.getShader();
             if (shader != null) {

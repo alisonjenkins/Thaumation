@@ -35,6 +35,7 @@ final class Capture implements MultiBufferSource {
     private static final Map<TextureAtlasSprite, Boolean> SEE_THROUGH = new IdentityHashMap<>();
 
     private final Map<RenderType, Sink> sinks = new LinkedHashMap<>();
+    private boolean glint;
     private int dropped;
 
     private Capture() {
@@ -42,13 +43,26 @@ final class Capture implements MultiBufferSource {
 
     /** The vertices by render type; empty if nothing of the item can be drawn this way. */
     static Map<RenderType, IntArrayList> item(ItemStack stack, int kind, Level level) {
-        // The glint is a second pass in another vertex format.
+        // With a glint the game hides which sprite a face uses, so the glint is taken from a second drawing.
         ItemStack plain = stack.copy();
         plain.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
         Capture capture = new Capture();
-        Minecraft.getInstance().getItemRenderer().renderStatic(plain, ItemDisplayContext.GROUND, 0,
-                OverlayTexture.NO_OVERLAY, new PoseStack(), capture, level, 0);
+        capture.draw(plain, level);
+        if (stack.hasFoil()) {
+            capture.glint = true;
+            capture.draw(stack, level);
+        }
         return capture.finish(kind);
+    }
+
+    /** Glints go over faces already drawn and have no light, shadow or item id of their own. */
+    static boolean isGlint(RenderType type) {
+        return type.format() == DefaultVertexFormat.POSITION_TEX;
+    }
+
+    private void draw(ItemStack stack, Level level) {
+        Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.GROUND, 0,
+                OverlayTexture.NO_OVERLAY, new PoseStack(), this, level, 0);
     }
 
     static void forgetSprites() {
@@ -57,7 +71,10 @@ final class Capture implements MultiBufferSource {
 
     @Override
     public VertexConsumer getBuffer(RenderType type) {
-        boolean usable = type.format() == DefaultVertexFormat.NEW_ENTITY && type.mode() == VertexFormat.Mode.QUADS;
+        if (glint && !isGlint(type)) {
+            return new Sink(0);
+        }
+        boolean usable = (glint || type.format() == DefaultVertexFormat.NEW_ENTITY) && type.mode() == VertexFormat.Mode.QUADS;
         if (!usable) {
             dropped++;
             return new Sink(0);
