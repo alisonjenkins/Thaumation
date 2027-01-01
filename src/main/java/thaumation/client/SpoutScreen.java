@@ -209,7 +209,8 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
         }
         Component word = spout.sigil() == null ? Wait.NO_SIGIL.message()
                 : Component.translatable("tooltip.thaumation.sigil_" + spout.sigil().getSerializedName());
-        graphics.drawString(font, word, SIGIL_TEXT_X, SIGIL_Y + 4, TEXT, false);
+        int width = imageWidth - SIGIL_TEXT_X - SpoutMenu.LEFT;
+        graphics.drawWordWrap(font, word, SIGIL_TEXT_X, SIGIL_Y + (16 - font.wordWrapHeight(word, width)) / 2, width, TEXT);
         graphics.drawString(font, Component.translatable("screen.thaumation.spout.named"), 8, NAMED_TEXT_Y, TEXT, false);
         graphics.drawString(font, Component.translatable(keeps() ? "screen.thaumation.engine.keep" : "screen.thaumation.spout.aspects"),
                 8, LOWER_TEXT_Y, TEXT, false);
