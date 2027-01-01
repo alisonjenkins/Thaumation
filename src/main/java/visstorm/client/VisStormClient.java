@@ -19,6 +19,7 @@ public final class VisStormClient {
         bus.addListener((RegisterClientReloadListenersEvent event) ->
                 event.registerReloadListener((ResourceManagerReloadListener) manager -> Storms.forget()));
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre event) -> Storms.frameStarts());
+        NeoForge.EVENT_BUS.addListener(StormRenderer::castShadows);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> Storms.forget());
     }
 }

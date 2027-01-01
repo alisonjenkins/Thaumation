@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.VertexFormatElement;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
+import java.lang.reflect.Field;
 import visstorm.VisStorm;
 
 /** What storms need to know about Iris. Without Iris there is never a pack. */
@@ -16,6 +17,11 @@ final class ShaderPack {
     private static final ByteBufferBuilder SCRATCH = new ByteBufferBuilder(1024);
     private static MethodHandle shadowPass;
     private static MethodHandle itemIds;
+    private static MethodHandle pipeline;
+    private static MethodHandle overridePhase;
+    private static Object noPhase;
+    private static Field shadowDirectives;
+    private static MethodHandle entityShadows;
 
     static {
         try {
@@ -28,6 +34,7 @@ final class ShaderPack {
             Object current = settings.getField("INSTANCE").get(null);
             itemIds = lookup.unreflect(settings.getMethod("getItemIds")).bindTo(current)
                     .asType(MethodType.methodType(Object.class));
+            findShadowSettings(lookup);
         } catch (ClassNotFoundException e) {
             VisStorm.LOG.debug("No Iris", e);
         } catch (Throwable e) {
@@ -36,6 +43,53 @@ final class ShaderPack {
     }
 
     private ShaderPack() {
+    }
+
+    private static void findShadowSettings(MethodHandles.Lookup lookup) throws Throwable {
+        String iris = "net.irisshaders.iris.";
+        Object manager = Class.forName(iris + "Iris").getMethod("getPipelineManager").invoke(null);
+        MethodHandle current = lookup.unreflect(manager.getClass().getMethod("getPipelineNullable")).bindTo(manager)
+                .asType(MethodType.methodType(Object.class));
+        Class<?> phase = Class.forName(iris + "pipeline.WorldRenderingPhase");
+        MethodHandle override = lookup.unreflect(Class.forName(iris + "pipeline.WorldRenderingPipeline")
+                .getMethod("setOverridePhase", phase)).asType(MethodType.methodType(void.class, Object.class, Object.class));
+        Field directives = Class.forName(iris + "pipeline.IrisRenderingPipeline").getDeclaredField("shadowDirectives");
+        directives.setAccessible(true);
+        MethodHandle entities = lookup.unreflect(directives.getType().getMethod("shouldRenderEntities"))
+                .asType(MethodType.methodType(boolean.class, Object.class));
+        noPhase = phase.getField("NONE").get(null);
+        overridePhase = override;
+        shadowDirectives = directives;
+        entityShadows = entities;
+        pipeline = current;
+    }
+
+    /** Whether the pack wants shadows of entities, such as dropped items. Only for use in the shadow pass. */
+    static boolean entityShadows() {
+        try {
+            return pipeline != null
+                    && (boolean) entityShadows.invokeExact(shadowDirectives.get((Object) pipeline.invokeExact()));
+        } catch (Throwable e) {
+            throw new IllegalStateException("asking Iris whether entities have shadows", e);
+        }
+    }
+
+    /** Iris picks programs by what the game is drawing; while terrain is drawn, entity shaders would get the wrong ones. */
+    static void outsideTerrain(Runnable draw) {
+        setOverridePhase(noPhase);
+        try {
+            draw.run();
+        } finally {
+            setOverridePhase(null);
+        }
+    }
+
+    private static void setOverridePhase(Object phase) {
+        try {
+            overridePhase.invokeExact((Object) pipeline.invokeExact(), phase);
+        } catch (Throwable e) {
+            throw new IllegalStateException("telling Iris what is being drawn", e);
+        }
     }
 
     static boolean shadowPass() {

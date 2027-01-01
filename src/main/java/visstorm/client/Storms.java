@@ -1,6 +1,7 @@
 package visstorm.client;
 
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
@@ -69,6 +70,10 @@ public final class Storms {
             e.getValue().free();
             return true;
         });
+    }
+
+    static List<StormBlockEntity> near(Vec3 camera, double distance) {
+        return VIEWS.keySet().stream().filter(storm -> storm.getBlockPos().closerToCenterThan(camera, distance)).toList();
     }
 
     static StormView view(StormBlockEntity storm) {

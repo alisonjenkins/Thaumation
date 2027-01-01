@@ -9,9 +9,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import visstorm.block.StormBlockEntity;
 
@@ -21,17 +21,38 @@ final class StormRenderer implements BlockEntityRenderer<StormBlockEntity> {
 
     @Override
     public void render(StormBlockEntity storm, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        StormView view = Storms.updated(storm);
+        if (!ShaderPack.shadowPass()) {
+            draw(Storms.updated(storm), pose.last().pose(), Vec3.atLowerCornerOf(storm.getBlockPos()), false);
+        }
+    }
+
+    /**
+     * Iris with Sodium never asks block entities for shadows, but does send this event for each layer of its shadow
+     * terrain. A pack decides about these shadows as it does for dropped items, which the contents look like.
+     */
+    static void castShadows(RenderLevelStageEvent event) {
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS || !ShaderPack.shadowPass()
+                || !ShaderPack.entityShadows()) {
+            return;
+        }
+        Vec3 camera = event.getCamera().getPosition();
+        ShaderPack.outsideTerrain(() -> {
+            for (StormBlockEntity storm : Storms.near(camera, VIEW_DISTANCE)) {
+                draw(Storms.updated(storm), event.getModelViewMatrix(), camera, true);
+            }
+        });
+    }
+
+    /** The pose is one that starts at the given origin. */
+    private static void draw(StormView view, Matrix4f pose, Vec3 origin, boolean shadow) {
         if (view == null || view.quads() == 0) {
             return;
         }
-        BlockPos pos = storm.getBlockPos();
-        Vec3 camera = view.camera();
-        // The vertices are relative to the main camera, as fog needs; undo that for the pose, which starts at the block.
-        Matrix4f modelView = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose.last().pose())
-                .translate((float) (camera.x - pos.getX()), (float) (camera.y - pos.getY()), (float) (camera.z - pos.getZ()));
+        // The vertices are relative to the main camera, as fog needs.
+        Vec3 offset = view.camera().subtract(origin);
+        Matrix4f modelView = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose)
+                .translate((float) offset.x, (float) offset.y, (float) offset.z);
         RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        boolean shadow = ShaderPack.shadowPass();
         for (StormView.Batch batch : view.batches()) {
             if (shadow && Capture.isGlint(batch.layer())) {
                 continue;
