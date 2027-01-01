@@ -21,21 +21,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -46,12 +49,12 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
-import javax.annotation.Nullable;
 import thaumation.Config;
 import thaumation.Thaumation;
 import thaumation.block.EssentiaEngineBlock;
@@ -66,6 +69,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
 
     /** Thaumaturge asks a quarter more vis when crystals are used. Only a guide for the Governor: it sets the price itself. */
     private static final float CRYSTAL_SURCHARGE = 1.25F;
+    private static final ResourceKey<Registry<IAspect>> ASPECTS = TTAspects.FABRICO.registryKey();
     private static final int BEAT_TICKS = 10;
     private static final int WHOLE_TICKS = 100;
     private static final int HUM_TICKS = 80;
@@ -80,12 +84,23 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
 
     @Nullable
     private AspectInstance held;
+    /** The essentia that it last worked with, which still says what it is for while it waits for more. */
+    @Nullable
+    private Holder<IAspect> nature;
     @Nullable
     private UUID owner;
     /** The recipe that the owner was last seen to know, which still counts while the owner is away. */
     @Nullable
     private ResourceLocation known;
     private int keep = 1;
+    /** As {@link #keep}, for work that has no pattern. None to begin with, so 0 stands for as many as it can. */
+    private int limit;
+    @Nullable
+    private ResourceLocation cut;
+    /** The item that it turns into another, and what that will be. Its cell is known only to the server. */
+    private ItemStack input = ItemStack.EMPTY;
+    private ItemStack output = ItemStack.EMPTY;
+    private int inputCell;
     private int progress;
     private boolean resting;
     private EngineState state = EngineState.EMPTY;
@@ -172,11 +187,16 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
     /** What keeps the Engine from working, apart from the air; null if nothing does. */
     @Nullable
     private EngineState blocked(ServerLevel level) {
-        if (held != null && !held.aspect().is(TTAspects.FABRICO)) {
+        EngineWork work = engineWork();
+        if (held != null && work == EngineWork.NONE) {
             return EngineState.WRONG_ESSENTIA;
         }
+        EngineState single = work.single() ? choose(level, work) : null;
         if (amount() < Math.max(1, Config.ENGINE_COST.get())) {
             return EngineState.EMPTY;
+        }
+        if (work.single()) {
+            return single;
         }
         readPattern(level);
         if (shown == null) {
@@ -206,11 +226,50 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
                 }
             }
         }
+        return hasRoom(shownResult, leftovers(shown, input)) ? null : EngineState.FULL;
+    }
+
+    private boolean hasRoom(ItemStack result, List<ItemStack> leftovers) {
         SimpleContainer room = new SimpleContainer(CELLS);
         for (int i = 0; i < CELLS; i++) {
             room.setItem(i, results.getItem(i).copy());
         }
-        return place(room, shownResult.copy(), leftovers(shown, input)) ? null : EngineState.FULL;
+        return place(room, result.copy(), leftovers);
+    }
+
+    /** Settles which item to turn into another: the first that can be, and whose result is wanted and has room. */
+    @Nullable
+    private EngineState choose(ServerLevel level, EngineWork work) {
+        boolean shapeless = work == EngineWork.INSTRUMENTUM && EngineWork.cut(level, cut) == null;
+        EngineState problem = shapeless ? EngineState.NO_RECIPE : cells.isEmpty() ? EngineState.INGREDIENTS : EngineState.UNFIT;
+        for (int i = 0; i < CELLS; i++) {
+            ItemStack stack = cells.getItem(i);
+            var recipe = work.recipe(level, stack, cut);
+            if (recipe == null) {
+                continue;
+            }
+            SingleRecipeInput one = new SingleRecipeInput(stack);
+            ItemStack result = recipe.value().assemble(one, level.registryAccess());
+            problem = limit > 0 && results.countItem(result.getItem()) >= limit ? EngineState.ENOUGH
+                    : hasRoom(result, recipe.value().getRemainingItems(one)) ? null : EngineState.FULL;
+            if (problem == null) {
+                turn(stack, result);
+                inputCell = i;
+                return null;
+            }
+        }
+        var chosen = work == EngineWork.INSTRUMENTUM ? EngineWork.cut(level, cut) : null;
+        turn(ItemStack.EMPTY, chosen == null ? ItemStack.EMPTY : chosen.value().getResultItem(level.registryAccess()));
+        return problem;
+    }
+
+    private void turn(ItemStack from, ItemStack to) {
+        if (!ItemStack.isSameItemSameComponents(from, input) || !ItemStack.matches(to, output)) {
+            progress = 0;
+            input = from.copyWithCount(1);
+            output = to.copy();
+            changed = true;
+        }
     }
 
     /** Whether the owner lacks the research, or null if the owner has it. */
@@ -234,7 +293,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
 
     /** The most vis that the next piece of work can take from the aura. */
     private int visNeeded() {
-        return shown != null && shown.value() instanceof IArcaneRecipe arcane && arcane.visCost() > 0
+        return engineWork() == EngineWork.FABRICO && shown != null && shown.value() instanceof IArcaneRecipe arcane && arcane.visCost() > 0
                 ? Mth.ceil(arcane.visCost() * (arcane.crystalCost().isEmpty() ? 1 : CRYSTAL_SURCHARGE)) : 0;
     }
 
@@ -243,6 +302,20 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
     private EngineState finish(ServerLevel level) {
         try (Transaction all = Transaction.openRoot()) {
             contents.updateSnapshots(all);
+            EngineWork work = engineWork();
+            if (work.single()) {
+                var recipe = work.recipe(level, cells.getItem(inputCell), cut);
+                if (recipe == null) {
+                    return EngineState.INGREDIENTS;
+                }
+                SingleRecipeInput one = new SingleRecipeInput(cells.removeItem(inputCell, 1));
+                if (!place(results, recipe.value().assemble(one, level.registryAccess()), recipe.value().getRemainingItems(one))) {
+                    return EngineState.FULL;
+                }
+                pay();
+                all.commit();
+                return null;
+            }
             CraftingInput.Positioned laid = lay(cells.getItems());
             ItemStack result;
             List<ItemStack> leftovers;
@@ -277,11 +350,15 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
             if (!place(results, result.copy(), leftovers)) {
                 return EngineState.FULL;
             }
-            int rest = amount() - Config.ENGINE_COST.get();
-            held = rest > 0 ? held.withAmount(rest) : null;
+            pay();
             all.commit();
             return null;
         }
+    }
+
+    private void pay() {
+        int rest = amount() - Config.ENGINE_COST.get();
+        held = rest > 0 ? held.withAmount(rest) : null;
     }
 
     private boolean use(CraftingInput.Positioned laid, AspectList crystalCost) {
@@ -395,7 +472,13 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
 
     /** Whether this item, laid in this cell beside what is there already, still makes the shown recipe. */
     boolean fits(int cell, ItemStack stack) {
-        if (level == null || stack.isEmpty() || pattern.getItem(cell).isEmpty()) {
+        if (level == null || stack.isEmpty()) {
+            return false;
+        }
+        if (engineWork() != EngineWork.FABRICO) {
+            return worksByHand(stack);
+        }
+        if (pattern.getItem(cell).isEmpty()) {
             return false;
         }
         readPattern(level);
@@ -412,7 +495,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
 
     /** How many of this crystal one piece of work takes. */
     int crystalCost(ItemStack stack) {
-        if (level == null || !EssentiaCrystalAccess.isConfigured(stack)) {
+        if (level == null || engineWork() != EngineWork.FABRICO || !EssentiaCrystalAccess.isConfigured(stack)) {
             return 0;
         }
         readPattern(level);
@@ -430,6 +513,10 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
      * are never stuck in a single cell. Returns what does not fit.
      */
     ItemStack insert(ItemStack stack, boolean simulate) {
+        EngineWork work = engineWork();
+        if (work != EngineWork.FABRICO) {
+            return level != null && work.recipe(level, stack, cut) != null ? stow(stack, simulate) : stack;
+        }
         int crystalCost = crystalCost(stack);
         int crystalSlot = crystalCost > 0 ? crystalSlot(stack) : -1;
         int[] counts = new int[CELLS + 1];
@@ -471,6 +558,36 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
         return left == 0 ? ItemStack.EMPTY : stack.copyWithCount(left);
     }
 
+    /** As {@link #insert}, but stone may go in before the Engine knows the shape wanted, as the screen then offers what it can be. */
+    ItemStack insertByHand(ItemStack stack) {
+        return engineWork() == EngineWork.FABRICO ? insert(stack, false) : worksByHand(stack) ? stow(stack, false) : stack;
+    }
+
+    private boolean worksByHand(ItemStack stack) {
+        EngineWork work = engineWork();
+        return work == EngineWork.INSTRUMENTUM
+                ? level.getRecipeManager().getRecipeFor(RecipeType.STONECUTTING, new SingleRecipeInput(stack), level).isPresent()
+                : work.recipe(level, stack, cut) != null;
+    }
+
+    /** Puts the stack with its like first, and then in as few empty cells as it needs. */
+    private ItemStack stow(ItemStack stack, boolean simulate) {
+        int left = stack.getCount();
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = 0; i < CELLS && left > 0; i++) {
+                ItemStack there = cells.getItem(i);
+                int moved = Math.min(left, stack.getMaxStackSize() - there.getCount());
+                if (moved > 0 && (pass == 0 ? ItemStack.isSameItemSameComponents(there, stack) : there.isEmpty())) {
+                    left -= moved;
+                    if (!simulate) {
+                        cells.setItem(i, stack.copyWithCount(there.getCount() + moved));
+                    }
+                }
+            }
+        }
+        return left == 0 ? ItemStack.EMPTY : stack.copyWithCount(left);
+    }
+
     private int crystalSlot(ItemStack stack) {
         int empty = -1;
         for (int i = 0; i < CRYSTALS; i++) {
@@ -484,6 +601,9 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
 
     /** Shows the Engine one item of a recipe. Ingredients laid out for the recipe before go back to the player. */
     void show(int cell, ItemStack example, Player player) {
+        if (engineWork() != EngineWork.FABRICO) {
+            return;
+        }
         ItemStack now = example.copyWithCount(example.isEmpty() ? 0 : 1);
         if (ItemStack.isSameItemSameComponents(now, pattern.getItem(cell))) {
             return;
@@ -504,8 +624,20 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
     }
 
     void keep(int amount) {
-        keep = Mth.clamp(amount, 1, MOST_KEPT);
+        if (engineWork().single()) {
+            limit = Mth.clamp(amount, 0, MOST_KEPT);
+        } else {
+            keep = Mth.clamp(amount, 1, MOST_KEPT);
+        }
         touch();
+    }
+
+    /** Tells it the shape to cut stone into, as the id of a stonecutter's recipe. */
+    void cut(ResourceLocation recipe) {
+        if (engineWork() == EngineWork.INSTRUMENTUM && !recipe.equals(cut) && EngineWork.cut(level, recipe) != null) {
+            cut = recipe;
+            touch();
+        }
     }
 
     /** The first to put it up or use it is its owner. */
@@ -544,6 +676,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
             if (filled.amountMoved() > 0) {
                 int rest = held.amount() - filled.amountMoved();
                 held = rest > 0 ? held.withAmount(rest) : null;
+                nature = held == null ? null : nature;
                 touch();
                 Essentia.replaceOne(player, hand, stack, filled.resultingStack());
                 EssentiaTransferFeedback.playFill(player, filled.resultingStack(), filled.amountMoved());
@@ -563,6 +696,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
         }
         AuraHelper.polluteAura(level, worldPosition, (float) (held.amount() * Config.ENGINE_SPILL.get()), true);
         held = null;
+        nature = null;
         touch();
         return Component.translatable("message.thaumation.engine.spilled");
     }
@@ -599,6 +733,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
         int taken = amount > 0 && drinks(aspect) ? Math.min(amount, room()) : 0;
         if (!simulate && taken > 0) {
             held = new AspectInstance(aspect, amount() + taken);
+            nature = aspect;
             touch();
         }
         return taken;
@@ -613,7 +748,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
     }
 
     public int kept() {
-        return keep;
+        return engineWork().single() ? limit : keep;
     }
 
     /** Goes up by one with each finished piece of work. */
@@ -621,8 +756,24 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
         return done;
     }
 
+    /** What it makes: in Fabrico's case what it was shown, otherwise what the item in hand turns into. */
     public ItemStack result() {
-        return shownResult;
+        EngineWork work = engineWork();
+        return work == EngineWork.FABRICO ? shownResult : work.single() ? output : ItemStack.EMPTY;
+    }
+
+    /** The item that it turns into another; none when it makes things from a pattern. */
+    public ItemStack input() {
+        return engineWork().single() ? input : ItemStack.EMPTY;
+    }
+
+    public EngineWork engineWork() {
+        return EngineWork.of(nature);
+    }
+
+    @Nullable
+    public ResourceLocation cut() {
+        return cut;
     }
 
     public List<ItemStack> shownItems() {
@@ -701,8 +852,17 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
         if (held != null) {
             tag.put("held", AspectInstance.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), held).getOrThrow());
         }
+        if (nature != null) {
+            nature.unwrapKey().ifPresent(key -> tag.putString("nature", key.location().toString()));
+        }
+        if (cut != null) {
+            tag.putString("cut", cut.toString());
+        }
         save(tag, "pattern", pattern, registries);
         tag.putInt("keep", keep);
+        tag.putInt("limit", limit);
+        tag.put("input", input.saveOptional(registries));
+        tag.put("output", output.saveOptional(registries));
         tag.putInt("state", state.ordinal());
         tag.putInt("done", done);
     }
@@ -731,7 +891,10 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
         load(tag, "cells", cells, registries);
         load(tag, "crystals", crystals, registries);
         load(tag, "results", results, registries);
+        nature = held != null ? held.aspect() : tag.contains("nature") ? aspect(registries, tag.getString("nature")) : null;
+        cut = tag.contains("cut") ? ResourceLocation.tryParse(tag.getString("cut")) : null;
         keep = Mth.clamp(tag.getInt("keep"), 1, MOST_KEPT);
+        limit = Mth.clamp(tag.getInt("limit"), 0, MOST_KEPT);
         progress = tag.getInt("progress");
         resting = tag.getBoolean("resting");
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
@@ -739,8 +902,16 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
         state = EngineState.of(tag.getInt("state"));
         done = tag.getInt("done");
         shownResult = ItemStack.parseOptional(registries, tag.getCompound("result"));
+        input = ItemStack.parseOptional(registries, tag.getCompound("input"));
+        output = ItemStack.parseOptional(registries, tag.getCompound("output"));
         read = false;
         touched = true;
+    }
+
+    @Nullable
+    private static Holder<IAspect> aspect(HolderLookup.Provider registries, String name) {
+        ResourceLocation id = ResourceLocation.tryParse(name);
+        return id == null ? null : registries.lookupOrThrow(ASPECTS).get(ResourceKey.create(ASPECTS, id)).orElse(null);
     }
 
     /** What others can see of it. What lies inside is for the screen alone. */

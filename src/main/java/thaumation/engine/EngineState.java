@@ -16,7 +16,8 @@ public enum EngineState {
     FULL("full"),
     FLUX("governor_flux"),
     VIS("governor_vis"),
-    WORKING("working");
+    WORKING("working"),
+    UNFIT("unfit");
 
     private final String key;
 

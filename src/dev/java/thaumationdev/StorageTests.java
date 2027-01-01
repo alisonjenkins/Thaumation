@@ -388,7 +388,7 @@ public final class StorageTests {
     }
 
     static void equal(GameTestHelper h, Object expected, Object actual) {
-        h.assertTrue(expected.equals(actual), expected instanceof Map<?, ?> m
+        h.assertTrue(java.util.Objects.equals(expected, actual), expected instanceof Map<?, ?> m
                 ? "contents differ: " + m.size() + " kinds expected, " + ((Map<?, ?>) actual).size() + " found"
                 : "expected " + expected + " but got " + actual);
     }

@@ -61,7 +61,7 @@ public final class Config {
         b.pop().push("engine");
         ENGINE_ESSENTIA = b.comment("Essentia that an Engine holds. A phial needs room for 10")
                 .defineInRange("essentia", 64, 10, 1_000_000);
-        ENGINE_COST = b.comment("Fabrico that one piece of work takes")
+        ENGINE_COST = b.comment("Essentia that one piece of work takes")
                 .defineInRange("fabrico", 1, 0, 10);
         ENGINE_TICKS = b.comment("Ticks that one piece of work takes")
                 .defineInRange("ticks", 40, 2, 72_000);

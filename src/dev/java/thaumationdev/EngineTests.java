@@ -59,7 +59,7 @@ import thaumation.engine.EssentiaEngineBlockEntity;
 @PrefixGameTestTemplate(false)
 public final class EngineTests {
     private static final BlockPos AT = new BlockPos(2, 4, 2);
-    private static final int FULL = 64;
+    static final int FULL = 64;
 
     private EngineTests() {
     }
@@ -181,14 +181,14 @@ public final class EngineTests {
 
     @GameTest(template = "empty", timeoutTicks = 200, batch = "engine_plain")
     public static void otherEssentiaOnlyMakesItHum(GameTestHelper h) {
-        EssentiaEngineBlockEntity engine = ready(h, AT, TTAspects.PERDITIO);
+        EssentiaEngineBlockEntity engine = ready(h, AT, TTAspects.IGNIS);
         show(h, engine, nine(Items.IRON_INGOT));
-        engine.handler().insertItem(0, new ItemStack(Items.IRON_INGOT, 9), false);
+        StorageTests.equal(h, 9, engine.handler().insertItem(0, new ItemStack(Items.IRON_INGOT, 9), false).getCount());
         IEssentiaConduit socket = EssentiaAccess.conduit(h.getLevel(), h.absolutePos(AT), Direction.DOWN);
         StorageTests.equal(h, 0, socket.insert(MooringTests.aspect(h, TTAspects.FABRICO), 1, Direction.DOWN, false));
         h.startSequence().thenExecuteAfter(100, () -> {
             StorageTests.equal(h, EngineState.WRONG_ESSENTIA, engine.state());
-            StorageTests.equal(h, 9, total(engine, "cells"));
+            StorageTests.equal(h, 0, total(engine, "cells"));
             StorageTests.equal(h, 0, total(engine, "results"));
             StorageTests.equal(h, FULL, engine.amount());
         }).thenSucceed();
@@ -470,7 +470,7 @@ public final class EngineTests {
         }
     }
 
-    private static void keep(GameTestHelper h, EssentiaEngineBlockEntity engine, int amount) {
+    static void keep(GameTestHelper h, EssentiaEngineBlockEntity engine, int amount) {
         ServerPlayer player = StorageTests.player(h, GameType.SURVIVAL);
         EngineMenu menu = new EngineMenu(0, player.getInventory(), engine.getBlockPos());
         while (engine.kept() < amount) {
@@ -513,13 +513,23 @@ public final class EngineTests {
         return ((SimpleContainer) read(engine, container)).getItems().stream().mapToInt(ItemStack::getCount).sum();
     }
 
-    private static Object read(Object from, String field) {
+    static Object read(Object from, String field) {
         try {
             Field found = (from instanceof PlayerList ? PlayerList.class : from.getClass()).getDeclaredField(field);
             found.setAccessible(true);
             return found.get(from);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("cannot read " + field, e);
+        }
+    }
+
+    static void write(EssentiaEngineBlockEntity engine, String field, Object value) {
+        try {
+            Field found = EssentiaEngineBlockEntity.class.getDeclaredField(field);
+            found.setAccessible(true);
+            found.set(engine, value);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("cannot write " + field, e);
         }
     }
 

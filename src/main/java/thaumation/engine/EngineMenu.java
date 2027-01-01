@@ -1,6 +1,8 @@
 package thaumation.engine;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -8,7 +10,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import javax.annotation.Nullable;
 import thaumation.Config;
 import thaumation.Thaumation;
 
@@ -86,6 +87,22 @@ public final class EngineMenu extends AbstractContainerMenu {
         return true;
     }
 
+    void cut(ResourceLocation recipe) {
+        if (engine != null) {
+            engine.cut(recipe);
+        }
+    }
+
+    /** The first stone that was fed in, or else what the cursor holds: what the shapes on offer are cut from. */
+    public ItemStack uncut() {
+        for (int i = 0; i < EssentiaEngineBlockEntity.CELLS; i++) {
+            if (getSlot(i).hasItem()) {
+                return getSlot(i).getItem();
+            }
+        }
+        return getCarried();
+    }
+
     @Override
     public void broadcastChanges() {
         if (engine != null) {
@@ -102,7 +119,7 @@ public final class EngineMenu extends AbstractContainerMenu {
             return ItemStack.EMPTY;
         }
         if (index >= inside) {
-            slot.setByPlayer(engine.insert(slot.getItem(), false));
+            slot.setByPlayer(engine.insertByHand(slot.getItem()));
         } else {
             ItemStack moving = slot.getItem().copy();
             moveItemStackTo(moving, inside, slots.size(), true);
