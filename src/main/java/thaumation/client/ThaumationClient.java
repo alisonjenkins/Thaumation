@@ -31,6 +31,7 @@ public final class ThaumationClient {
         bus.addListener((RegisterClientReloadListenersEvent event) ->
                 event.registerReloadListener((ResourceManagerReloadListener) manager -> Storms.forget()));
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre event) -> {
+            StormRenderer.frameStarts();
             Storms.frameStarts();
             Frames.next();
         });

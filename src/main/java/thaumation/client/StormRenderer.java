@@ -50,6 +50,11 @@ final class StormRenderer implements BlockEntityRenderer<EddyHeartBlockEntity> {
         });
     }
 
+    /** Nothing left from the last frame may be drawn: its view may be gone. */
+    static void frameStarts() {
+        LATE.clear();
+    }
+
     /** Light comes after what it winds around: with a shader pack it leaves depth, and would cut holes in Rings. */
     static void shine(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || LATE.isEmpty() || ShaderPack.shadowPass()) {
