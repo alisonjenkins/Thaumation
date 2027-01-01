@@ -5,6 +5,7 @@ public abstract class AbstractContainerMenu {
     protected boolean moveItemStackTo(net.minecraft.world.item.ItemStack a0, int a1, int a2, boolean a3) { throw new AssertionError(); }
     protected net.minecraft.world.inventory.DataSlot addDataSlot(net.minecraft.world.inventory.DataSlot a0) { throw new AssertionError(); }
     protected net.minecraft.world.inventory.Slot addSlot(net.minecraft.world.inventory.Slot a0) { throw new AssertionError(); }
+    protected static boolean stillValid(net.minecraft.world.inventory.ContainerLevelAccess a0, net.minecraft.world.entity.player.Player a1, net.minecraft.world.level.block.Block a2) { throw new AssertionError(); }
     public abstract boolean stillValid(net.minecraft.world.entity.player.Player a0);
     public abstract net.minecraft.world.item.ItemStack quickMoveStack(net.minecraft.world.entity.player.Player a0, int a1);
     public boolean clickMenuButton(net.minecraft.world.entity.player.Player a0, int a1) { throw new AssertionError(); }

@@ -1,5 +1,5 @@
 package net.minecraft.world.level.material;
 
 public enum PushReaction {
-    BLOCK;
+    DESTROY, BLOCK;
 }

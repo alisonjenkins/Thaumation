@@ -310,6 +310,36 @@ def brass_mooring(name="brass_mooring", essence=None, level=0):
                  "crystal": "crystal", **({"essence": f"essence_{essence}"} if essence else {})}, parts, render_type="minecraft:translucent")
 
 
+def ring(inner, outer, y0, y1, texture):
+    """The eight sides of a hollow octagon, as thick as the difference."""
+    half = round(outer * math.tan(math.pi / 8), 2)
+    parts = []
+    for angle in (0, 45):
+        low = 0.03 if angle else 0
+        for a, b in (([16 + inner, y0, 16 - half], [16 + outer, y1 - low, 16 + half]), ([16 - outer, y0, 16 - half], [16 - inner, y1 - low, 16 + half]),
+                     ([16 - half, y0, 16 + inner], [16 + half, y1 - low, 16 + outer]), ([16 - half, y0, 16 - outer], [16 + half, y1 - low, 16 - inner])):
+            parts.append(box(a, b, texture, turn=([16, 0, 16], "y", angle) if angle else None, cull=False))
+    return parts
+
+
+def breath(x, y):
+    """Three arms of pale air that wind towards the middle and thin out."""
+    r, a = math.hypot(x - 15.5, y - 15.5) / 16, math.atan2(y - 15.5, x - 15.5)
+    arm = max(0, math.cos(3 * a + 7 * r)) ** 3
+    return shade((206, 236, 232), 1, 190 * arm * max(0, 1 - r) ** 0.6 * min(1, 4 * r))
+
+
+def zephyr():
+    parts = [moved(part) for part in (
+        octagon(2.5, 5, 6, "old", "up down north south east west") + octagon(4.5, 6, 7, "old", "up down north south east west")
+        + ring(3.8, 5, 7, 8.5, "brass") + ring(4.8, 6, 8.3, 9.5, "brass"))]
+    textures = {"particle": "brass", "brass": "brass", "old": "old_brass"}
+    model("zephyr", textures, parts)
+    for size, y in ((4.8, 4.2), (3, 6), (1.8, 7.6)):
+        parts.append(box([8 - size, y, 8 - size], [8 + size, y, 8 + size], "breath", "up down", uv=[0, 0, 16, 16], shade_=False))
+    model("zephyr_item", {**textures, "breath": "breath"}, parts, render_type="minecraft:translucent")
+
+
 for texture, paint in {"brass": brass, "arcane_wood": wood, "crystal": crystal, "mooring_glass": glass,
                        "eddy_heart_top": heart, "old_brass": old_brass, "engine_stone": engine_stone, "engine_window": engine_window,
                        "essence_ordo": essence((214, 212, 236)),
@@ -317,9 +347,11 @@ for texture, paint in {"brass": brass, "arcane_wood": wood, "crystal": crystal, 
     write_png(texture, paint)
 write_png("essentia_engine", engine_parts, 64, "entity")
 write_png("engine_glow", glow, 32, "entity")
+write_png("breath", breath, 32)
 eddy_heart()
 essentia_engine()
 brass_mooring()
+zephyr()
 for kind in ("ordo", "vacuos"):
     for height in range(1, 5):
         brass_mooring(f"brass_mooring_{kind}_{height}", kind, height)

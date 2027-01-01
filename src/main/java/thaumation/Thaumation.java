@@ -44,7 +44,10 @@ import thaumation.engine.EngineMenu;
 import thaumation.engine.EngineSocket;
 import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.menu.EddyMenu;
+import thaumation.menu.ZephyrMenu;
 import thaumation.storage.Packed;
+import thaumation.zephyr.ZephyrBlock;
+import thaumation.zephyr.ZephyrBlockEntity;
 
 @Mod(Thaumation.ID)
 public final class Thaumation {
@@ -71,16 +74,23 @@ public final class Thaumation {
     public static final DeferredBlock<EssentiaEngineBlock> ESSENTIA_ENGINE = BLOCKS.registerBlock("essentia_engine", EssentiaEngineBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3, BLAST_PROOF).pushReaction(PushReaction.BLOCK).sound(SoundType.COPPER).noOcclusion().randomTicks());
     public static final DeferredItem<BlockItem> ESSENTIA_ENGINE_ITEM = ITEMS.registerSimpleBlockItem(ESSENTIA_ENGINE);
+    public static final DeferredBlock<ZephyrBlock> ZEPHYR = BLOCKS.registerBlock("zephyr", ZephyrBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(1.5f, 6).pushReaction(PushReaction.DESTROY).sound(SoundType.COPPER).noOcclusion());
+    public static final DeferredItem<BlockItem> ZEPHYR_ITEM = ITEMS.registerSimpleBlockItem(ZEPHYR);
     public static final Supplier<BlockEntityType<EddyHeartBlockEntity>> EDDY_HEART_ENTITY = ENTITIES.register("eddy_heart",
             () -> BlockEntityType.Builder.of(EddyHeartBlockEntity::new, EDDY_HEART.get()).build(null));
     public static final Supplier<BlockEntityType<BrassMooringBlockEntity>> BRASS_MOORING_ENTITY = ENTITIES.register("brass_mooring",
             () -> BlockEntityType.Builder.of(BrassMooringBlockEntity::new, BRASS_MOORING.get()).build(null));
     public static final Supplier<BlockEntityType<EssentiaEngineBlockEntity>> ESSENTIA_ENGINE_ENTITY = ENTITIES.register("essentia_engine",
             () -> BlockEntityType.Builder.of(EssentiaEngineBlockEntity::new, ESSENTIA_ENGINE.get()).build(null));
+    public static final Supplier<BlockEntityType<ZephyrBlockEntity>> ZEPHYR_ENTITY = ENTITIES.register("zephyr",
+            () -> BlockEntityType.Builder.of(ZephyrBlockEntity::new, ZEPHYR.get()).build(null));
     public static final Supplier<MenuType<EddyMenu>> EDDY_MENU = MENUS.register("eddy_heart",
             () -> IMenuTypeExtension.create((id, inventory, data) -> new EddyMenu(id, inventory, data.readBlockPos())));
     public static final Supplier<MenuType<EngineMenu>> ENGINE_MENU = MENUS.register("essentia_engine",
             () -> IMenuTypeExtension.create((id, inventory, data) -> new EngineMenu(id, inventory, data.readBlockPos())));
+    public static final Supplier<MenuType<ZephyrMenu>> ZEPHYR_MENU = MENUS.register("zephyr",
+            () -> IMenuTypeExtension.create((id, inventory, data) -> new ZephyrMenu(id, inventory, data.readBlockPos())));
     public static final Supplier<DataComponentType<Drunk>> DRUNK = COMPONENTS.registerComponentType("drunk",
             b -> b.persistent(Drunk.CODEC).networkSynchronized(Drunk.STREAM_CODEC));
     public static final Supplier<DataComponentType<Packed>> PACKED = COMPONENTS.registerComponentType("packed",
@@ -117,6 +127,7 @@ public final class Thaumation {
             event.accept(EDDY_HEART_ITEM);
             event.accept(BRASS_MOORING_ITEM);
             event.accept(ESSENTIA_ENGINE_ITEM);
+            event.accept(ZEPHYR_ITEM);
         }
     }
 }

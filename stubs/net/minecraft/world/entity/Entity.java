@@ -13,6 +13,7 @@ public abstract class Entity extends net.neoforged.neoforge.attachment.Attachmen
     public java.util.Collection<net.minecraft.world.entity.item.ItemEntity> captureDrops() { throw new AssertionError(); }
     public java.util.Collection<net.minecraft.world.entity.item.ItemEntity> captureDrops(java.util.Collection<net.minecraft.world.entity.item.ItemEntity> a0) { throw new AssertionError(); }
     public java.util.UUID getUUID() { throw new AssertionError(); }
+    public net.minecraft.core.RegistryAccess registryAccess() { throw new AssertionError(); }
     public net.minecraft.nbt.CompoundTag getPersistentData() { throw new AssertionError(); }
     public net.minecraft.world.level.Level level() { throw new AssertionError(); }
     public net.neoforged.neoforge.fluids.FluidType getMaxHeightFluidType() { throw new AssertionError(); }

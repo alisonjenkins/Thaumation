@@ -46,6 +46,16 @@ class Screen:
             for column in range(columns):
                 self.well(x + column * 18 - 1, y + row * 18 - 1, 18, 18, fill)
 
+    def search(self, rows):
+        """The place to type in, and a bar beside the rows with its two thumbs, which are kept off to the right."""
+        self.well(89, 5, 82, 13, (58, 44, 48))
+        self.well(174, 20, 14, rows * 18, (120, 98, 74))
+        for top, face, light, dark in ((0, BRASS, LIGHT_BRASS, DARK_BRASS), (15, (150, 130, 100), (178, 160, 128), (104, 86, 62))):
+            self.draw.rectangle([200, top, 211, top + 14], fill=face, outline=dark)
+            self.draw.line([201, top + 1, 210, top + 1], fill=light)
+            for groove in (5, 7, 9):
+                self.draw.line([203, top + groove, 208, top + groove], fill=dark)
+
     def save(self, name):
         self.image.save(f"{GUI}{name}.png")
 
@@ -55,15 +65,8 @@ def eddy_heart():
     screen.slots(8, 21, 9, 5, STORED)
     screen.slots(8, 138, 9, 3, CARRIED)
     screen.slots(8, 196, 9, 1, CARRIED)
-    screen.well(89, 5, 82, 13, (58, 44, 48))
-    screen.well(174, 20, 14, 90, (120, 98, 74))
-    draw = screen.draw
-    draw.line([8, 134, 169, 134], fill=DARK_BRASS)
-    for top, face, light, dark in ((0, BRASS, LIGHT_BRASS, DARK_BRASS), (15, (150, 130, 100), (178, 160, 128), (104, 86, 62))):
-        draw.rectangle([200, top, 211, top + 14], fill=face, outline=dark)
-        draw.line([201, top + 1, 210, top + 1], fill=light)
-        for groove in (5, 7, 9):
-            draw.line([203, top + groove, 208, top + groove], fill=dark)
+    screen.search(5)
+    screen.draw.line([8, 134, 169, 134], fill=DARK_BRASS)
     screen.save("eddy_heart")
 
 
@@ -80,5 +83,21 @@ def essentia_engine():
     screen.save("essentia_engine")
 
 
+def zephyr():
+    screen = Screen("zephyr", 195, 237)
+    screen.slots(8, 21, 9, 4, STORED)
+    screen.search(4)
+    screen.slots(44, 97, 3, 3, CARRIED)
+    screen.well(129, 110, 26, 26, CARRIED)
+    draw = screen.draw
+    draw.rectangle([104, 121, 114, 124], fill=DARK_BRASS)
+    draw.polygon([(115, 116), (115, 129), (122, 122.5)], fill=DARK_BRASS)
+    draw.line([8, 152, 186, 152], fill=DARK_BRASS)
+    screen.slots(8, 155, 9, 3, CARRIED)
+    screen.slots(8, 213, 9, 1, CARRIED)
+    screen.save("zephyr")
+
+
 eddy_heart()
 essentia_engine()
+zephyr()

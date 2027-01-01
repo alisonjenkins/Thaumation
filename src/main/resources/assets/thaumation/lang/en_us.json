@@ -69,5 +69,7 @@
   "research.thaumation.zephyr.stage_1": "It is hardly more than a draught with good manners. I have called it a Zephyr.<BR>It keeps nothing of its own. It knows what is in the chests close by, and if I name a thing at the brass dish where it lives, the thing is brought to me. It will also lay out what I need upon a workbench.<BR>A few chests are as much as it can keep in mind, and it does not care to leave the room. Still, it has given me an idea of what a stronger wind might do.",
   "block.thaumation.zephyr": "Zephyr",
   "tooltip.thaumation.zephyr": "Knows the chests close by",
-  "message.thaumation.zephyr.too_many": "The Zephyr cannot keep so many chests in mind"
+  "message.thaumation.zephyr.too_many": "The Zephyr cannot keep so many chests in mind",
+  "message.thaumation.zephyr.no_place": "The Zephyr knows no chest close by with a place for %s",
+  "screen.thaumation.zephyr.held": "The chests hold %s"
 }

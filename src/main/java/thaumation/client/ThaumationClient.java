@@ -22,6 +22,7 @@ public final class ThaumationClient {
         bus.addListener((RegisterMenuScreensEvent event) -> {
             event.register(Thaumation.EDDY_MENU.get(), EddyScreen::new);
             event.register(Thaumation.ENGINE_MENU.get(), EngineScreen::new);
+            event.register(Thaumation.ZEPHYR_MENU.get(), ZephyrScreen::new);
         });
         bus.addListener((RegisterClientReloadListenersEvent event) ->
                 event.registerReloadListener((ResourceManagerReloadListener) manager -> Storms.forget()));

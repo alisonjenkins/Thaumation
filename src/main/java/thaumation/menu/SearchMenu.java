@@ -121,10 +121,14 @@ public abstract class SearchMenu extends AbstractContainerMenu {
         changed.forEach((id, amount) -> {
             if (amount == 0) {
                 amounts.remove(id);
+                gone(id);
             } else {
                 amounts.put(id, amount);
             }
         });
+    }
+
+    protected void gone(int id) {
     }
 
     /** What to send to turn the known {@link #amounts} into these. */
