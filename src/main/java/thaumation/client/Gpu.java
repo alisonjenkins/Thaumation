@@ -61,12 +61,16 @@ final class Gpu {
         BufferUploader.invalidate();
     }
 
-    /** Puts the state back after a transform feedback pass. */
+    /**
+     * Puts the state back after a transform feedback pass. Without the flush, a Ryzen's own graphics (Mesa 26.3) loses
+     * the game's next draw.
+     */
     static void endCapture() {
         GL33C.glBindBufferBase(GL33C.GL_TRANSFORM_FEEDBACK_BUFFER, 0, 0);
         GL33C.glBindTexture(GL33C.GL_TEXTURE_BUFFER, 0);
         GL33C.glDisable(GL33C.GL_RASTERIZER_DISCARD);
         releaseArray();
+        GL33C.glFlush();
     }
 
     /** Whether a draw with the present state mixes with what is there. Buffers of whole numbers never do. */
