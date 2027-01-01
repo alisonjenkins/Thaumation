@@ -387,6 +387,7 @@ public final class Driver {
     private void shot(String name) {
         try (NativeImage image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             image.writeToFile(out.resolve(name + ".png"));
+            LOG.info("SCRIPT shot {}: {}", name, StormHooks.describe());
         } catch (IOException e) {
             throw new IllegalStateException("saving " + name, e);
         }

@@ -55,10 +55,14 @@ public final class Storms {
         if (gpu == null) {
             return "no storm drawn yet";
         }
+        int known = 0;
         int items = 0;
         int waiting = 0;
         long quads = 0;
         int calls = 0;
+        for (EddyHeartBlockEntity storm : VIEWS.keySet()) {
+            known += storm.shown().size();
+        }
         for (StormView view : VIEWS.values()) {
             items += view.items();
             waiting += view.waiting();
@@ -70,8 +74,8 @@ public final class Storms {
                 calls += drawn.calls();
             }
         }
-        return "%d storms, %d items (%d waiting), %d quads, %d draw calls, %d kinds captured, %.1f MB".formatted(
-                VIEWS.size(), items, waiting, quads, calls, gpu.arena().kinds(), GpuBuffer.total() / 1e6);
+        return "%d storms, %d of %d items (%d waiting), %d quads, %d draw calls, %d kinds captured, %.1f MB".formatted(
+                VIEWS.size(), items, known, waiting, quads, calls, gpu.arena().kinds(), GpuBuffer.total() / 1e6);
     }
 
     static void frameStarts() {
