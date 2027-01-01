@@ -1,0 +1,49 @@
+# A Spout in the mouth of a whole Infernal Furnace and one beside a Thaumatorium. Dirt is named too, and must never fall into the fire.
+world devices new
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd time set 3000
+cmd gamemode creative @a
+sleep 1
+cmd fill 6 -60 -1 8 -58 1 thaumaturge:placeholder_obsidian
+cmd fill 6 -60 -1 6 -58 -1 thaumaturge:placeholder_nether_bricks
+cmd fill 8 -60 -1 8 -58 -1 thaumaturge:placeholder_nether_bricks
+cmd fill 6 -60 1 6 -58 1 thaumaturge:placeholder_nether_bricks
+cmd fill 8 -60 1 8 -58 1 thaumaturge:placeholder_nether_bricks
+cmd setblock 7 -58 0 minecraft:air
+cmd setblock 7 -59 1 minecraft:air
+cmd setblock 7 -59 0 thaumaturge:infernal_furnace[facing=north]
+cmd setblock 7 -60 7 thaumaturge:crucible
+cmd setblock 7 -59 7 thaumaturge:thaumatorium
+cmd setblock 7 -58 7 thaumaturge:thaumatorium_top
+cmd setblock 0 -60 0 thaumation:eddy_heart
+jar 0 -61 0 thaumaturge:motus
+cmd setblock 0 -55 0 thaumation:stream_ring
+cmd setblock 7 -54 0 thaumation:stream_ring
+store 0 -60 0 minecraft:cobblestone 64
+store 0 -60 0 minecraft:dirt 64
+store 0 -60 0 minecraft:gunpowder 64
+link 0 -60 0 0 -55 0 7 -54 0
+spout 7 -58 0 down welcome 0 minecraft:cobblestone minecraft:dirt
+spout 6 -59 7 east welcome 0 minecraft:gunpowder
+link 7 -54 0 7 -58 0
+link 7 -54 0 6 -59 7
+sleep 3
+cmd gamemode spectator @a
+look 3 -53 8 215 30
+sleep 2
+shot 1-both
+why 7 -58 0
+why 6 -59 7
+look 7.5 -55 3.5 180 50
+sleep 1
+shot 2-mouth
+sleep 20
+why 7 -58 0
+why 6 -59 7
+count 0 -60 0 minecraft:cobblestone
+count 0 -60 0 minecraft:dirt
+count 0 -60 0 minecraft:gunpowder
+look 7.5 -57 5.5 180 20
+sleep 1
+shot 3-front
