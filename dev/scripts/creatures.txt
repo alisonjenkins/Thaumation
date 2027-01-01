@@ -1,0 +1,40 @@
+# Creatures beside a storm: each item must look like itself, not like a scrap of the armour stand.
+world creatures new
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd time set 3000
+cmd weather clear
+cmd fill -12 -61 -12 12 -61 12 minecraft:smooth_stone
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd gamemode creative @a
+look 9 -54 9 135 25
+cmd summon minecraft:pig 3 -60 3 {NoAI:1b}
+cmd summon minecraft:armor_stand 2 -60 1
+sleep 4
+shot 0-empty
+store 0 -60 0 minecraft:diamond 1
+store 0 -60 0 minecraft:gold_ingot 1
+store 0 -60 0 minecraft:stone 1
+store 0 -60 0 minecraft:dirt 1
+store 0 -60 0 minecraft:oak_log 1
+store 0 -60 0 minecraft:cobblestone 1
+store 0 -60 0 minecraft:iron_ingot 1
+store 0 -60 0 minecraft:redstone 1
+store 0 -60 0 minecraft:emerald 1
+store 0 -60 0 minecraft:bricks 1
+store 0 -60 0 minecraft:apple 1
+store 0 -60 0 minecraft:bread 1
+store 0 -60 0 minecraft:coal 1
+store 0 -60 0 minecraft:shield 1
+store 0 -60 0 minecraft:chest 1
+sleep 4
+shot 1-plain
+sleep 3
+shot 2-plain
+cmd summon minecraft:cow -2 -60 3 {NoAI:1b}
+cmd summon minecraft:villager 4 -60 0 {NoAI:1b}
+cmd summon minecraft:zombie -3 -60 -1 {NoAI:1b}
+cmd setblock -1 -60 4 minecraft:chest
+sleep 3
+shot 3-crowd
