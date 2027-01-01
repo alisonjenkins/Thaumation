@@ -1,0 +1,35 @@
+// Development only: runs the mod against the real game. The shipped jar comes from default.nix.
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.152'
+}
+
+def gameDir = providers.environmentVariable('VISSTORM_GAME_DIR').getOrElse("$projectDir/run")
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+neoForge {
+    version = neoforgeVersion
+
+    mods {
+        visstorm { sourceSet sourceSets.main }
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = file("$gameDir/client")
+        }
+        server {
+            server()
+            gameDirectory = file("$gameDir/server")
+            programArgument '--nogui'
+        }
+        gametest {
+            type = 'gameTestServer'
+            gameDirectory = file("$gameDir/gametest")
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'visstorm'
+        }
+    }
+}

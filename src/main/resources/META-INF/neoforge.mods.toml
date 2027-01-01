@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved (see LICENSE)"
+
+[[mods]]
+modId = "visstorm"
+version = "0.1.0"
+displayName = "Vis Storm"
+authors = "Alison Jenkins"
+description = "Test mod: a storage block whose items fly in a storm."
+
+[[dependencies.visstorm]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.visstorm]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
