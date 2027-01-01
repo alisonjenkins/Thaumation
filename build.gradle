@@ -44,6 +44,13 @@ neoForge {
     }
 }
 
+// Plain Java, no test framework: the Nix build runs the same class.
+tasks.register('unitTest', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'visstorm.UnitTests'
+    jvmArgs '-ea'
+}
+
 // Reads the game's classes by reflection, without starting it.
 sourceSets.tools.compileClasspath += sourceSets.main.compileClasspath
 tasks.register('stubs', JavaExec) {

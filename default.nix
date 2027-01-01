@@ -24,7 +24,7 @@ stdenvNoCC.mkDerivation {
 
   src = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [ ./src/main ./stubs ];
+    fileset = lib.fileset.unions [ ./src/main ./src/test ./stubs ];
   };
 
   nativeBuildInputs = [ jdk python3 ];
@@ -42,6 +42,14 @@ stdenvNoCC.mkDerivation {
     compile classes src/main/java "build/stubs:$classpath"
     python3 -I ${../magic-vr-memory/pack.py} ${filename} build/classes src/main/resources
     runHook postBuild
+  '';
+
+  doCheck = true;
+  checkPhase = ''
+    runHook preCheck
+    compile tests src/test/java "build/classes:build/stubs:$classpath"
+    java -ea -cp "build/tests:build/classes:$classpath" visstorm.UnitTests
+    runHook postCheck
   '';
 
   installPhase = ''
