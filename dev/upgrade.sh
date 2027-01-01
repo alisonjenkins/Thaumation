@@ -14,7 +14,7 @@ play() { # play SOURCE SCRIPT OUTPUT
 # Without the script's own lines, and without how many entries the book has, which grows with every version.
 part() {
   sed -n "/Server\] $1\$/,/Server\] END\$/p" "$work/$2.txt" | grep -vE '^SCRIPT|^\[System\]' |
-    sed -E 's/^(Dev has completed [0-9]+) of [0-9]+/\1/; s/^([A-Z][a-z]+: [0-9]+)\/[0-9]+$/\1/'
+    sed -E 's/^(Dev has completed [0-9]+) of [0-9]+/\1/; s/^([A-Z][a-z]+: [0-9]+)\/[0-9]+$/\1/' | python3 "$here/dev/upgrade-fields.py"
 }
 compare() { # compare VERSION WORLD PART PATTERN LEAST, where PATTERN shows that the old version really wrote something
   local name=$1$2-$3 found
@@ -35,15 +35,20 @@ upgrade() { # upgrade VERSION COMMIT WORLD
 
 engine=0.2:f4e3014
 zephyr=0.3:756b85b
-for release in 0.1:5ee322e $engine $zephyr; do
+streams=0.4:c234e89
+for release in 0.1:5ee322e $engine $zephyr $streams; do
   upgrade "${release%:*}" "${release#*:}" ""
   compare "${release%:*}" "" KEPT 'n: [0-9]*L' 49
   compare "${release%:*}" "" PACKED 'n: [0-9]*L' 49
 done
-for release in $engine $zephyr; do
+for release in $engine $zephyr $streams; do
   upgrade "${release%:*}" "${release#*:}" -engine
   compare "${release%:*}" -engine KEPT 'thaumaturge:(fabrico|terra)|netherite_ingot|essentia_engine' 8
 done
-upgrade "${zephyr%:*}" "${zephyr#*:}" -zephyr
-compare "${zephyr%:*}" -zephyr KEPT 'oak_planks|diamond|redstone|golden_apple|thaumation:zephyr' 6
+for release in $zephyr $streams; do
+  upgrade "${release%:*}" "${release#*:}" -zephyr
+  compare "${release%:*}" -zephyr KEPT 'oak_planks|diamond|redstone|golden_apple|thaumation:zephyr' 6
+done
+upgrade "${streams%:*}" "${streams#*:}" -streams
+compare "${streams%:*}" -streams KEPT 'gold_ingot|emerald|bread|netherite_ingot|thaumation:(spout|stream_ring|essentia_engine)|thaumaturge:(fabrico|perditio|aqua|instrumentum)' 14
 exit $failed

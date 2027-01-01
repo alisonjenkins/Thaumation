@@ -1,0 +1,48 @@
+# A world for dev/upgrade.sh, played by every released version that has streams: a storm whose streams have done their work, and an Engine of each nature.
+world upgrade-streams new
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule randomTickSpeed 0
+cmd gamemode survival @a
+cmd clear @a
+cmd tp @a 3.5 -60 6.5 180 15
+cmd setblock 0 -60 0 thaumation:eddy_heart
+jar 0 -61 0 thaumaturge:motus
+cmd setblock 0 -56 -6 thaumation:stream_ring
+store 0 -60 0 minecraft:gold_ingot 500
+cmd setblock 5 -60 -6 minecraft:chest[facing=west]
+cmd setblock -5 -60 -6 minecraft:barrel
+cmd item replace block -5 -60 -6 container.0 with minecraft:emerald 40
+cmd item replace block -5 -60 -6 container.1 with minecraft:bread 7
+spout 4 -60 -6 east keep 130 minecraft:gold_ingot
+spout -4 -60 -6 west draw 0 minecraft:emerald
+link 0 -60 0 0 -56 -6 4 -60 -6
+link 0 -56 -6 -4 -60 -6
+engine 12 -60 0 thaumaturge:fabrico
+recipe 12 -60 0 5 minecraft:netherite_ingot - minecraft:netherite_ingot minecraft:netherite_ingot minecraft:chest minecraft:netherite_ingot - minecraft:netherite_ingot -
+engine 12 -60 6 thaumaturge:perditio
+engine 12 -60 12 thaumaturge:aqua
+engine 12 -60 18 thaumaturge:instrumentum
+cmd give @a thaumation:spout 3
+cmd give @a thaumation:stream_ring 2
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:streams
+cmd thaumaturge research @a grant thaumation:spouts
+sleep 25
+cmd say KEPT
+cmd data get block 0 -60 0
+cmd data get block 5 -60 -6
+cmd data get block -5 -60 -6
+cmd data get block 4 -60 -6
+cmd data get block -4 -60 -6
+cmd data get block 0 -56 -6
+cmd data get block 12 -60 0
+cmd data get block 12 -60 6
+cmd data get block 12 -60 12
+cmd data get block 12 -60 18
+cmd data get entity @p Inventory
+cmd data get entity @p neoforge:attachments
+cmd say END
+sleep 1
+shot 1-old
+leave
