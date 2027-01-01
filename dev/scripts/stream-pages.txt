@@ -1,0 +1,49 @@
+# The pages on the Zephyr, streams and Spouts as the book shows them, before and after they are learnt. For reading.
+world streampages new
+cmd gamemode creative @a
+cmd thaumaturge research @a grant thaumaturge:unlock_artifice
+cmd thaumaturge research @a grant thaumaturge:hungry_chest
+cmd thaumaturge research @a grant thaumaturge:warded_jars
+cmd thaumaturge research @a grant thaumaturge:tubes
+cmd thaumaturge research @a grant thaumaturge:infusion
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:base_thaumation
+cmd thaumaturge research @a grant thaumation:eddy_heart
+cmd thaumaturge research @a grant thaumation:brass_mooring
+sleep 1
+entry thaumation:streams
+sleep 1
+shot 1-streams-before
+close
+cmd thaumaturge research @a grant thaumation:streams
+sleep 1
+entry thaumation:streams
+sleep 1
+shot 2-streams
+key 262
+shot 3-streams-more
+key 262
+shot 4-streams-last
+close
+entry thaumation:spouts
+sleep 1
+shot 5-spouts-before
+close
+cmd thaumaturge research @a grant thaumation:spouts
+sleep 1
+entry thaumation:spouts
+sleep 1
+shot 6-spouts
+key 262
+shot 7-spouts-more
+key 262
+shot 8-spouts-last
+close
+cmd thaumaturge research @a grant thaumation:zephyr
+sleep 1
+entry thaumation:zephyr
+sleep 1
+shot 9-zephyr
+key 262
+shot 10-zephyr-more
+close
