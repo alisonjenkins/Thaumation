@@ -61,7 +61,8 @@ entry('eddy_heart', CAT, 'The Eddy', [[
     "I will have to take a Hungry Chest to pieces to be sure. I will also need some Motus to stir whatever I find inside."],
     ["The hunger can be lifted out whole. Without its walls it howls a little, but it holds together.",
     "It cannot be kept that way by arcane crafting alone, as it eats whatever I build to contain it. If it were infused with enough Motus and Vacuos, however, it should feed on its own turning and leave my furniture alone.",
-    "I have drawn up plans for an §5Eddy Heart§0. Before I place it, I shall move anything breakable out of the room."],
+    "I have drawn up plans for an §5Eddy Heart§0. My first attempt threw half of its ingredients at me, because I began the moment that the altar woke. An altar wants a minute or so to settle first. Skulls set in matching pairs on either side of it would steady it further.",
+    "Before I place the Heart, I shall move anything breakable out of the room."],
     ["It hangs in the middle of the room, and everything I give it goes round and round. I have done no other work today.",
     "If I click on the Heart while holding something, the storm takes it from my hand. If I click with an empty hand, the storm slows enough for me to call for a thing by name and take out as much of it as I need. Hands cost nothing. The storm asks no vis or essentia for this.",
     "Nothing I put in is altered, and nothing is hidden away in some other place. What I see turning is what I own.<PAGE>The Eddy does have its limits, and there are two of them. It can only keep track of so many different kinds of thing, and it can only carry so much in all. The Heart will show me how near I am to each.",
@@ -120,5 +121,14 @@ lang.update({
     'message.thaumation.mooring.no_heart': 'There is no storm near enough to moor',
     'message.thaumation.mooring.obstructed': 'The Mooring has no clear line to the Heart',
     'message.thaumation.mooring.wrong_essentia': 'The brass has no use for this essentia',
-    'message.thaumation.mooring.filled': 'The Mooring has drunk its fill'})
+    'message.thaumation.mooring.filled': 'The Mooring has drunk its fill',
+    # Written by the build thread, checked against the constitution
+    'tooltip.thaumation.brass_mooring.ordo': 'It has drunk %s Ordo',
+    'tooltip.thaumation.brass_mooring.vacuos': 'It has drunk %s Vacuos',
+    'screen.thaumation.held': 'The storm holds %s',
+    'message.thaumation.mooring.drinking': 'The Mooring has drunk %1$s of %2$s',
+    'item.thaumation.eddy_heart.packed': 'A storm is folded up inside: %1$s in all, of %2$s kinds',
+    'commands.thaumation.cleared': 'The storm is empty',
+    'commands.thaumation.filled': 'Gave the storm %s kinds of thing',
+    'commands.thaumation.no_storm': 'There is no storm there'})
 put('assets/thaumation/lang/en_us.json', lang)
