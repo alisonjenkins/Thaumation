@@ -7,21 +7,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.LockCode;
-import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.TriState;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import thaumation.Config;
+import thaumation.Permission;
 
 /** The chests near one dish that one player may open, for as long as that player has its screen open. */
 public final class Surroundings {
@@ -101,35 +92,10 @@ public final class Surroundings {
         if (player.isSpectator() || refused.contains(pos)) {
             return false;
         }
-        if (level.mayInteract(player, pos) && unlocked(pos) && clickAllowed(pos)) {
+        if (Permission.mayOpen(player, pos)) {
             return true;
         }
         refused.add(pos);
         return false;
-    }
-
-    private boolean unlocked(BlockPos pos) {
-        if (!(level.getBlockEntity(pos) instanceof BaseContainerBlockEntity container)) {
-            return true;
-        }
-        // canOpen alone would rattle the lock out loud.
-        LockCode lock = container.collectComponents().getOrDefault(DataComponents.LOCK, LockCode.NO_LOCK);
-        return lock.unlocksWith(player.getMainHandItem()) && container.canOpen(player);
-    }
-
-    /** Mods that protect land refuse the click itself, so this asks as a click with an empty hand would. */
-    private boolean clickAllowed(BlockPos pos) {
-        InteractionHand hand = player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty()
-                ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-        boolean sneaking = player.isShiftKeyDown();
-        player.setShiftKeyDown(false);
-        try {
-            PlayerInteractEvent.RightClickBlock click = new PlayerInteractEvent.RightClickBlock(player, hand, pos,
-                    new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
-            NeoForge.EVENT_BUS.post(click);
-            return !click.isCanceled() && click.getUseBlock() != TriState.FALSE;
-        } finally {
-            player.setShiftKeyDown(sneaking);
-        }
     }
 }
