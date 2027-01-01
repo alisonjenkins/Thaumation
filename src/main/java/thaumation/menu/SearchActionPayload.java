@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumation.Thaumation;
 
 /** What a player wants done. Storing ignores the kind, as it stores what the cursor holds. */
-public record EddyActionPayload(int containerId, Action action, int kind) implements CustomPacketPayload {
+public record SearchActionPayload(int containerId, Action action, int kind) implements CustomPacketPayload {
     public static final int NO_KIND = -1;
 
     public enum Action {
@@ -23,28 +23,28 @@ public record EddyActionPayload(int containerId, Action action, int kind) implem
         static final StreamCodec<ByteBuf, Action> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Action::ordinal);
     }
 
-    public static final Type<EddyActionPayload> TYPE =
+    public static final Type<SearchActionPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "eddy_action"));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, EddyActionPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, EddyActionPayload::containerId,
-            Action.STREAM_CODEC, EddyActionPayload::action,
-            ByteBufCodecs.VAR_INT, EddyActionPayload::kind,
-            EddyActionPayload::new);
+    public static final StreamCodec<RegistryFriendlyByteBuf, SearchActionPayload> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, SearchActionPayload::containerId,
+            Action.STREAM_CODEC, SearchActionPayload::action,
+            ByteBufCodecs.VAR_INT, SearchActionPayload::kind,
+            SearchActionPayload::new);
 
-    public static void handle(EddyActionPayload payload, IPayloadContext context) {
+    public static void handle(SearchActionPayload payload, IPayloadContext context) {
         payload.run(context.player());
     }
 
     public void run(Player player) {
-        if (player.containerMenu instanceof EddyMenu menu && menu.containerId == containerId
+        if (player.containerMenu instanceof SearchMenu menu && menu.containerId == containerId
                 && !player.isSpectator() && menu.stillValid(player)) {
             menu.act(action, kind);
         }
     }
 
     @Override
-    public Type<EddyActionPayload> type() {
+    public Type<SearchActionPayload> type() {
         return TYPE;
     }
 }

@@ -2,7 +2,7 @@ package thaumation.block;
 
 import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import thaumation.menu.EddyActionPayload;
+import thaumation.menu.SearchActionPayload;
 import thaumation.menu.EddyAmountsPayload;
 
 public final class StormSync {
@@ -13,7 +13,7 @@ public final class StormSync {
         event.registrar("1")
                 .playToClient(StormItemsPayload.TYPE, StormItemsPayload.STREAM_CODEC, StormItemsPayload::handle)
                 .playToClient(EddyAmountsPayload.TYPE, EddyAmountsPayload.STREAM_CODEC, EddyAmountsPayload::handle)
-                .playToServer(EddyActionPayload.TYPE, EddyActionPayload.STREAM_CODEC, EddyActionPayload::handle);
+                .playToServer(SearchActionPayload.TYPE, SearchActionPayload.STREAM_CODEC, SearchActionPayload::handle);
     }
 
     /** Contents can outgrow the chunk packet, so they follow it in packets of their own. */

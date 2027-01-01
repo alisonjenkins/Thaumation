@@ -19,8 +19,8 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import thaumation.Thaumation;
 import thaumation.block.EddyHeartBlockEntity;
-import thaumation.menu.EddyActionPayload;
-import thaumation.menu.EddyActionPayload.Action;
+import thaumation.menu.SearchActionPayload;
+import thaumation.menu.SearchActionPayload.Action;
 import thaumation.menu.EddyMenu;
 import thaumation.storage.ItemKey;
 
@@ -50,7 +50,7 @@ public final class ScreenTests {
         h.assertTrue(two.amounts().isEmpty(), "the second player still sees diamonds");
         equal(h, 0L, two.total());
 
-        send(h, one, Action.STORE_ONE, EddyActionPayload.NO_KIND);
+        send(h, one, Action.STORE_ONE, SearchActionPayload.NO_KIND);
         send(h, two, Action.TAKE_STACK, diamonds);
         h.assertTrue(two.getCarried().isEmpty(), "an id of something gone took something else");
         equal(h, 29, one.getCarried().getCount());
@@ -69,7 +69,7 @@ public final class ScreenTests {
         equal(h, 1, menu.getCarried().getCount());
         send(h, menu, Action.TAKE_STACK, dirt);
         equal(h, 1, menu.getCarried().getCount());
-        send(h, menu, Action.STORE_STACK, EddyActionPayload.NO_KIND);
+        send(h, menu, Action.STORE_STACK, SearchActionPayload.NO_KIND);
         h.assertTrue(menu.getCarried().isEmpty(), "the cursor should be empty");
         send(h, menu, Action.TAKE_TO_INVENTORY, dirt);
         equal(h, 64, carriedBy(menu));
@@ -114,7 +114,7 @@ public final class ScreenTests {
         storm.insert(new ItemStack(Items.DIRT, 64));
         int dirt = id(storm, Items.DIRT.getDefaultInstance());
         EddyMenu menu = open(h, storm);
-        new EddyActionPayload(menu.containerId + 1, Action.TAKE_STACK, dirt).run(playerOf(menu));
+        new SearchActionPayload(menu.containerId + 1, Action.TAKE_STACK, dirt).run(playerOf(menu));
         h.assertTrue(menu.getCarried().isEmpty(), "another screen's id was accepted");
         playerOf(menu).setPos(playerOf(menu).position().add(30, 0, 0));
         send(h, menu, Action.TAKE_STACK, dirt);
@@ -123,7 +123,7 @@ public final class ScreenTests {
         storm.extract(dirt, 64);
         h.setBlock(POS, Blocks.AIR);
         menu.setCarried(new ItemStack(Items.DIAMOND));
-        send(h, menu, Action.STORE_STACK, EddyActionPayload.NO_KIND);
+        send(h, menu, Action.STORE_STACK, SearchActionPayload.NO_KIND);
         equal(h, 1, menu.getCarried().getCount());
         h.succeed();
     }
@@ -171,7 +171,7 @@ public final class ScreenTests {
     }
 
     private static void send(GameTestHelper h, EddyMenu menu, Action action, int kind) {
-        new EddyActionPayload(menu.containerId, action, kind).run(playerOf(menu));
+        new SearchActionPayload(menu.containerId, action, kind).run(playerOf(menu));
     }
 
     private static int carriedBy(EddyMenu menu) {
