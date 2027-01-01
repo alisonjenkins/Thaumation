@@ -71,5 +71,7 @@
   "tooltip.thaumation.zephyr": "Knows the chests close by",
   "message.thaumation.zephyr.too_many": "The Zephyr cannot keep so many chests in mind",
   "message.thaumation.zephyr.no_place": "The Zephyr knows no chest close by with a place for %s",
+  "message.thaumation.zephyr.missing": "The Zephyr cannot find all that this needs",
+  "message.thaumation.zephyr.unknown_recipe": "The Zephyr does not know how to lay this out",
   "screen.thaumation.zephyr.held": "The chests hold %s"
 }

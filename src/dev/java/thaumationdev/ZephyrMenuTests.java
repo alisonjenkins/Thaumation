@@ -10,9 +10,12 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -30,6 +33,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import thaumation.Thaumation;
+import thaumation.menu.LayOutPayload;
 import thaumation.menu.SearchActionPayload;
 import thaumation.menu.SearchActionPayload.Action;
 import thaumation.menu.ZephyrMenu;
@@ -313,6 +317,77 @@ public final class ZephyrMenuTests {
         equal(h, 1, playerOf(menu).getInventory().countItem(Items.DIAMOND));
         equal(h, 0, grid(menu, Items.DIRT) + grid(menu, Items.DIAMOND));
         h.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void laysOutARecipe(GameTestHelper h) {
+        fill(h, NEAR, new ItemStack(Items.OAK_PLANKS, 2), new ItemStack(Items.DIRT, 9));
+        fill(h, FAR, new ItemStack(Items.DIAMOND, 2));
+        ZephyrMenu menu = open(h);
+        lay(menu, Items.DIRT, 0, 1);
+        lay(menu, Items.EMERALD, 2);
+        menu.slots.get(3).set(new ItemStack(Items.DIAMOND, 4));
+        menu.slots.get(4).set(new ItemStack(Items.STICK, 2));
+        ask(menu, "diamond_pickaxe");
+        h.assertTrue(menu.slots.get(ZephyrMenu.RESULT_SLOT).getItem().is(Items.DIAMOND_PICKAXE), "no pickaxe");
+        equal(h, 0, inside(h, FAR, Items.DIAMOND));
+        equal(h, 3, playerOf(menu).getInventory().countItem(Items.DIAMOND));
+        equal(h, 11, inside(h, NEAR, Items.DIRT));
+        equal(h, 1, playerOf(menu).getInventory().countItem(Items.EMERALD));
+        equal(h, 2, grid(menu, Items.STICK));
+        ask(menu, "stick");
+        h.assertTrue(menu.slots.get(ZephyrMenu.RESULT_SLOT).getItem().is(Items.STICK), "no sticks");
+        equal(h, 6, inside(h, FAR, Items.DIAMOND) + playerOf(menu).getInventory().countItem(Items.DIAMOND));
+        h.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void laysOutAllOrNothing(GameTestHelper h) {
+        fill(h, NEAR, new ItemStack(Items.DIAMOND, 2), new ItemStack(Items.STICK, 2));
+        ZephyrMenu menu = open(h);
+        lay(menu, Items.DIRT, 4);
+        ask(menu, "diamond_pickaxe");
+        ask(menu, "no_such_recipe");
+        ask(menu, "firework_rocket");
+        ask(menu, "iron_ingot_from_smelting_raw_iron");
+        equal(h, 1, grid(menu, Items.DIRT));
+        equal(h, 2, inside(h, NEAR, Items.DIAMOND));
+        equal(h, 2, inside(h, NEAR, Items.STICK));
+        equal(h, 1, menu.plan(ResourceLocation.withDefaultNamespace("diamond_pickaxe")).missing().size());
+        h.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void laysOutNothingOverAFullGrid(GameTestHelper h) {
+        fill(h, NEAR, new ItemStack(Items.OAK_PLANKS, 2));
+        ZephyrMenu menu = open(h);
+        for (int i = 0; i < 36; i++) {
+            menu.slots.get(i).set(new ItemStack(Items.STONE, 64));
+        }
+        lay(menu, Items.EMERALD, 8);
+        ask(menu, "stick");
+        equal(h, 1, grid(menu, Items.EMERALD));
+        equal(h, 0, grid(menu, Items.OAK_PLANKS));
+        equal(h, 2, inside(h, NEAR, Items.OAK_PLANKS));
+        equal(h, 0, onTheGround(h));
+        h.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void prefersPlainItems(GameTestHelper h) {
+        ItemStack named = new ItemStack(Items.OAK_PLANKS, 64);
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("Mine"));
+        fill(h, NEAR, named, new ItemStack(Items.BIRCH_PLANKS, 1), new ItemStack(Items.SPRUCE_PLANKS, 1));
+        ZephyrMenu menu = open(h);
+        ask(menu, "stick");
+        equal(h, 0, grid(menu, Items.OAK_PLANKS));
+        equal(h, 1, grid(menu, Items.BIRCH_PLANKS));
+        equal(h, 1, grid(menu, Items.SPRUCE_PLANKS));
+        h.succeed();
+    }
+
+    private static void ask(ZephyrMenu menu, String recipe) {
+        new LayOutPayload(menu.containerId, ResourceLocation.withDefaultNamespace(recipe)).run(playerOf(menu));
     }
 
     static void lay(ZephyrMenu menu, Item item, int... places) {

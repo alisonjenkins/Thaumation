@@ -18,10 +18,14 @@ let
       "sha512:6c02b8b269269d5aa84cb03bf824a1b5d52838e806c2fec8727eb4049925592dac9bb65c996858751fbb722f22ac59c4be09860e1f01e8f7b97c95be3faf7a57";
   };
 
+  # Thaumation uses this if it is there.
+  jei = modrinth "u6dRKJwZ/versions/Eynzc0hl/jei-1.21.1-neoforge-19.76.1.484.jar"
+    "sha512:ba1534370217b888f4cec4381139029745ff99339fe8b0a787c10d9aa1544d178fa621766a26b01a4ea6503a249e1a3ae20275de5787aa107dff4ac007d9a9e8";
+
   folder = name: mods: linkFarm name (lib.mapAttrs' (mod: lib.nameValuePair "${mod}.jar") mods);
 in
 {
-  # The only one the code is compiled against.
-  inherit (required) thaumaturge;
+  # The ones that the code is compiled against.
+  compile = [ required.thaumaturge jei ];
   requiredFolder = folder "thaumation-required-mods" required;
 }

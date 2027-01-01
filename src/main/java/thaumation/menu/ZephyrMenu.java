@@ -10,12 +10,14 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.neoforged.neoforge.network.PacketDistributor;
 import thaumation.Thaumation;
 import thaumation.storage.ItemKey;
@@ -96,6 +98,53 @@ public final class ZephyrMenu extends SearchMenu {
                 player.getInventory().placeItemBackInInventory(taken);
             }
         }
+    }
+
+    /** What would be laid out for a recipe, from the chests, the player and the grid itself. */
+    public Layout plan(ResourceLocation recipe) {
+        Map<ItemKey, Long> have = new LinkedHashMap<>();
+        if (breeze != null) {
+            have.putAll(breeze.tally());
+        } else {
+            shown.forEach((id, kind) -> have.put(ItemKey.of(kind), amounts().getOrDefault(id, 0L)));
+        }
+        slots.subList(0, RESULT_SLOT).stream().map(Slot::getItem).filter(there -> !there.isEmpty())
+                .forEach(there -> have.merge(ItemKey.of(there), (long) there.getCount(), Long::sum));
+        return player.level().getRecipeManager().byKey(recipe)
+                .map(holder -> holder.value() instanceof CraftingRecipe crafting ? Layout.of(crafting, have, player.level()) : null)
+                .orElse(Layout.UNKNOWN);
+    }
+
+    /** Moves nothing unless the whole recipe can be laid out and the grid can be cleared for it. */
+    void layOut(ResourceLocation recipe) {
+        List<ItemStack> places = breeze == null ? List.of() : plan(recipe).places();
+        if (places.isEmpty()) {
+            return;
+        }
+        ticksUntilLook = 0;
+        List<Slot> grid = slots.subList(GRID_SLOT, RESULT_SLOT);
+        workbench.arrange(() -> {
+            grid.stream().filter(Slot::hasItem).forEach(this::clear);
+            if (grid.stream().noneMatch(Slot::hasItem)) {
+                for (int i = 0; i < places.size(); i++) {
+                    if (!places.get(i).isEmpty()) {
+                        grid.get(i).set(bring(places.get(i)));
+                    }
+                }
+            }
+        });
+        broadcastChanges();
+    }
+
+    /** One of a kind, from the chests if they have it and else from the player. */
+    private ItemStack bring(ItemStack kind) {
+        ItemStack fetched = breeze.fetch(kind, 1, false);
+        for (int i = 0; fetched.isEmpty() && i < INVENTORY_SLOTS; i++) {
+            if (ItemStack.isSameItemSameComponents(slots.get(i).getItem(), kind)) {
+                fetched = slots.get(i).remove(1);
+            }
+        }
+        return fetched;
     }
 
     private void clear(Slot slot) {

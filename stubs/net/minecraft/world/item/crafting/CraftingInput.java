@@ -10,6 +10,7 @@ public class CraftingInput implements net.minecraft.world.item.crafting.RecipeIn
     public net.minecraft.world.entity.player.StackedContents stackedContents() { throw new AssertionError(); }
     public net.minecraft.world.item.ItemStack getItem(int a0) { throw new AssertionError(); }
     public net.minecraft.world.item.ItemStack getItem(int a0, int a1) { throw new AssertionError(); }
+    public static net.minecraft.world.item.crafting.CraftingInput of(int a0, int a1, java.util.List<net.minecraft.world.item.ItemStack> a2) { throw new AssertionError(); }
     public static net.minecraft.world.item.crafting.CraftingInput.Positioned ofPositioned(int a0, int a1, java.util.List<net.minecraft.world.item.ItemStack> a2) { throw new AssertionError(); }
     public static final class Positioned {
         public final boolean equals(java.lang.Object a0) { throw new AssertionError(); }
