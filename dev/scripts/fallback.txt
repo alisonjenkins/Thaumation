@@ -1,0 +1,34 @@
+# The plain drawing used when the graphics card cannot draw a storm, with no pack and each pack that matters.
+world fallback
+cmd weather clear
+cmd gamerule doDaylightCycle false
+cmd time set 3000
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+cmd setblock 0 -60 0 minecraft:air
+cmd setblock 0 -60 0 visstorm:storm
+cmd visstorm fill 0 -60 0 1000
+look 9 -52 9 135 25
+set broken true
+shaders off
+sleep 3
+shot plain-off
+note off
+bench plain-off 5
+shaders cr.zip
+sleep 3
+shot plain-cr
+note cr
+bench plain-cr 5
+shaders noble.zip
+sleep 3
+shot plain-noble
+note noble
+bench plain-noble 5
+set draw off
+sleep 1
+bench none 5
+set draw gpu
+set broken false
+sleep 2
+note again
+shot again

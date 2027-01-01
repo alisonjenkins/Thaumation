@@ -14,6 +14,7 @@ final class StormHooks {
                 Naive.mode = Naive.Mode.valueOf(value.toUpperCase(java.util.Locale.ROOT));
             }
             case "run" -> Storms.setRunning(Boolean.parseBoolean(value));
+            case "broken" -> Storms.setBroken(Boolean.parseBoolean(value));
             default -> throw new IllegalArgumentException("unknown setting " + key + "=" + value);
         }
     }
