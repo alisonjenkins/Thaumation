@@ -1,16 +1,13 @@
 package thaumation.client;
 
 import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,10 +34,6 @@ final class StormView {
     private static final float OPEN = 80;
     private static final int LIGHTS = 12;
     private static final int LIGHT_STEP = 2;
-
-    /** A run of finished vertices that one draw call handles. */
-    record Batch(RenderType layer, int firstQuad, int quads) {
-    }
 
     private static final class Shown {
         final Kind kind;
@@ -77,30 +70,21 @@ final class StormView {
     private final GpuBuffer table = new GpuBuffer(GL33C.GL_DYNAMIC_DRAW);
     private final GpuBuffer room = new GpuBuffer(GL33C.GL_DYNAMIC_DRAW);
     private final GpuBuffer motion = new GpuBuffer(GL33C.GL_DYNAMIC_COPY);
-    private final GpuBuffer finished = new GpuBuffer(GL33C.GL_DYNAMIC_COPY);
-    private final Map<VertexFormat, Integer> drawArrays = new IdentityHashMap<>();
+    private final Drawn drawn = new Drawn();
     private int tableArray;
-    private int vertexArray;
-    private int vertexArrayVersion = -1;
 
     private boolean changed = true;
     private int kindSlots;
     private int[] firsts = {};
     private int[] counts = {};
-    private List<Batch> batches = List.of();
-    private int quads;
 
     StormView(BlockPos pos) {
         this.pos = pos.immutable();
         this.random = new SplittableRandom(pos.asLong() * 0x9E3779B97F4A7C15L);
     }
 
-    Collection<Batch> batches() {
-        return batches;
-    }
-
-    int quads() {
-        return quads;
+    Drawn drawn() {
+        return drawn;
     }
 
     int items() {
@@ -139,7 +123,7 @@ final class StormView {
             changed = false;
             plan(gpu.arena());
         }
-        if (quads > 0) {
+        if (drawn.quads() > 0) {
             light(storm.getLevel());
             run(gpu);
         }
@@ -250,7 +234,7 @@ final class StormView {
         sorted.sort(Comparator.comparing(Capture::isGlint).thenComparing(RenderType::sortOnUpload));
         IntArrayList first = new IntArrayList();
         IntArrayList count = new IntArrayList();
-        List<Batch> plan = new ArrayList<>();
+        List<Drawn.Batch> plan = new ArrayList<>();
         int done = 0;
         for (RenderType layer : sorted) {
             int start = done;
@@ -264,18 +248,17 @@ final class StormView {
                 }
                 done += part.count();
             }
-            plan.add(new Batch(layer, start / 4, (done - start) / 4));
+            plan.add(new Drawn.Batch(layer, start / 4, (done - start) / 4));
         }
         firsts = first.toIntArray();
         counts = count.toIntArray();
-        batches = plan;
-        quads = done / 4;
-        if (quads == 0) {
+        drawn.plan(plan, done / 4);
+        if (done == 0) {
             return;
         }
 
         if (table.reserve((long) rows.length * 4, false) || tableArray == 0) {
-            tableArray = fresh(tableArray);
+            tableArray = Gpu.freshArray(tableArray);
             GlStateManager._glBindBuffer(GL33C.GL_ARRAY_BUFFER, table.id());
             for (int i = 0; i < 2; i++) {
                 GL33C.glEnableVertexAttribArray(i);
@@ -284,29 +267,11 @@ final class StormView {
         }
         table.write(0, rows);
         motion.reserve((long) kindSlots * MOTION_BYTES, false);
-        if (finished.reserve((long) done * Layout.STRIDE, false)) {
-            drawArrays.values().forEach(GlStateManager::_glDeleteVertexArrays);
-            drawArrays.clear();
-        }
-        if (vertexArrayVersion != arena.buffer().version()) {
-            vertexArrayVersion = arena.buffer().version();
-            vertexArray = fresh(vertexArray);
-            Gpu.attachCaptured(arena.buffer().id());
-        }
         if (room.reserve(ROOM_CELLS * 2 * 4, false)) {
             float[] open = new float[ROOM_CELLS * 2];
             Arrays.fill(open, OPEN);
             room.write(0, open);
         }
-    }
-
-    private static int fresh(int old) {
-        if (old != 0) {
-            GlStateManager._glDeleteVertexArrays(old);
-        }
-        int array = GlStateManager._glGenVertexArrays();
-        GlStateManager._glBindVertexArray(array);
-        return array;
     }
 
     /** Light is read along the core, so a tall storm is not lit all over by the light at its foot. */
@@ -348,9 +313,10 @@ final class StormView {
         shaper.use();
         GL33C.glUniform3f(shaper.uniform("base"), (float) (pos.getX() + .5 - camera.x), (float) (pos.getY() - camera.y),
                 (float) (pos.getZ() + .5 - camera.z));
-        GL33C.glBindBufferBase(GL33C.GL_TRANSFORM_FEEDBACK_BUFFER, 0, finished.id());
+        GL33C.glBindBufferBase(GL33C.GL_TRANSFORM_FEEDBACK_BUFFER, 0, drawn.buffer());
         motion.bindTexture(GL33C.GL_RGBA32F);
-        GlStateManager._glBindVertexArray(vertexArray);
+        GL33C.glUniform1i(shaper.uniform("slot"), -1);
+        gpu.bindCaptured();
         GL33C.glBeginTransformFeedback(GL33C.GL_POINTS);
         GL33C.glMultiDrawArrays(GL33C.GL_POINTS, firsts, counts);
         GL33C.glEndTransformFeedback();
@@ -360,28 +326,13 @@ final class StormView {
         GL33C.glDisable(GL33C.GL_RASTERIZER_DISCARD);
     }
 
-    /** Binds a vertex array that feeds the finished vertices to shaders of this format. */
-    void bind(VertexFormat format) {
-        Integer array = drawArrays.get(format);
-        if (array != null) {
-            GlStateManager._glBindVertexArray(array);
-            return;
-        }
-        drawArrays.put(format, fresh(0));
-        Layout.attach(format, finished.id());
-    }
-
     void free() {
         table.free();
         room.free();
         motion.free();
-        finished.free();
-        drawArrays.values().forEach(GlStateManager::_glDeleteVertexArrays);
-        drawArrays.clear();
-        for (int array : new int[] {tableArray, vertexArray}) {
-            if (array != 0) {
-                GlStateManager._glDeleteVertexArrays(array);
-            }
+        drawn.free();
+        if (tableArray != 0) {
+            GlStateManager._glDeleteVertexArrays(tableArray);
         }
     }
 }

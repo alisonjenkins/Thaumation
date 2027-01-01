@@ -59,8 +59,8 @@ public final class Storms {
         for (StormView view : VIEWS.values()) {
             items += view.items();
             waiting += view.waiting();
-            quads += view.quads();
-            calls += view.batches().size();
+            quads += view.drawn().quads();
+            calls += view.drawn().calls();
         }
         return "%d storms, %d items (%d waiting), %d quads, %d draw calls, %d kinds captured, %.1f MB".formatted(
                 VIEWS.size(), items, waiting, quads, calls, gpu.arena().kinds(), GpuBuffer.total() / 1e6);

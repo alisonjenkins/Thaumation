@@ -9,6 +9,8 @@ final class Gpu {
     private final Program mover = new Program("motion", new String[] {"seed", "life"}, new String[] {"place", "facing"});
     private final Program shaper = new Program("shape",
             new String[] {"pos", "color", "uv", "mid", "normal", "tangent", "kind", "glow", "ids"}, Layout.VARYINGS);
+    private int captured;
+    private int capturedVersion = -1;
 
     Arena arena() {
         return arena;
@@ -22,8 +24,29 @@ final class Gpu {
         return shaper;
     }
 
+    /** Binds a vertex array that reads all captured vertices. */
+    void bindCaptured() {
+        if (capturedVersion == arena.buffer().version()) {
+            GlStateManager._glBindVertexArray(captured);
+            return;
+        }
+        capturedVersion = arena.buffer().version();
+        captured = freshArray(captured);
+        attachCaptured(arena.buffer().id());
+    }
+
+    /** Makes and binds a vertex array, in place of an old one unless that is 0. */
+    static int freshArray(int old) {
+        if (old != 0) {
+            GlStateManager._glDeleteVertexArrays(old);
+        }
+        int array = GlStateManager._glGenVertexArrays();
+        GlStateManager._glBindVertexArray(array);
+        return array;
+    }
+
     /** Points the bound vertex array at captured vertices, in the order of {@link Capture#INTS}. */
-    static void attachCaptured(int buffer) {
+    private static void attachCaptured(int buffer) {
         GlStateManager._glBindBuffer(GL33C.GL_ARRAY_BUFFER, buffer);
         int stride = Arena.VERTEX_BYTES;
         GL33C.glVertexAttribPointer(0, 3, GL33C.GL_FLOAT, false, stride, 0);
