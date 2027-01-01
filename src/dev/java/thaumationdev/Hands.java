@@ -1,15 +1,16 @@
 package thaumationdev;
 
+import com.leclowndu93150.thaumaturge.api.capability.PlayerResearch;
 import com.leclowndu93150.thaumaturge.api.capability.PlayerResearchAccess;
 import com.leclowndu93150.thaumaturge.api.research.IResearchEntry;
 import com.leclowndu93150.thaumaturge.api.research.IResearchStage;
-import com.leclowndu93150.thaumaturge.api.capability.PlayerResearch;
 import com.leclowndu93150.thaumaturge.client.screen.research.EntryDetailScreen;
 import com.leclowndu93150.thaumaturge.client.screen.research.ThaumonomiconBrowserScreen;
 import com.leclowndu93150.thaumaturge.content.research.note.ResearchNoteData;
 import java.lang.reflect.Field;
-import java.util.List;
+import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
@@ -30,6 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.lwjgl.glfw.GLFW;
 import thaumation.block.EddyHeartBlockEntity;
 
 /** What a player does with mouse and keyboard, sent the way the real client sends it. */
@@ -87,18 +89,17 @@ final class Hands {
         field.setDouble(mc.mouseHandler, value);
     }
 
-    void click(int button) {
-        double scale = mc.getWindow().getGuiScale();
-        double x = mc.mouseHandler.xpos() / scale;
-        double y = mc.mouseHandler.ypos() / scale;
-        mc.screen.mouseClicked(x, y, button);
-        if (mc.screen != null) {
-            mc.screen.mouseReleased(x, y, button);
-        }
+    /** Goes the way of a real press, so that other mods hear of it too. */
+    void click(int button) throws ReflectiveOperationException {
+        Method press = MouseHandler.class.getDeclaredMethod("onPress", long.class, int.class, int.class, int.class);
+        press.setAccessible(true);
+        press.invoke(mc.mouseHandler, mc.getWindow().getWindow(), button, GLFW.GLFW_PRESS, 0);
+        press.invoke(mc.mouseHandler, mc.getWindow().getWindow(), button, GLFW.GLFW_RELEASE, 0);
     }
 
     void key(int key) {
-        mc.screen.keyPressed(key, 0, 0);
+        mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), key, 0, GLFW.GLFW_PRESS, 0);
+        mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), key, 0, GLFW.GLFW_RELEASE, 0);
     }
 
     void type(String text) {

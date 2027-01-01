@@ -190,6 +190,11 @@ public final class Driver {
             // x y z place-in-the-list-of-all-items
             case "fill" -> onServer(level -> Breezes.fill(level, Hands.pos(a, 0), Integer.parseInt(a[3])));
             case "scan" -> onServer(level -> Breezes.time(level, Hands.pos(a, 0)));
+            // x z; gives the chunk there to a team of nobody, in a game with FTB Chunks
+            case "claim" -> {
+                command("ftbteams server create strangers");
+                onServer(level -> Breezes.claim(level, a[0], a[1]));
+            }
             case "set" -> onGame(() -> StormHooks.set(a[0], a[1]));
             case "note" -> {
                 int asked = Naive.asked;

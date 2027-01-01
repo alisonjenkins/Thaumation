@@ -1,0 +1,88 @@
+# The Zephyr among the other mods of a full pack: land that others own, chests of other mods, loot, and JEI.
+# Needs FTB Chunks, Sophisticated Storage, Lootr and JEI.
+world zephyrpack new
+cmd gamerule sendCommandFeedback false
+cmd gamemode survival @a
+cmd clear @a
+cmd setblock 14 -60 8 minecraft:spruce_planks
+cmd setblock 14 -59 8 thaumation:zephyr
+# free land
+cmd setblock 11 -60 8 minecraft:chest
+cmd item replace block 11 -60 8 container.0 with minecraft:diamond 12
+cmd item replace block 11 -60 8 container.1 with minecraft:oak_planks 64
+cmd item replace block 11 -60 8 container.2 with minecraft:crafting_table 1
+cmd setblock 11 -60 11 sophisticatedstorage:chest
+cmd item replace block 11 -60 11 container.0 with minecraft:lapis_lazuli 9
+cmd setblock 14 -60 12 sophisticatedstorage:barrel
+cmd item replace block 14 -60 12 container.0 with minecraft:quartz 7
+# loot that nobody has opened
+cmd setblock 11 -60 5 lootr:lootr_chest{LootTable:"minecraft:chests/simple_dungeon"}
+cmd setblock 14 -60 4 minecraft:barrel{LootTable:"minecraft:chests/simple_dungeon"}
+# a stranger's land
+cmd setblock 17 -60 8 minecraft:chest
+cmd item replace block 17 -60 8 container.0 with minecraft:emerald 5
+claim 17 8
+sleep 1
+look 15.5 -60 6.5 0 30
+sleep 2
+use 17 -60 8
+sleep 1
+expect screen none
+use 11 -60 8
+expect screen ContainerScreen
+close
+# both hands full, of things that do something to a chest when it is clicked
+cmd item replace entity @a weapon.mainhand with sophisticatedstorage:basic_to_iron_tier_upgrade 1
+cmd item replace entity @a weapon.offhand with sophisticatedstorage:packing_tape 1
+sleep 1
+use 14 -59 8
+expect screen ZephyrScreen
+sleep 3
+shot 1-all
+close
+expect has sophisticatedstorage:basic_to_iron_tier_upgrade 1
+expect has sophisticatedstorage:packing_tape 1
+expect block 11 -60 8 minecraft:chest
+expect block 11 -60 11 sophisticatedstorage:chest
+expect block 14 -60 12 sophisticatedstorage:barrel
+cmd clear @a
+# each of these gives a stick when the loot is still unrolled
+cmd execute if block 11 -60 5 lootr:lootr_chest{LootTable:"minecraft:chests/simple_dungeon"} run give @a minecraft:stick
+cmd execute if block 14 -60 4 minecraft:barrel{LootTable:"minecraft:chests/simple_dungeon"} run give @a minecraft:stick
+expect has minecraft:stick 2
+cmd clear @a
+use 14 -59 8
+expect screen ZephyrScreen
+sleep 1
+mouse 140 10 0
+type emerald
+frames 5
+shot 2-strangers
+mouse 16 30 0
+frames 5
+slot 0 0 PICKUP
+expect has minecraft:emerald 0
+mouse 140 10 1
+type lapis
+frames 5
+mouse 16 30 0
+frames 10
+slot 0 0 PICKUP
+expect has minecraft:lapis_lazuli 9
+mouse 140 10 1
+type quartz
+frames 5
+mouse 16 30 0
+frames 10
+slot 1 0 PICKUP
+expect has minecraft:quartz 7
+# R over a stored kind shows how to make it
+mouse 140 10 1
+type crafting
+frames 5
+mouse 185 130 0
+mouse 16 30
+frames 5
+key 82
+sleep 1
+shot 3-jei

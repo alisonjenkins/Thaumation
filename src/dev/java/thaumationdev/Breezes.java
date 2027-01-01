@@ -1,6 +1,7 @@
 package thaumationdev;
 
 import com.mojang.logging.LogUtils;
+import java.util.Collection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -53,6 +54,20 @@ final class Breezes {
             kinds = new Breeze(player, dish).tally().size();
         }
         LogUtils.getLogger().info("SCRIPT one look over {} kinds takes {} ms", kinds, (System.nanoTime() - start) / 1e6 / LOOKS);
+    }
+
+    static void claim(ServerLevel level, String x, String z) throws ReflectiveOperationException {
+        Object teams = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI").getMethod("api").invoke(null);
+        Object manager = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI$API").getMethod("getManager").invoke(teams);
+        Class<?> type = Class.forName("dev.ftb.mods.ftbteams.api.Team");
+        for (Object team : (Collection<?>) Class.forName("dev.ftb.mods.ftbteams.api.TeamManager").getMethod("getTeams").invoke(manager)) {
+            if ((boolean) type.getMethod("isServerTeam").invoke(team)) {
+                level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack(),
+                        "ftbchunks admin claim_as " + type.getMethod("getShortName").invoke(team) + " 0 " + x + " " + z);
+                return;
+            }
+        }
+        throw new IllegalStateException("no team of strangers");
     }
 
     private static ServerPlayer anyone(ServerLevel level) {
