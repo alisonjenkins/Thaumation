@@ -1,0 +1,22 @@
+# The Engine's screen, used as a player uses it. The pictures are for looking at.
+world engine-screen new
+cmd gamemode survival @a
+cmd gamerule doDaylightCycle false
+engine 0 -60 0 thaumaturge:fabrico
+look 3.2 -60 3.2 135 15
+sleep 1
+use 0 -60 0
+expect screen EngineScreen
+frames 10
+shot 1-new
+recipe 0 -60 0 5 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+sleep 3
+shot 2-working
+sleep 10
+shot 3-enough
+close
+engine 0 -60 0 thaumaturge:terra
+use 0 -60 0
+sleep 2
+shot 4-wrong-essentia
+close
