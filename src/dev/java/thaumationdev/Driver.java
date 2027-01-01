@@ -222,6 +222,7 @@ public final class Driver {
             case "hit" -> hands(h -> h.hit(Hands.pos(a, 0)));
             // slot button PICKUP|QUICK_MOVE|THROW...
             case "slot" -> hands(h -> h.slot(Integer.parseInt(a[0]), Integer.parseInt(a[1]), ClickType.valueOf(a[2])));
+            case "hud" -> mc.execute(() -> mc.options.hideGui = !Boolean.parseBoolean(a[0]));
             // slot item
             case "put" -> hands(h -> h.put(Integer.parseInt(a[0]), a[1]));
             // x y [button]; without a button only hover
