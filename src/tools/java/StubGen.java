@@ -268,6 +268,11 @@ public final class StubGen {
 
     /** javac checks a stub against the library interfaces it has: their types must exist, their methods be there. */
     private void satisfySupertypes(Class<?> c) {
+        Class<?> parent = c.getSuperclass();
+        if (!c.isEnum() && !c.isRecord() && constructors(c).isEmpty() && parent != null && stubbed(parent)
+                && !constructors(parent).isEmpty()) {
+            Arrays.stream(c.getDeclaredConstructors()).min(Comparator.comparing(Constructor::toString)).ifPresent(this::add);
+        }
         for (Class<?> up : supers(c)) {
             for (Method m : up.getDeclaredMethods()) {
                 if (!stubbed(up) && up.getClassLoader() == loader) {
