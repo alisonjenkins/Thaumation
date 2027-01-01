@@ -9,7 +9,7 @@ import org.joml.Vector3f;
 final class EngineParts {
     static final float[] LENGTHS = {0.48F, 0.42F, 0.42F, 0.36F};
     static final int STEEL_HOOP = 1;
-    private static final int BRASS = 0xEBB04E;
+    static final int BRASS = 0xEBB04E;
     private static final int OLD_BRASS = 0xA97C43;
     private static final int LEAF = 0xF2BE5C;
     private static final int STEEL = 0x8F9AA0;
@@ -92,7 +92,7 @@ final class EngineParts {
         return this == BY_DISTANCE[0];
     }
 
-    private static EngineMesh.Maker metal(int colour) {
+    static EngineMesh.Maker metal(int colour) {
         return new EngineMesh.Maker().tile(0, 0, 1).colour(colour);
     }
 

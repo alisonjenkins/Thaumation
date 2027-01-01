@@ -3,6 +3,7 @@ package thaumation.client;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
@@ -52,6 +53,20 @@ final class EngineMesh {
                     m.m00() * nx + m.m10() * ny + m.m20() * nz,
                     m.m01() * nx + m.m11() * ny + m.m21() * nz,
                     m.m02() * nx + m.m12() * ny + m.m22() * nz);
+        }
+    }
+
+    /** Draws something that shines: no side of it is darker than another. */
+    void shine(Matrix4f m, VertexConsumer out, int colour) {
+        for (int i = 0; i < data.length; i += STRIDE) {
+            float x = data[i];
+            float y = data[i + 1];
+            float z = data[i + 2];
+            out.addVertex(
+                    m.m00() * x + m.m10() * y + m.m20() * z + m.m30(),
+                    m.m01() * x + m.m11() * y + m.m21() * z + m.m31(),
+                    m.m02() * x + m.m12() * y + m.m22() * z + m.m32(),
+                    colour, data[i + 6], data[i + 7], OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, 0, 1, 0);
         }
     }
 

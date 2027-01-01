@@ -35,7 +35,7 @@ final class EngineRenderer implements BlockEntityRenderer<EssentiaEngineBlockEnt
     private static final float JAR_HEIGHT = 0.4375F;
     private static final int ORB_ROWS = 7;
     private static final int ORB_COLUMNS = 10;
-    private static final RenderType SOLID = RenderType.entityCutout(texture("essentia_engine"));
+    static final RenderType SOLID = RenderType.entityCutout(texture("essentia_engine"));
     /** It does not write depth, so that what is behind the glass still shows. */
     private static final RenderType GLASS = RenderType.entityTranslucentEmissive(texture("essentia_engine"));
     private static final RenderType GLOW = RenderType.eyes(texture("engine_glow"));
