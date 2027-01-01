@@ -19,6 +19,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import thaumation.block.BrassMooringBlock;
 import thaumation.block.EddyHeartBlock;
 import thaumation.block.EddyHeartBlockEntity;
 import thaumation.block.EddyHeartItem;
@@ -39,6 +40,9 @@ public final class Thaumation {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3, 1200).sound(SoundType.AMETHYST).noOcclusion());
     public static final DeferredItem<BlockItem> EDDY_HEART_ITEM = ITEMS.registerItem("eddy_heart", p -> new EddyHeartItem(EDDY_HEART.get(), p),
             new Item.Properties().stacksTo(1));
+    public static final DeferredBlock<BrassMooringBlock> BRASS_MOORING = BLOCKS.registerBlock("brass_mooring", BrassMooringBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3, 1200).sound(SoundType.COPPER).noOcclusion());
+    public static final DeferredItem<BlockItem> BRASS_MOORING_ITEM = ITEMS.registerSimpleBlockItem(BRASS_MOORING);
     public static final Supplier<BlockEntityType<EddyHeartBlockEntity>> EDDY_HEART_ENTITY = ENTITIES.register("eddy_heart",
             () -> BlockEntityType.Builder.of(EddyHeartBlockEntity::new, EDDY_HEART.get()).build(null));
     public static final Supplier<DataComponentType<Packed>> PACKED = COMPONENTS.registerComponentType("packed",
@@ -60,6 +64,7 @@ public final class Thaumation {
     private static void fillCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(EDDY_HEART_ITEM);
+            event.accept(BRASS_MOORING_ITEM);
         }
     }
 }

@@ -35,6 +35,7 @@ public final class EddyHeartItem extends BlockItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        lines.add(Component.translatable("tooltip.thaumation.eddy_heart").withStyle(ChatFormatting.GRAY));
         Packed packed = stack.get(Thaumation.PACKED.get());
         if (packed != null) {
             lines.add(Component.translatable("item.thaumation.eddy_heart.packed", packed.items(), packed.kinds()).withStyle(ChatFormatting.GRAY));
