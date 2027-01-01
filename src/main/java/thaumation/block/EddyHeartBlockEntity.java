@@ -15,22 +15,20 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
+import thaumation.Config;
 import thaumation.Thaumation;
 import thaumation.storage.ItemKey;
 import thaumation.storage.Packed;
 import thaumation.storage.PackedStorm;
 import thaumation.storage.StormContents;
-import thaumation.storage.StormItemHandler;
 import thaumation.storage.Vault;
 
 public final class EddyHeartBlockEntity extends BlockEntity implements Clearable {
     /** A new block reaches clients up to a tick after it is placed; items sent earlier would be lost. */
     private static final int SYNC_DELAY_TICKS = 2;
 
-    private final StormContents contents = new StormContents();
-    private final IItemHandler items = new StormItemHandler(contents, () -> level.registryAccess(), this::setChanged);
+    private final StormContents contents = new StormContents(this::limits);
     private boolean packed;
     private boolean sendAll = true;
     private int age;
@@ -47,8 +45,26 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         return contents;
     }
 
-    public IItemHandler items() {
-        return items;
+    private Vault.Limits limits() {
+        return new Vault.Limits(Config.HEART_KINDS.get(), Config.HEART_ITEMS.get());
+    }
+
+    /** Returns what did not fit. */
+    public ItemStack insert(ItemStack stack) {
+        ItemStack rest = contents.insert(stack, false, level.registryAccess());
+        if (rest.getCount() != stack.getCount()) {
+            setChanged();
+        }
+        return rest;
+    }
+
+    /** Takes at most one full stack of the kind with that id. */
+    public ItemStack extract(int id, int amount) {
+        ItemStack taken = contents.extract(id, amount, false);
+        if (!taken.isEmpty()) {
+            setChanged();
+        }
+        return taken;
     }
 
     /** Client only: id to item, one per stored kind. */

@@ -11,7 +11,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -48,13 +50,13 @@ public final class Thaumation {
     public static final Supplier<DataComponentType<Packed>> PACKED = COMPONENTS.registerComponentType("packed",
             b -> b.persistent(Packed.CODEC).networkSynchronized(Packed.STREAM_CODEC));
 
-    public Thaumation(IEventBus bus) {
+    public Thaumation(IEventBus bus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
         COMPONENTS.register(bus);
         bus.addListener(StormSync::registerPayloads);
-        bus.addListener(StormSync::registerCapabilities);
         bus.addListener(Thaumation::fillCreativeTabs);
         NeoForge.EVENT_BUS.addListener(StormSync::chunkSent);
         NeoForge.EVENT_BUS.addListener(StormCommand::register);

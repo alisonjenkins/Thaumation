@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import thaumation.block.EddyHeartBlockEntity;
+import thaumation.storage.ItemKey;
 
 /** Debug only: {@code /thaumation fill <pos> [kinds]} and {@code /thaumation clear <pos>}. */
 public final class StormCommand {
@@ -35,7 +36,7 @@ public final class StormCommand {
                         .executes(StormCommand::clear))));
     }
 
-    /** One of each of the first {@code kinds} registered items; past the last item, named copies. */
+    /** Ignores the limits. One of each of the first {@code kinds} registered items; past the last item, named copies. */
     public static int fill(EddyHeartBlockEntity storm, int kinds) {
         int added = 0;
         int registered = BuiltInRegistries.ITEM.size() - 1;
@@ -50,15 +51,15 @@ public final class StormCommand {
                 if (round > 0) {
                     stack.set(DataComponents.CUSTOM_NAME, Component.literal("copy " + round));
                 }
-                if (storm.items().insertItem(0, stack, false).isEmpty()) {
-                    added++;
-                }
+                storm.contents().vault().restore(ItemKey.of(stack), 1);
+                added++;
             }
             if (added == before) {
                 break;
             }
             round++;
         }
+        storm.setChanged();
         Thaumation.LOG.info("Filled the storm at {} with {} kinds ({} items registered)", storm.getBlockPos(), added, registered);
         return added;
     }

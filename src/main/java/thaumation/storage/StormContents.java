@@ -3,6 +3,7 @@ package thaumation.storage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -19,8 +20,12 @@ public final class StormContents {
     private static final String ITEM = "item";
     private static final String COUNT = "n";
 
-    private final Vault<ItemKey> vault = new Vault<>(MAX_KINDS);
+    private final Vault<ItemKey> vault;
     private final List<CompoundTag> unreadable = new ArrayList<>();
+
+    public StormContents(Supplier<Vault.Limits> limits) {
+        vault = new Vault<>(limits);
+    }
 
     public Vault<ItemKey> vault() {
         return vault;
@@ -47,13 +52,13 @@ public final class StormContents {
         return accepted == stack.getCount() ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - accepted);
     }
 
-    /** Takes at most one full stack. */
-    public ItemStack extract(int slot, int amount, boolean simulate) {
-        if (slot < 0 || slot >= vault.kinds()) {
+    /** Takes at most one full stack of the kind with that id. */
+    public ItemStack extract(int id, int amount, boolean simulate) {
+        ItemKey key = vault.key(id);
+        if (key == null) {
             return ItemStack.EMPTY;
         }
-        ItemKey key = vault.entry(slot).key();
-        int taken = (int) vault.extract(slot, Math.min(amount, key.maxStackSize()), simulate);
+        int taken = (int) vault.extract(id, Math.min(amount, key.maxStackSize()), simulate);
         return taken == 0 ? ItemStack.EMPTY : key.toStack(taken);
     }
 

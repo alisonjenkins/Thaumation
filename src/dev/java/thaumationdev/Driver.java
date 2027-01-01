@@ -31,16 +31,14 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.lwjgl.opengl.GL11C;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import thaumation.block.EddyHeartBlockEntity;
 import thaumation.Thaumation;
 
 /**
@@ -205,8 +203,8 @@ public final class Driver {
             try {
                 var parsed = new ItemParser(server.registryAccess()).parse(new StringReader(item));
                 ItemStack stack = new ItemInput(parsed.item(), parsed.components()).createItemStack(1, false);
-                IItemHandler storm = server.overworld().getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
-                if (!ItemHandlerHelper.insertItem(storm, stack, false).isEmpty()) {
+                EddyHeartBlockEntity storm = (EddyHeartBlockEntity) server.overworld().getBlockEntity(pos);
+                if (!storm.insert(stack).isEmpty()) {
                     throw new IllegalStateException("storm refused " + item);
                 }
             } catch (CommandSyntaxException e) {

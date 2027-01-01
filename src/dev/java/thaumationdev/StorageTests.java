@@ -24,6 +24,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -33,10 +34,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 import thaumation.StormCommand;
@@ -54,45 +53,58 @@ public final class StorageTests {
     private static final BlockPos OTHER = new BlockPos(4, 1, 4);
 
     @GameTest(template = "empty")
-    public static void handlerNeverLosesOrCopies(GameTestHelper h) {
-        place(h, POS);
-        IItemHandler items = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(POS), null);
-        h.assertTrue(items != null, "no item handler");
+    public static void neverLosesOrCopies(GameTestHelper h) {
+        EddyHeartBlockEntity storm = place(h, POS);
         RandomSource r = RandomSource.create(1);
         Map<ItemKey, Long> model = new HashMap<>();
         for (int i = 0; i < 20000; i++) {
-            if (r.nextInt(5) < 3) {
-                ItemStack in = new ItemStack(BuiltInRegistries.ITEM.byId(1 + r.nextInt(300)));
+            List<Vault.Entry<ItemKey>> kinds = storm.contents().vault().entries();
+            if (kinds.isEmpty() || r.nextInt(5) < 3) {
+                ItemStack in = new ItemStack(BuiltInRegistries.ITEM.byId(1 + r.nextInt(30)));
                 in.setCount(1 + r.nextInt(in.getMaxStackSize()));
                 if (r.nextBoolean()) {
                     in.set(DataComponents.CUSTOM_NAME, Component.literal("n" + r.nextInt(3)));
                 }
                 ItemStack before = in.copy();
-                equal(h, 0, items.insertItem(r.nextInt(items.getSlots()), in, false).getCount());
+                int stored = in.getCount() - storm.insert(in).getCount();
                 h.assertTrue(ItemStack.matches(before, in), "insert changed the caller's stack");
-                model.merge(ItemKey.of(in), (long) in.getCount(), Long::sum);
-            } else {
-                int slot = r.nextInt(items.getSlots());
-                ItemStack would = items.extractItem(slot, 1 + r.nextInt(100), true);
-                ItemStack out = items.extractItem(slot, would.getCount(), false);
-                h.assertTrue(ItemStack.matches(would, out), "simulated extract differs");
-                h.assertTrue(out.getCount() <= Math.max(1, out.getMaxStackSize()), "took more than a stack");
-                if (!out.isEmpty()) {
-                    model.computeIfPresent(ItemKey.of(out), (k, n) -> n == out.getCount() ? null : n - out.getCount());
+                if (stored > 0) {
+                    model.merge(ItemKey.of(in), (long) stored, Long::sum);
                 }
+            } else {
+                ItemStack out = storm.extract(kinds.get(r.nextInt(kinds.size())).id(), 1 + r.nextInt(100));
+                h.assertTrue(!out.isEmpty() && out.getCount() <= out.getMaxStackSize(), "took " + out);
+                model.computeIfPresent(ItemKey.of(out), (k, n) -> n == out.getCount() ? null : n - out.getCount());
             }
+            h.assertTrue(storm.contents().vault().kinds() <= 64 && storm.contents().vault().total() <= 8192, "over the limits");
         }
-        equal(h, model, counts(storm(h, POS).contents()));
+        equal(h, model, counts(storm.contents()));
+        h.succeed();
+    }
+
+    /** The same item with other data is another kind. */
+    @GameTest(template = "empty")
+    public static void limitsComeFromTheConfig(GameTestHelper h) {
+        EddyHeartBlockEntity storm = place(h, POS);
+        for (int i = 0; i < 64; i++) {
+            h.assertTrue(storm.insert(named(Items.STICK, i)).isEmpty(), "refused kind " + i);
+        }
+        equal(h, 1, storm.insert(named(Items.STICK, 64)).getCount());
+        for (int left = 8192 - 64; left > 0; left -= 64) {
+            equal(h, Math.max(0, 64 - left), storm.insert(named(Items.STICK, 0).copyWithCount(64)).getCount());
+        }
+        equal(h, 1, storm.insert(named(Items.STICK, 0)).getCount());
+        equal(h, 8192L, storm.contents().vault().total());
         h.succeed();
     }
 
     @GameTest(template = "empty")
-    public static void handlerShowsHugeCounts(GameTestHelper h) {
+    public static void takesAtMostAStackOfAHugePile(GameTestHelper h) {
         EddyHeartBlockEntity storm = place(h, POS);
         storm.contents().vault().restore(ItemKey.of(new ItemStack(Items.DIRT)), 5_000_000_000L);
-        equal(h, Integer.MAX_VALUE, storm.items().getStackInSlot(0).getCount());
-        equal(h, 64, storm.items().extractItem(0, Integer.MAX_VALUE, false).getCount());
+        equal(h, 64, storm.extract(storm.contents().vault().entries().getFirst().id(), Integer.MAX_VALUE).getCount());
         equal(h, 4_999_999_936L, storm.contents().vault().total());
+        equal(h, 1, storm.insert(new ItemStack(Items.DIRT)).getCount());
         h.succeed();
     }
 
@@ -104,7 +116,7 @@ public final class StorageTests {
         storm.contents().vault().restore(ItemKey.of(new ItemStack(Items.DIRT)), 1L << 40);
         HolderLookup.Provider reg = h.getLevel().registryAccess();
         CompoundTag tag = storm.saveWithFullMetadata(reg);
-        StormContents copy = new StormContents();
+        StormContents copy = new StormContents(storm.contents().vault()::limits);
         copy.load(tag, reg);
         equal(h, counts(storm.contents()), counts(copy));
         equal(h, 0, copy.unreadableKinds());
@@ -141,7 +153,7 @@ public final class StorageTests {
         ItemStack box = new ItemStack(Items.SHULKER_BOX);
         box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIRT, 200))));
         EddyHeartBlockEntity storm = place(h, POS);
-        ItemStack rest = storm.items().insertItem(0, box, false);
+        ItemStack rest = storm.insert(box);
         h.assertTrue(ItemStack.matches(box, rest), "item should come back unchanged");
         h.assertTrue(storm.contents().isEmpty(), "stored an item that can't be saved");
         h.succeed();
@@ -169,15 +181,17 @@ public final class StorageTests {
         h.succeed();
     }
 
-    @GameTest(template = "empty", timeoutTicks = 200)
-    public static void hopperFillsIt(GameTestHelper h) {
+    /** Work that does itself must be paid for, and nothing can be paid yet. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void hoppersGetNothing(GameTestHelper h) {
         EddyHeartBlockEntity storm = place(h, POS);
         h.setBlock(POS.above(), Blocks.HOPPER);
         HopperBlockEntity hopper = h.getBlockEntity(POS.above());
         hopper.setItem(0, new ItemStack(Items.APPLE, 5));
-        h.succeedWhen(() -> {
-            equal(h, 5L, storm.contents().vault().total());
-            h.assertTrue(hopper.isEmpty(), "hopper still holds items");
+        h.runAfterDelay(40, () -> {
+            h.assertTrue(storm.contents().isEmpty(), "a hopper filled the storm");
+            equal(h, 5, hopper.getItem(0).getCount());
+            h.succeed();
         });
     }
 
@@ -211,7 +225,7 @@ public final class StorageTests {
             h.killAllEntities();
             h.setBlock(POS, Blocks.AIR);
             EddyHeartBlockEntity storm = place(h, POS);
-            storm.items().insertItem(0, new ItemStack(Items.EMERALD, 9), false);
+            storm.insert(new ItemStack(Items.EMERALD, 9));
             way.run();
             List<ItemEntity> drops = drops(h);
             h.assertTrue(drops.size() == 1, name + " left " + drops.size() + " drops");
@@ -226,7 +240,7 @@ public final class StorageTests {
     @GameTest(template = "empty")
     public static void survivesTnt(GameTestHelper h) {
         EddyHeartBlockEntity storm = place(h, POS);
-        storm.items().insertItem(0, new ItemStack(Items.EMERALD, 9), false);
+        storm.insert(new ItemStack(Items.EMERALD, 9));
         Vec3 at = h.absoluteVec(POS.getCenter());
         h.getLevel().explode(null, at.x, at.y, at.z, 4, Level.ExplosionInteraction.TNT);
         equal(h, 9L, storm(h, POS).contents().vault().total());
@@ -244,12 +258,12 @@ public final class StorageTests {
 
     @GameTest(template = "empty")
     public static void stormInsideAStorm(GameTestHelper h) {
-        place(h, POS).items().insertItem(0, new ItemStack(Items.GOLD_INGOT, 3), false);
+        place(h, POS).insert(new ItemStack(Items.GOLD_INGOT, 3));
         ItemStack inner = breakAndCollect(h, POS);
-        place(h, POS).items().insertItem(0, inner, false);
+        place(h, POS).insert(inner);
         ItemStack outer = breakAndCollect(h, POS);
         replace(h, POS, outer);
-        replace(h, OTHER, storm(h, POS).items().extractItem(0, 1, false));
+        replace(h, OTHER, storm(h, POS).extract(storm(h, POS).contents().vault().entries().getFirst().id(), 1));
         equal(h, 3L, storm(h, OTHER).contents().vault().total());
         h.succeed();
     }
@@ -289,6 +303,12 @@ public final class StorageTests {
             h.assertTrue(ItemStack.matches(e.key().toStack(1), got.get(e.id())), "client got a different " + e.key().toStack(1));
         }
         h.succeed();
+    }
+
+    private static ItemStack named(Item item, int name) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal("n" + name));
+        return stack;
     }
 
     private static EddyHeartBlockEntity place(GameTestHelper h, BlockPos pos) {

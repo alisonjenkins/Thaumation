@@ -25,8 +25,9 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.items.IItemHandler;
 import thaumation.Thaumation;
+import thaumation.storage.ItemKey;
+import thaumation.storage.Vault;
 
 public final class EddyHeartBlock extends BaseEntityBlock {
     private static final MapCodec<EddyHeartBlock> CODEC = simpleCodec(EddyHeartBlock::new);
@@ -68,7 +69,7 @@ public final class EddyHeartBlock extends BaseEntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {
-            player.setItemInHand(hand, storm.items().insertItem(0, stack.copy(), false));
+            player.setItemInHand(hand, storm.insert(stack));
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -80,8 +81,10 @@ public final class EddyHeartBlock extends BaseEntityBlock {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) {
-            IItemHandler items = storm.items();
-            player.setItemInHand(InteractionHand.MAIN_HAND, items.extractItem(items.getSlots() - 2, Integer.MAX_VALUE, false));
+            List<Vault.Entry<ItemKey>> kinds = storm.contents().vault().entries();
+            if (!kinds.isEmpty()) {
+                player.setItemInHand(InteractionHand.MAIN_HAND, storm.extract(kinds.getLast().id(), Integer.MAX_VALUE));
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

@@ -5,25 +5,28 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
- * Counts of distinct kinds, in slot order. Nothing is ever dropped silently: every call says how
- * much it moved, and the caller keeps the rest.
+ * Counts of distinct kinds, in the order they arrived. Nothing is ever dropped silently: every call
+ * says how much it moved, and the caller keeps the rest. A vault may hold more than its limits, as
+ * they can shrink under it: it then accepts nothing that would take it further over.
  */
 public final class Vault<K> {
+    public record Limits(int kinds, long items) {
+    }
+
     public static final class Entry<K> {
         private final int id;
         private final K key;
         private long count;
-        private int slot;
 
-        private Entry(int id, K key, int slot) {
+        private Entry(int id, K key) {
             this.id = id;
             this.key = key;
-            this.slot = slot;
         }
 
-        /** Stable while the kind stays stored, unlike its slot. */
+        /** Never used again for another kind, so a late request can't take the wrong thing. */
         public int id() {
             return id;
         }
@@ -44,31 +47,32 @@ public final class Vault<K> {
         }
     }
 
-    private final int maxKinds;
-    private final List<Entry<K>> slots = new ArrayList<>();
+    private final Supplier<Limits> limits;
+    private final Map<Integer, Entry<K>> byId = new LinkedHashMap<>();
     private final Map<K, Entry<K>> byKey = new HashMap<>();
     private final Map<Integer, Entry<K>> added = new LinkedHashMap<>();
     private final List<Integer> removed = new ArrayList<>();
+    private long total;
     private int nextId;
 
-    public Vault(int maxKinds) {
-        this.maxKinds = maxKinds;
+    public Vault(Supplier<Limits> limits) {
+        this.limits = limits;
+    }
+
+    public Limits limits() {
+        return limits.get();
     }
 
     public int kinds() {
-        return slots.size();
+        return byId.size();
     }
 
     public boolean isEmpty() {
-        return slots.isEmpty();
-    }
-
-    public Entry<K> entry(int slot) {
-        return slots.get(slot);
+        return byId.isEmpty();
     }
 
     public List<Entry<K>> entries() {
-        return List.copyOf(slots);
+        return List.copyOf(byId.values());
     }
 
     public boolean contains(K key) {
@@ -77,55 +81,58 @@ public final class Vault<K> {
 
     /** Sum of all counts, held at Long.MAX_VALUE if it would overflow. */
     public long total() {
-        long sum = 0;
-        for (Entry<K> e : slots) {
-            sum = saturatedAdd(sum, e.count);
-        }
-        return sum;
+        return total;
     }
 
     /** Returns how many were (or would be) accepted. */
     public long insert(K key, long amount, boolean simulate) {
-        Entry<K> e = byKey.get(key);
-        if (amount <= 0 || (e == null && slots.size() >= maxKinds)) {
+        Limits now = limits.get();
+        if (amount <= 0 || total >= now.items || (!byKey.containsKey(key) && byId.size() >= now.kinds)) {
             return 0;
         }
-        long accepted = e == null ? amount : Math.min(amount, Long.MAX_VALUE - e.count);
-        if (!simulate && accepted > 0) {
+        long accepted = Math.min(amount, now.items - total);
+        if (!simulate) {
             add(key, accepted);
         }
         return accepted;
     }
 
-    /** Puts back saved contents. Ignores the kind limit, so lowering it never destroys items. */
+    /** Puts back saved contents. Ignores the limits, so lowering them never destroys items. */
     public void restore(K key, long amount) {
         if (amount > 0) {
             add(key, amount);
         }
     }
 
-    /** Returns how many were (or would be) taken. The last kind moves into a slot that empties. */
-    public long extract(int slot, long amount, boolean simulate) {
-        if (slot < 0 || slot >= slots.size() || amount <= 0) {
+    /** Returns how many were (or would be) taken; none if that kind has gone. */
+    public long extract(int id, long amount, boolean simulate) {
+        Entry<K> e = byId.get(id);
+        if (e == null || amount <= 0) {
             return 0;
         }
-        Entry<K> e = slots.get(slot);
         long taken = Math.min(amount, e.count);
         if (!simulate) {
             e.count -= taken;
             if (e.count == 0) {
-                remove(e);
+                byId.remove(id);
+                byKey.remove(e.key);
+                noteRemoved(e);
             }
+            total = total == Long.MAX_VALUE ? sum() : total - taken;
         }
         return taken;
     }
 
+    public K key(int id) {
+        Entry<K> e = byId.get(id);
+        return e == null ? null : e.key;
+    }
+
     public void clear() {
-        for (Entry<K> e : slots) {
-            noteRemoved(e);
-        }
-        slots.clear();
+        byId.values().forEach(this::noteRemoved);
+        byId.clear();
         byKey.clear();
+        total = 0;
     }
 
     public Changes<K> drainChanges() {
@@ -138,28 +145,28 @@ public final class Vault<K> {
     private void add(K key, long amount) {
         Entry<K> e = byKey.get(key);
         if (e == null) {
-            e = new Entry<>(nextId++, key, slots.size());
-            slots.add(e);
+            e = new Entry<>(nextId++, key);
+            byId.put(e.id, e);
             byKey.put(key, e);
             added.put(e.id, e);
         }
         e.count = saturatedAdd(e.count, amount);
-    }
-
-    private void remove(Entry<K> e) {
-        Entry<K> last = slots.remove(slots.size() - 1);
-        if (last != e) {
-            slots.set(e.slot, last);
-            last.slot = e.slot;
-        }
-        byKey.remove(e.key);
-        noteRemoved(e);
+        total = saturatedAdd(total, amount);
     }
 
     private void noteRemoved(Entry<K> e) {
         if (added.remove(e.id) == null) {
             removed.add(e.id);
         }
+    }
+
+    /** A total held at the maximum no longer says what is really there, so it is counted again. */
+    private long sum() {
+        long sum = 0;
+        for (Entry<K> e : byId.values()) {
+            sum = saturatedAdd(sum, e.count);
+        }
+        return sum;
     }
 
     private static long saturatedAdd(long a, long b) {
