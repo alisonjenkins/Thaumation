@@ -1,6 +1,7 @@
 package thaumation.block;
 
 import com.google.common.math.LongMath;
+import com.leclowndu93150.thaumaturge.api.items.IGogglesReadout;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,7 +33,7 @@ import thaumation.storage.Vault;
 import thaumation.stream.Flow;
 import thaumation.stream.Streams;
 
-public final class EddyHeartBlockEntity extends BlockEntity implements Clearable {
+public final class EddyHeartBlockEntity extends BlockEntity implements Clearable, IGogglesReadout {
     /** A new block reaches clients up to a tick after it is placed; items sent earlier would be lost. */
     private static final int SYNC_DELAY_TICKS = 2;
     private static final int MOORING_CHECK_TICKS = 20;
@@ -61,6 +62,12 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     /** Only ever filled where a player sees it. */
     public Flow flow() {
         return flow;
+    }
+
+    /** What goggles show here. Only the client knows its streams in this way. */
+    @Override
+    public List<Component> readout() {
+        return flow.readout();
     }
 
     /** For when what is joined has changed, or the streams have begun or ceased to thirst. */

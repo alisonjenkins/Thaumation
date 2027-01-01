@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
@@ -81,6 +82,11 @@ public final class Flow {
     /** Goes up whenever other places are joined. */
     public int revision() {
         return revision;
+    }
+
+    /** What goggles show at any place of these streams. */
+    public List<Component> readout() {
+        return thirsty ? List.of(Component.translatable("message.thaumation.stream.no_motus").withColor(SpoutBlockEntity.AMBER)) : List.of();
     }
 
     public boolean thirsty() {

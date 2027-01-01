@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -204,6 +205,8 @@ public final class StreamTests {
             equal(h, 320, n.in(hopper, Items.COBBLESTONE));
             equal(h, 680L, n.stored(Items.COBBLESTONE));
             equal(h, Wait.FULL, n.spoutAt(spout).waitsFor());
+            equal(h, List.of("item.thaumation.sigil_welcome", "message.thaumation.spout.full"), n.spoutAt(spout).readout().stream()
+                    .map(line -> ((TranslatableContents) line.getContents()).getKey()).toList());
         });
     }
 

@@ -25,7 +25,6 @@ import thaumation.stream.Wait;
 /** Draws the light in a Spout's collar, its Sigil in the air beside it, and the amber lamp of one that waits. */
 final class SpoutRenderer implements BlockEntityRenderer<SpoutBlockEntity> {
     private static final int VIEW_DISTANCE = 64;
-    private static final int AMBER = 0xFFA21F;
     private static final int AMBER_SIGN = 0xFFB84D;
     private static final float SIGN = 0.23F;
     private static final float AWAY = 0.5F;
@@ -51,7 +50,7 @@ final class SpoutRenderer implements BlockEntityRenderer<SpoutBlockEntity> {
     @Override
     public void render(SpoutBlockEntity spout, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Sigil sigil = spout.sigil();
-        if (spout.getLevel() == null || sigil == null || !(spout.getBlockState().getBlock() instanceof SpoutBlock)) {
+        if (spout.getLevel() == null || !(spout.getBlockState().getBlock() instanceof SpoutBlock)) {
             return;
         }
         float time = (float) (Storms.clock() % 4096) + (spout.getBlockPos().asLong() & 63);
@@ -62,17 +61,19 @@ final class SpoutRenderer implements BlockEntityRenderer<SpoutBlockEntity> {
         pose.translate(0.5, 0, 0.5);
         VertexConsumer solid = buffers.getBuffer(EngineRenderer.SOLID);
         Matrix4f base = pose.last().pose();
-        (facing == Direction.DOWN ? ABOVE : BESIDE).shine(base, solid, shade(waits ? AMBER : sigil.colour(), 0.8F + 0.5F * beat));
+        (facing == Direction.DOWN ? ABOVE : BESIDE).shine(base, solid, shade(waits || sigil == null ? SpoutBlockEntity.AMBER : sigil.colour(), 0.8F + 0.5F * beat));
         if (!ShaderPack.shadowPass()) {
             Vec3 away = away(spout, facing);
             float bob = 0.03F * Mth.sin(time * 1.7F);
             if (waits) {
                 float size = 1 + 0.5F * beat;
                 place.set(base).translate((float) away.x * LAMP_OUT, 0.42F, (float) away.z * LAMP_OUT).scale(size);
-                LAMP.shine(place, solid, shade(AMBER, 0.9F + 0.4F * beat));
+                LAMP.shine(place, solid, shade(SpoutBlockEntity.AMBER, 0.9F + 0.4F * beat));
             }
-            pose.translate(away.x, 0.68 + bob, away.z);
-            sign(spout, SIGNS.get(sigil), waits ? AMBER_SIGN : sigil.colour(), time, partialTick, pose, buffers);
+            if (sigil != null) {
+                pose.translate(away.x, 0.68 + bob, away.z);
+                sign(spout, SIGNS.get(sigil), waits ? AMBER_SIGN : sigil.colour(), time, partialTick, pose, buffers);
+            }
         }
         pose.popPose();
     }

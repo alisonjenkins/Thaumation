@@ -1,11 +1,14 @@
 package thaumation.stream;
 
+import com.leclowndu93150.thaumaturge.api.items.IGogglesReadout;
+import java.util.List;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -17,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import thaumation.block.EddyHeartBlockEntity;
 
 /** A Ring or a Spout. It remembers its Heart, but the Heart's own list decides what belongs to it. */
-public abstract class StreamNodeBlockEntity extends BlockEntity {
+public abstract class StreamNodeBlockEntity extends BlockEntity implements IGogglesReadout {
     @Nullable
     private BlockPos heart;
 
@@ -53,6 +56,13 @@ public abstract class StreamNodeBlockEntity extends BlockEntity {
         if (streams != null) {
             streams.lose((ServerLevel) level, worldPosition);
         }
+    }
+
+    /** What goggles show here. */
+    @Override
+    public List<Component> readout() {
+        return heart != null && level != null && level.isLoaded(heart) && level.getBlockEntity(heart) instanceof EddyHeartBlockEntity storm
+                ? storm.flow().readout() : List.of();
     }
 
     protected void sync() {
