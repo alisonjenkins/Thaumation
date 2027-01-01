@@ -220,7 +220,7 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
         }
         Wait wait = spout.waitsFor();
         if (wait != Wait.NOTHING && wait != Wait.NO_SIGIL) {
-            graphics.drawWordWrap(font, wait.message(), 8, STATE_Y, TEXT_WIDTH, TEXT_TROUBLE);
+            graphics.drawWordWrap(font, wait.message(), 8, STATE_Y, TEXT_WIDTH, wait.calls() ? TEXT_TROUBLE : TEXT);
         } else if (spout.sigil() == Sigil.DRAW && spout.choices().isEmpty()) {
             graphics.drawWordWrap(font, Component.translatable("screen.thaumation.spout.draws_all"), 8, STATE_Y, TEXT_WIDTH, TEXT);
         }

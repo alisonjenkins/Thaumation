@@ -86,8 +86,9 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
         if (sigil != null) {
             lines.add(SigilItem.of(sigil).getDescription().copy().withColor(sigil.colour()));
         }
-        if (waitsFor() != Wait.NOTHING) {
-            lines.add(waitsFor().message().copy().withColor(AMBER));
+        Wait why = waitsFor();
+        if (why != Wait.NOTHING) {
+            lines.add(why.calls() ? why.message().copy().withColor(AMBER) : why.message());
         }
         lines.addAll(super.readout());
         return lines;

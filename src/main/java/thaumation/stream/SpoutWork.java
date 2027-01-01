@@ -179,7 +179,7 @@ final class SpoutWork {
         if (target.smeltsOnly() && !streams.traits(key).smelts()) {
             return Wait.FULL;
         }
-        return offer(streams, target, way, key, missing, room(target, coming)) ? Wait.NOTHING : Wait.FULL;
+        return offer(streams, target, way, key, missing, room(target, coming)) ? Wait.NOTHING : target.full();
     }
 
     private Wait welcome(Streams streams, Target target, Web.Way<BlockPos> way) {
@@ -195,7 +195,7 @@ final class SpoutWork {
         }
         List<ItemKey> wanted = target.smeltsOnly() ? candidates.stream().filter(key -> streams.traits(key).smelts()).toList() : candidates;
         if (wanted.isEmpty()) {
-            return Wait.NOTHING;
+            return Wait.NONE;
         }
         Room room = room(target, streams.coming(target.pos()));
         for (int i = 0; i < Math.min(MAX_TRIES, wanted.size()); i++) {
@@ -204,7 +204,7 @@ final class SpoutWork {
                 return Wait.NOTHING;
             }
         }
-        return Wait.FULL;
+        return target.full();
     }
 
     private static Room room(Target target, Map<ItemKey, Integer> coming) {

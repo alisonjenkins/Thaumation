@@ -17,12 +17,19 @@ public enum Wait {
     STORM_AMOUNT("eddy.full_amount"),
     LACKS("spout.lacks"),
     HIDDEN("spout.hidden"),
-    CLASH("spout.clash");
+    CLASH("spout.clash"),
+    /** The storm holds nothing that it was told to send. That may be just as it should be. */
+    NONE("spout.none");
 
     private final String key;
 
     Wait(String key) {
         this.key = key;
+    }
+
+    /** Whether somebody has to do something before it goes on. */
+    public boolean calls() {
+        return this != NOTHING && this != NONE;
     }
 
     public Component message() {

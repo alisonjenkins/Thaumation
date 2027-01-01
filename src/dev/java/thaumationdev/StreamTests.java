@@ -2,6 +2,7 @@ package thaumationdev;
 
 import static thaumationdev.StorageTests.equal;
 
+import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.registry.TTBlocks;
 import io.netty.buffer.Unpooled;
@@ -21,6 +22,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -46,6 +49,7 @@ import net.neoforged.neoforge.network.connection.ConnectionType;
 import thaumation.Config;
 import thaumation.Thaumation;
 import thaumation.block.EddyHeartBlockEntity;
+import thaumation.engine.EngineState;
 import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.storage.ItemKey;
 import thaumation.storage.Vault;
@@ -177,6 +181,19 @@ public final class StreamTests {
         });
     }
 
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void saysWhenNothingAnswers(GameTestHelper h) {
+        Net n = new Net(h, new BlockPos(2, 296, 2)).fuelled();
+        n.store(Items.COBBLESTONE, 5);
+        BlockPos chest = n.chest(8, 0, 0);
+        BlockPos spout = n.reach(chest.west(), Direction.EAST, Sigil.WELCOME, item(Items.DIAMOND));
+        h.startSequence().thenWaitUntil(() -> equal(h, Wait.NONE, n.spoutAt(spout).waitsFor())).thenExecute(() -> {
+            h.assertTrue(!Wait.NONE.calls(), "it should not glow");
+            n.store(Items.DIAMOND, 3);
+        }).thenWaitUntil(() -> equal(h, 3, n.in(chest, Items.DIAMOND))).thenWaitUntil(() -> equal(h, Wait.NONE, n.spoutAt(spout).waitsFor()))
+                .thenSucceed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void welcomeNamesItemsAndAspects(GameTestHelper h) {
         Net n = new Net(h, new BlockPos(2, 204, 2)).fuelled();
@@ -255,22 +272,87 @@ public final class StreamTests {
         EssentiaEngineBlockEntity engine = EngineTests.ready(h, n.heart.offset(8, 0, 0), TTAspects.FABRICO);
         ItemStack stone = new ItemStack(Items.STONE);
         EngineTests.show(h, engine, stone, stone, ItemStack.EMPTY, stone, stone);
-        List<BlockPos> beside = new ArrayList<>();
-        List<Direction> towards = new ArrayList<>();
-        for (BlockPos pos : BlockPos.betweenClosed(n.heart.offset(5, 0, -3), n.heart.offset(11, 0, 3))) {
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                if (h.getBlockState(pos).isAir() && h.getBlockState(pos.relative(side)).is(Thaumation.ESSENTIA_ENGINE.get())
-                        && !beside.contains(pos)) {
-                    beside.add(pos.immutable());
-                    towards.add(side);
-                }
-            }
-        }
-        n.reach(beside.getFirst(), towards.getFirst(), Sigil.WELCOME, item(Items.STONE));
-        n.reach(beside.getLast(), towards.getLast(), Sigil.DRAW);
+        List<BlockPos> beside = besideAnEngine(n);
+        n.reach(beside.getFirst(), Direction.SOUTH, Sigil.WELCOME, item(Items.STONE));
+        n.reach(beside.getLast(), Direction.NORTH, Sigil.DRAW);
         h.succeedWhen(() -> h.assertTrue(n.stored(Items.STONE_BRICKS) >= 32, n.stored(Items.STONE_BRICKS) + " bricks, "
                 + n.stored(Items.STONE) + " stone left, Engine " + engine.state() + " with " + engine.amount() + " essentia and "
                 + engine.shownItems() + ", Spouts " + n.spoutAt(beside.getFirst()).waitsFor() + " " + n.spoutAt(beside.getLast()).waitsFor()));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 900)
+    public static void aFullEngineAtWorkCallsForNobody(GameTestHelper h) {
+        Net n = new Net(h, new BlockPos(2, 304, 2)).fuelled();
+        n.store(Items.COBBLESTONE, 1000);
+        BlockPos at = n.heart.offset(8, 0, 0);
+        EssentiaEngineBlockEntity engine = EngineTests.ready(h, at, TTAspects.PERDITIO);
+        BlockPos spout = besideAnEngine(n).getFirst();
+        n.reach(spout, Direction.SOUTH, Sigil.WELCOME, item(Items.COBBLESTONE));
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(n.in(at, Items.COBBLESTONE) >= 570, n.in(at, Items.COBBLESTONE) + " cobblestone in the Engine"))
+                .thenExecuteFor(60, () -> {
+                    equal(h, EngineState.WORKING, engine.state());
+                    equal(h, Wait.NOTHING, n.spoutAt(spout).waitsFor());
+                }).thenSucceed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 900)
+    public static void grindsForTheStorm(GameTestHelper h) {
+        worksForTheStorm(h, 284, TTAspects.PERDITIO, Items.COBBLESTONE, Items.GRAVEL, 1, null);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 900)
+    public static void washesForTheStorm(GameTestHelper h) {
+        worksForTheStorm(h, 288, TTAspects.AQUA, Items.RED_CONCRETE_POWDER, Items.RED_CONCRETE, 1, null);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 900)
+    public static void cutsForTheStorm(GameTestHelper h) {
+        worksForTheStorm(h, 292, TTAspects.INSTRUMENTUM, Items.STONE, Items.STONE_SLAB, 2, "stone_slab_from_stone_stonecutting");
+    }
+
+    /** From the storm to a Spout that keeps the Engine fed, and back through one that draws. Some of the result is in the storm already. */
+    private static void worksForTheStorm(GameTestHelper h, int y, ResourceKey<IAspect> aspect, Item from, Item to, int each, String shape) {
+        Net n = new Net(h, new BlockPos(2, y, 2)).fuelled();
+        n.store(from, 12);
+        n.store(to, 10);
+        n.store(Items.GRAVEL, 7);
+        long gravel = n.stored(Items.GRAVEL);
+        BlockPos at = n.heart.offset(8, 0, 0);
+        EssentiaEngineBlockEntity engine = EngineTests.ready(h, at, aspect);
+        if (shape != null) {
+            EngineWorkTests.cut(h, engine, ResourceLocation.withDefaultNamespace(shape));
+        }
+        List<BlockPos> beside = besideAnEngine(n);
+        n.reach(beside.getFirst(), Direction.SOUTH, Sigil.KEEP, item(from));
+        n.spoutAt(beside.getFirst()).setAmount(n.player, 4);
+        n.reach(beside.getLast(), Direction.NORTH, Sigil.DRAW);
+        int[] most = new int[1];
+        h.onEachTick(() -> most[0] = Math.max(most[0], n.in(at, from)));
+        int made = 12 * each + 10 + (to == Items.GRAVEL ? 7 : 0);
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(n.stored(to) >= made, n.stored(to) + " of " + made + ", " + n.stored(from)
+                + " left, Engine " + engine.state() + " with " + engine.amount() + ", Spouts " + n.spoutAt(beside.getFirst()).waitsFor() + " "
+                + n.spoutAt(beside.getLast()).waitsFor())).thenExecuteAfter(60, () -> {
+            equal(h, (long) made, n.stored(to));
+            equal(h, 0L, n.stored(from));
+            equal(h, to == Items.GRAVEL ? (long) made : gravel, n.stored(Items.GRAVEL));
+            equal(h, 0L, n.stored(Items.SAND));
+            equal(h, EngineTests.FULL - 12, engine.amount());
+            h.assertTrue(most[0] >= 1 && most[0] <= 4, "fed up to " + most[0]);
+        }).thenSucceed();
+    }
+
+    /** Free places to the north of an Engine and to the south of it, 8 blocks along, both in sight of the Ring. */
+    private static List<BlockPos> besideAnEngine(Net n) {
+        List<BlockPos> beside = new ArrayList<>();
+        for (Direction side : List.of(Direction.SOUTH, Direction.NORTH)) {
+            for (BlockPos pos : BlockPos.betweenClosed(n.heart.offset(8, 0, -3), n.heart.offset(8, 0, 3))) {
+                if (n.h.getBlockState(pos).isAir() && n.h.getBlockState(pos.relative(side)).is(Thaumation.ESSENTIA_ENGINE.get())) {
+                    beside.add(pos.immutable());
+                }
+            }
+        }
+        equal(n.h, 2, beside.size());
+        return beside;
     }
 
     @GameTest(template = "empty", timeoutTicks = 400)

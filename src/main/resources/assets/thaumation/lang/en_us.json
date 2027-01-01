@@ -122,6 +122,7 @@
   "message.thaumation.spout.no_target": "There is nothing here for the Spout to serve",
   "message.thaumation.spout.forbidden": "The Spout may not open this",
   "message.thaumation.spout.lacks": "The storm has none of it",
+  "message.thaumation.spout.none": "Nothing in the storm answers to this Spout",
   "message.thaumation.spout.hidden": "The Spout cannot see what it has put in there",
   "message.thaumation.spout.clash": "Two Spouts are undoing each other's work",
   "message.thaumation.stream.no_motus": "The stream is thirsty for Motus"

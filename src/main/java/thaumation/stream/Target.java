@@ -13,6 +13,8 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import thaumation.Thaumation;
 import thaumation.block.EssentiaEngineBlock;
+import thaumation.engine.EngineState;
+import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.zephyr.Chest;
 
 /**
@@ -21,7 +23,7 @@ import thaumation.zephyr.Chest;
  * @param pos       the same place whichever part of it the Spout stands at
  * @param otherHalf of a large chest
  */
-record Target(BlockPos pos, @Nullable BlockPos otherHalf, BlockState state, IItemHandler items) {
+record Target(BlockPos pos, @Nullable BlockPos otherHalf, BlockState state, IItemHandler items, @Nullable EssentiaEngineBlockEntity engine) {
     /** Destroys what it cannot smelt. */
     private static final TagKey<Block> SMELTS_ONLY = tag("spout_smelts_only");
     private static final TagKey<Block> IGNORED = tag("spout_ignores");
@@ -37,11 +39,16 @@ record Target(BlockPos pos, @Nullable BlockPos otherHalf, BlockState state, IIte
         }
         BlockState state = level.getBlockState(beside);
         var engine = state.getBlock() instanceof EssentiaEngineBlock ? EssentiaEngineBlock.engine(level, beside, state) : null;
-        return new Target(engine == null ? chest.pos() : engine.getBlockPos(), chest.otherHalf(), state, items);
+        return new Target(engine == null ? chest.pos() : engine.getBlockPos(), chest.otherHalf(), state, items, engine);
     }
 
     private static TagKey<Block> tag(String name) {
         return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Thaumation.ID, name));
+    }
+
+    /** An Engine at work makes its own room, so nobody has to come when it is full. */
+    Wait full() {
+        return engine != null && engine.state() == EngineState.WORKING ? Wait.NOTHING : Wait.FULL;
     }
 
     boolean smeltsOnly() {
