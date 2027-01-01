@@ -220,6 +220,7 @@ final class StreamView {
         GL33C.glUniform3f(weaver.uniform("base"), x, y, z);
         weaver.set("t", time);
         GL33C.glUniform1i(weaver.uniform("items"), lines * 2);
+        GL33C.glUniform1i(weaver.uniform("solid"), ribbons.blends() ? 0 : 1);
         GL33C.glUniform1i(weaver.uniform("wakes"), (lines + count) * 2);
         GL33C.glUniform2ui(weaver.uniform("ids"), (int) ids, (int) (ids >>> 32));
         data.bindTexture(GL33C.GL_RGBA32F);

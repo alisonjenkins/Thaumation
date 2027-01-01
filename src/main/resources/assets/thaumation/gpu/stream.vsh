@@ -11,6 +11,8 @@ uniform float t;
 // For each line: colour and how busy; length, strength and light. Then for each item: place, facing; then heading and colour.
 uniform samplerBuffer data;
 uniform int items;
+// The pack cannot blend: only what still looks right as a solid thing is shown.
+uniform bool solid;
 uniform int wakes;
 uniform uvec2 ids;
 
@@ -64,7 +66,7 @@ void spark() {
         size = .085 * (1. - old * .7);
         alpha = 1. - old;
     }
-    outPos = facing(at, size * grown);
+    outPos = facing(at, solid && n == 0. ? 0. : size * grown);
     outColor = paint(mix(colour, vec3(1.), n > 0. ? .35 : .1), alpha * grown);
     outUv = dotUv();
     outLight = 15728880u;
@@ -93,7 +95,7 @@ void main() {
     vec3 third = cross(along.xyz, across.xyz);
     if (kind == 0) {
         float r = (.1 + .2 * busy) * (1. + .16 * sin(far * 3. - t * 5.)) * (.45 + .55 * ends);
-        outPos = at + normalize(cross(along.xyz, at)) * spot.x * r;
+        outPos = at + normalize(cross(along.xyz, at)) * spot.x * (solid ? 0. : r);
         outUv = vec2(far * .22 - t * (.12 + .3 * busy), .25 + spot.x * .24);
         outColor = paint(colour, more.y * (.4 + .5 * busy));
     } else if (kind <= 3) {

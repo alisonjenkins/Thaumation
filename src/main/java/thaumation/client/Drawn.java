@@ -24,6 +24,7 @@ final class Drawn {
     private final Map<VertexFormat, Integer> arrays = new IdentityHashMap<>();
     private List<Batch> batches = List.of();
     private int quads;
+    private boolean blends = true;
 
     void plan(List<Batch> batches, int quads) {
         this.batches = batches;
@@ -35,6 +36,11 @@ final class Drawn {
 
     int quads() {
         return quads;
+    }
+
+    /** Whether what was last drawn let things behind it show through. Some packs cannot do that. */
+    boolean blends() {
+        return blends;
     }
 
     int calls() {
@@ -64,6 +70,7 @@ final class Drawn {
                 shader.setDefaultUniforms(VertexFormat.Mode.QUADS, modelView, RenderSystem.getProjectionMatrix(),
                         Minecraft.getInstance().getWindow());
                 shader.apply();
+                blends = Gpu.blends();
                 BufferUploader.invalidate();
                 bind(shader.getVertexFormat());
                 indices.bind(quads * 6);
