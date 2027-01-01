@@ -1,4 +1,14 @@
 package net.minecraft.world.inventory;
 
 public abstract class AbstractContainerMenu {
+    protected AbstractContainerMenu(net.minecraft.world.inventory.MenuType<?> a0, int a1) { }
+    protected boolean moveItemStackTo(net.minecraft.world.item.ItemStack a0, int a1, int a2, boolean a3) { throw new AssertionError(); }
+    protected net.minecraft.world.inventory.Slot addSlot(net.minecraft.world.inventory.Slot a0) { throw new AssertionError(); }
+    public abstract boolean stillValid(net.minecraft.world.entity.player.Player a0);
+    public abstract net.minecraft.world.item.ItemStack quickMoveStack(net.minecraft.world.entity.player.Player a0, int a1);
+    public int containerId;
+    public net.minecraft.core.NonNullList<net.minecraft.world.inventory.Slot> slots;
+    public net.minecraft.world.item.ItemStack getCarried() { throw new AssertionError(); }
+    public void broadcastChanges() { throw new AssertionError(); }
+    public void setCarried(net.minecraft.world.item.ItemStack a0) { throw new AssertionError(); }
 }

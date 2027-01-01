@@ -1,2 +1,5 @@
 net.minecraft.nbt.Tag#TAG_COMPOUND
 net.minecraft.world.level.block.Block#UPDATE_CLIENTS
+com.mojang.blaze3d.platform.InputConstants#MOUSE_BUTTON_LEFT
+com.mojang.blaze3d.platform.InputConstants#MOUSE_BUTTON_RIGHT
+com.mojang.blaze3d.platform.InputConstants#KEY_ESCAPE

@@ -54,6 +54,7 @@ public final class Vault<K> {
     private final List<Integer> removed = new ArrayList<>();
     private long total;
     private int nextId;
+    private int revision;
 
     public Vault(Supplier<Limits> limits) {
         this.limits = limits;
@@ -73,6 +74,11 @@ public final class Vault<K> {
 
     public List<Entry<K>> entries() {
         return List.copyOf(byId.values());
+    }
+
+    /** Changes whenever any amount does. */
+    public int revision() {
+        return revision;
     }
 
     public boolean contains(K key) {
@@ -112,6 +118,7 @@ public final class Vault<K> {
         }
         long taken = Math.min(amount, e.count);
         if (!simulate) {
+            revision++;
             e.count -= taken;
             if (e.count == 0) {
                 byId.remove(id);
@@ -129,6 +136,7 @@ public final class Vault<K> {
     }
 
     public void clear() {
+        revision++;
         byId.values().forEach(this::noteRemoved);
         byId.clear();
         byKey.clear();
@@ -143,6 +151,7 @@ public final class Vault<K> {
     }
 
     private void add(K key, long amount) {
+        revision++;
         Entry<K> e = byKey.get(key);
         if (e == null) {
             e = new Entry<>(nextId++, key);

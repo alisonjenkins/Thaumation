@@ -8,6 +8,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -118,6 +119,13 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
             setChanged();
         }
         return rest;
+    }
+
+    /** Why {@link #insert} left this over. */
+    public Component whyFull(ItemStack rest) {
+        Vault<ItemKey> vault = contents.vault();
+        boolean roomForKind = vault.contains(ItemKey.of(rest)) || vault.kinds() < vault.limits().kinds();
+        return Component.translatable("message.thaumation.eddy." + (roomForKind ? "full_amount" : "full_kinds"));
     }
 
     /** Takes at most one full stack of the kind with that id. */

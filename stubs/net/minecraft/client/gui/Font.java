@@ -1,0 +1,6 @@
+package net.minecraft.client.gui;
+
+public class Font implements net.neoforged.neoforge.client.extensions.IFontExtension {
+    public int width(java.lang.String a0) { throw new AssertionError(); }
+    public net.minecraft.client.gui.Font self() { throw new AssertionError(); }
+}

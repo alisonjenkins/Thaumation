@@ -7,6 +7,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import thaumation.Thaumation;
@@ -16,6 +17,7 @@ public final class ThaumationClient {
     public ThaumationClient(IEventBus bus) {
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) ->
                 event.registerBlockEntityRenderer(Thaumation.EDDY_HEART_ENTITY.get(), context -> new StormRenderer()));
+        bus.addListener((RegisterMenuScreensEvent event) -> event.register(Thaumation.EDDY_MENU.get(), EddyScreen::new));
         bus.addListener((RegisterClientReloadListenersEvent event) ->
                 event.registerReloadListener((ResourceManagerReloadListener) manager -> Storms.forget()));
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre event) -> Storms.frameStarts());

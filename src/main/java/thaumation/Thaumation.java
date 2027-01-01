@@ -4,6 +4,7 @@ import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -17,6 +18,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -32,6 +34,7 @@ import thaumation.block.EddyHeartBlockEntity;
 import thaumation.block.EddyHeartItem;
 import thaumation.block.StormSync;
 import thaumation.block.TetheredBlock;
+import thaumation.menu.EddyMenu;
 import thaumation.storage.Packed;
 
 @Mod(Thaumation.ID)
@@ -45,6 +48,7 @@ public final class Thaumation {
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
     private static final DeferredRegister<BlockEntityType<?>> ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
     private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ID);
 
     public static final DeferredBlock<EddyHeartBlock> EDDY_HEART = BLOCKS.registerBlock("eddy_heart", EddyHeartBlock::new,
@@ -59,6 +63,8 @@ public final class Thaumation {
             () -> BlockEntityType.Builder.of(EddyHeartBlockEntity::new, EDDY_HEART.get()).build(null));
     public static final Supplier<BlockEntityType<BrassMooringBlockEntity>> BRASS_MOORING_ENTITY = ENTITIES.register("brass_mooring",
             () -> BlockEntityType.Builder.of(BrassMooringBlockEntity::new, BRASS_MOORING.get()).build(null));
+    public static final Supplier<MenuType<EddyMenu>> EDDY_MENU = MENUS.register("eddy_heart",
+            () -> IMenuTypeExtension.create((id, inventory, data) -> new EddyMenu(id, inventory, data.readBlockPos())));
     public static final Supplier<DataComponentType<Drunk>> DRUNK = COMPONENTS.registerComponentType("drunk",
             b -> b.persistent(Drunk.CODEC).networkSynchronized(Drunk.STREAM_CODEC));
     public static final Supplier<DataComponentType<Packed>> PACKED = COMPONENTS.registerComponentType("packed",
@@ -69,6 +75,7 @@ public final class Thaumation {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
+        MENUS.register(bus);
         COMPONENTS.register(bus);
         bus.addListener(StormSync::registerPayloads);
         bus.addListener(Thaumation::registerCapabilities);

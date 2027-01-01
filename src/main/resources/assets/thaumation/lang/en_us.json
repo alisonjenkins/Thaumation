@@ -22,6 +22,7 @@
   "screen.thaumation.search": "Call for...",
   "screen.thaumation.kinds": "%1$s of %2$s kinds",
   "screen.thaumation.amount": "%1$s of %2$s in all",
+  "screen.thaumation.held": "The storm holds %s",
   "message.thaumation.eddy.full_kinds": "The storm cannot keep track of another kind of thing",
   "message.thaumation.eddy.full_amount": "The storm can carry no more",
   "message.thaumation.eddy.not_empty": "The Heart will not break while the storm has things in its care",

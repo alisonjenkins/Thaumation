@@ -8,6 +8,8 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public boolean isEmpty() { throw new AssertionError(); }
     public int getCount() { throw new AssertionError(); }
     public int getMaxStackSize() { throw new AssertionError(); }
+    public java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> getTooltipImage() { throw new AssertionError(); }
+    public net.minecraft.network.chat.Component getHoverName() { throw new AssertionError(); }
     public net.minecraft.world.item.Item getItem() { throw new AssertionError(); }
     public net.minecraft.world.item.ItemStack copy() { throw new AssertionError(); }
     public net.minecraft.world.item.ItemStack copyWithCount(int a0) { throw new AssertionError(); }

@@ -109,6 +109,7 @@ public class FriendlyByteBuf extends io.netty.buffer.ByteBuf implements net.neof
     public long readLongLE() { throw new AssertionError(); }
     public long readUnsignedInt() { throw new AssertionError(); }
     public long readUnsignedIntLE() { throw new AssertionError(); }
+    public net.minecraft.core.BlockPos readBlockPos() { throw new AssertionError(); }
     public net.minecraft.network.FriendlyByteBuf capacity(int a0) { throw new AssertionError(); }
     public net.minecraft.network.FriendlyByteBuf clear() { throw new AssertionError(); }
     public net.minecraft.network.FriendlyByteBuf discardReadBytes() { throw new AssertionError(); }

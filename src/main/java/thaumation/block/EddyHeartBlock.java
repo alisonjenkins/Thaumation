@@ -6,9 +6,12 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -25,10 +28,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import thaumation.Thaumation;
-import thaumation.storage.ItemKey;
-import thaumation.storage.Vault;
+import thaumation.menu.EddyMenu;
 
 public final class EddyHeartBlock extends TetheredBlock {
+    private static final Component TITLE = Component.translatable("screen.thaumation.eddy_heart");
     private static final MapCodec<EddyHeartBlock> CODEC = simpleCodec(EddyHeartBlock::new);
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
 
@@ -70,24 +73,26 @@ public final class EddyHeartBlock extends TetheredBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {
-            player.setItemInHand(hand, storm.insert(stack));
+            ItemStack rest = storm.insert(stack);
+            player.setItemInHand(hand, rest);
+            if (!rest.isEmpty()) {
+                player.displayClientMessage(storm.whyFull(rest), true);
+            }
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Takes back the newest kind, a stack at a time. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!player.getMainHandItem().isEmpty() || !(level.getBlockEntity(pos) instanceof EddyHeartBlockEntity storm)) {
-            return InteractionResult.PASS;
-        }
         if (!level.isClientSide) {
-            List<Vault.Entry<ItemKey>> kinds = storm.contents().vault().entries();
-            if (!kinds.isEmpty()) {
-                player.setItemInHand(InteractionHand.MAIN_HAND, storm.extract(kinds.getLast().id(), Integer.MAX_VALUE));
-            }
+            player.openMenu(getMenuProvider(state, level, pos), pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+        return new SimpleMenuProvider((id, inventory, player) -> new EddyMenu(id, inventory, pos), TITLE);
     }
 
     /** Covers every way a block can go, including explosions, pistons of other mods and commands. */

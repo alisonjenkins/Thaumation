@@ -160,7 +160,7 @@ public final class StorageTests {
     }
 
     @GameTest(template = "empty")
-    public static void handsPutInAndTakeOut(GameTestHelper h) {
+    public static void handsPutIn(GameTestHelper h) {
         EddyHeartBlockEntity storm = place(h, POS);
         Player player = h.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 40));
@@ -169,15 +169,6 @@ public final class StorageTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND, 40));
         h.useBlock(POS, player);
         equal(h, 80L, storm.contents().vault().total());
-        h.useBlock(POS, player);
-        equal(h, 64, player.getMainHandItem().getCount());
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        h.useBlock(POS, player);
-        equal(h, 16, player.getMainHandItem().getCount());
-        h.assertTrue(storm.contents().isEmpty(), "storm should be empty");
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        h.useBlock(POS, player);
-        h.assertTrue(player.getMainHandItem().isEmpty(), "an empty storm gave something");
         h.succeed();
     }
 
