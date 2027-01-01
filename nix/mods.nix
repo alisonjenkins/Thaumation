@@ -18,10 +18,14 @@ let
       "sha512:6c02b8b269269d5aa84cb03bf824a1b5d52838e806c2fec8727eb4049925592dac9bb65c996858751fbb722f22ac59c4be09860e1f01e8f7b97c95be3faf7a57";
   };
 
+  # Its sorting buttons would cover the search box: an annotation on the screen moves them.
+  inventoryProfilesNext = modrinth "O7RBXm3n/versions/vjuNnHLv/InventoryProfilesNext-neoforge-1.21.1-2.2.5.jar"
+    "sha512:521296cc7e4fa48e06eb0c00d430968c7b879946db5b02e632cc724672759ac152e11bd9d320bd09f7418edd6fe4ece521a1a2cac49d7f5687519c69a0bcbf12";
+
   folder = name: mods: linkFarm name (lib.mapAttrs' (mod: lib.nameValuePair "${mod}.jar") mods);
 in
 {
-  # The only one the code is compiled against.
-  inherit (required) thaumaturge;
+  # The ones that the code is compiled against.
+  compile = [ required.thaumaturge inventoryProfilesNext ];
   requiredFolder = folder "thaumation-required-mods" required;
 }

@@ -16,11 +16,13 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import thaumation.Thaumation;
 import thaumation.menu.EddyActionPayload;
 import thaumation.menu.EddyActionPayload.Action;
 import thaumation.menu.EddyMenu;
 
+@IPNPlayerSideOnly
 public final class EddyScreen extends AbstractContainerScreen<EddyMenu> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "textures/gui/eddy_heart.png");
     private static final int COLUMNS = 9;

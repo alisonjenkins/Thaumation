@@ -9,9 +9,9 @@ def gameDir = providers.environmentVariable('THAUMATION_GAME_DIR').getOrElse("$p
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
-// Nix fetches the other mods: the compiler sees the jar, and each run finds them in its mods folder.
+// Nix fetches the other mods: the compiler sees the jars, and each run finds them in its mods folder.
 dependencies {
-    compileOnly files(System.getenv('THAUMATION_COMPILE_MODS'))
+    compileOnly files(System.getenv('THAUMATION_COMPILE_MODS').split(':'))
 }
 tasks.matching { it.name == 'runGametest' }.configureEach {
     doFirst {

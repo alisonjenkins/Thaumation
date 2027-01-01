@@ -35,6 +35,7 @@ The jar is in `result/`. The build also runs the unit tests.
 | `gradle runGametest` | Storage, essentia, screen and research tests on a game server |
 | `gradle prepareClientRun devClasses` | Prepares the game for the scripts below |
 | `dev/script.sh dev/scripts/play.txt` | Plays all of 0.1 in the real game, from the first research on, and takes pictures |
+| `dev/scripts/sort-buttons.txt` | Only with Inventory Profiles Next: its sorting buttons stay by the player's own items |
 
 Worlds, downloads and pictures go to `~/.cache/thaumation`. Set `THAUMATION_WORK` to use another folder.
 

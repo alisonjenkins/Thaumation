@@ -1,0 +1,31 @@
+# Inventory Profiles Next adds sorting buttons. They belong by the player's own items, never over ours.
+# Needs Inventory Profiles Next. The pictures are for looking at.
+world sortbuttons new
+cmd gamerule sendCommandFeedback false
+cmd gamemode survival @a
+cmd clear @a
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd thaumation fill 0 -60 0 20
+cmd item replace entity @a inventory.20 with minecraft:stick 3
+cmd item replace entity @a inventory.12 with minecraft:stick 4
+look 2.5 -60 2.5 135 25
+sleep 1
+use 0 -60 0
+expect screen EddyScreen
+sleep 1
+frames 5
+shot 1-heart
+# sort: the player's items move, the storm does not
+mouse 154 126 0
+sleep 1
+shot 1-heart-sorted
+expect has minecraft:stick 7
+expect storm 0 -60 0 20 20
+close
+# a spectator's click once dropped the connection
+cmd gamemode spectator @a
+sleep 1
+use 0 -60 0
+sleep 2
+expect block 0 -60 0 thaumation:eddy_heart
+shot 2-spectator

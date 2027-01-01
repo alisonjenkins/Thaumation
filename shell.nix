@@ -19,7 +19,7 @@ mkShell {
   LD_LIBRARY_PATH = lib.makeLibraryPath nativeLibs;
   JAVA_HOME = jdk.home;
   THAUMATION_MODS = mods.requiredFolder;
-  THAUMATION_COMPILE_MODS = mods.thaumaturge;
+  THAUMATION_COMPILE_MODS = lib.concatMapStringsSep ":" toString mods.compile;
 
   # Everything large goes to disk: /tmp may be a small tmpfs.
   shellHook = ''

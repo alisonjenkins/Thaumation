@@ -18,7 +18,7 @@ stdenvNoCC.mkDerivation {
   nativeBuildInputs = [ jdk python3 ];
 
   classpath = lib.concatMapStringsSep ":" toString
-    (callPackage ./nix/compile-jars.nix { } ++ [ mods.thaumaturge ]);
+    (callPackage ./nix/compile-jars.nix { } ++ mods.compile);
 
   buildPhase = ''
     runHook preBuild
