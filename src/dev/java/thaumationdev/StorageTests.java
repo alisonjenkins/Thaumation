@@ -18,7 +18,9 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -31,6 +33,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -255,6 +258,17 @@ public final class StorageTests {
         h.getLevel().explode(null, at.x, at.y, at.z, 30, Level.ExplosionInteraction.TNT);
         equal(h, 9L, storm(h, POS).contents().vault().total());
         h.assertTrue(drops(h).isEmpty(), "a storm still standing dropped something");
+        h.succeed();
+    }
+
+    /** Moving either block would part the Heart from the Moorings that hold its room open. */
+    @GameTest(template = "empty")
+    public static void blockMoversLeaveItAlone(GameTestHelper h) {
+        for (String tag : List.of("c:relocation_not_supported", "thaumaturgictinkerer:dislocator_immovable", "buildinggadgets2:deny")) {
+            for (Block block : List.of(Thaumation.EDDY_HEART.get(), Thaumation.BRASS_MOORING.get())) {
+                h.assertTrue(block.defaultBlockState().is(BlockTags.create(ResourceLocation.parse(tag))), block + " is not in " + tag);
+            }
+        }
         h.succeed();
     }
 
