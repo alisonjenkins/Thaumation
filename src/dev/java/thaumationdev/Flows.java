@@ -8,6 +8,7 @@ import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,6 +20,8 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
 import thaumation.Thaumation;
 import thaumation.block.Sightline;
 import thaumation.Permission;
@@ -76,6 +79,8 @@ final class Flows {
         for (BlockPos pos : BlockPos.betweenClosed(heart.offset(-10, -10, -10), heart.offset(10, 10, 10))) {
             if (level.getBlockEntity(pos) instanceof Container container) {
                 held += container.countItem(wanted);
+            } else if (!pos.equals(heart) && level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null) instanceof IItemHandler chest) {
+                held += IntStream.range(0, chest.getSlots()).mapToObj(chest::getStackInSlot).filter(s -> s.is(wanted)).mapToInt(ItemStack::getCount).sum();
             }
         }
         LogUtils.getLogger().info("SCRIPT count {}: {} in all, {} in the storm, {} on their way, {} in containers", item, stored + moving + held, stored, moving, held);
