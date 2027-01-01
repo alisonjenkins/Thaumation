@@ -3,7 +3,6 @@ package thaumation.client;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.WeakHashMap;
-import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import thaumation.Config;
 import thaumation.engine.EngineState;
@@ -16,14 +15,10 @@ import thaumation.engine.EssentiaEngineBlockEntity;
 final class EngineMotion {
     static final int ARMS = 6;
     static final int HOOPS = 3;
-    private static final float LONGEST_STEP = 0.05F;
     /** Springs stay steady in steps of this length. */
     private static final float SPRING_STEP = 1 / 60F;
     private static final float FOLD_SECONDS = 0.55F;
     private static final Map<EssentiaEngineBlockEntity, EngineMotion> ALL = new WeakHashMap<>();
-    private static long lastNanos;
-    private static float seconds;
-    private static long frame;
 
     final float[][] arms = new float[ARMS][];
     private final float[][] speeds = new float[ARMS][5];
@@ -73,23 +68,16 @@ final class EngineMotion {
         }
     }
 
-    static void frameStarts() {
-        long now = System.nanoTime();
-        seconds = Minecraft.getInstance().isPaused() ? 0 : Math.min(LONGEST_STEP, (now - lastNanos) / 1e9F);
-        lastNanos = now;
-        frame++;
-    }
-
     static void forget() {
         ALL.clear();
     }
 
     static EngineMotion of(EssentiaEngineBlockEntity engine) {
         EngineMotion motion = ALL.computeIfAbsent(engine, EngineMotion::new);
-        if (motion.moved != frame) {
+        if (motion.moved != Frames.number) {
             // One that was out of sight goes on from where it was.
-            motion.moved = frame;
-            motion.move(engine, seconds);
+            motion.moved = Frames.number;
+            motion.move(engine, Frames.seconds);
         }
         return motion;
     }
