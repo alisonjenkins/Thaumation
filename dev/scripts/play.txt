@@ -1,0 +1,174 @@
+# 0.1 as a player meets it: earn the research in the book, craft both blocks, fill a Mooring, use the storm.
+# The puzzle of the theory is the one thing not played ("solve").
+world play new
+cmd gamemode survival @a
+cmd gamerule sendCommandFeedback false
+# the tab is not there yet
+book thaumaturge:basics
+shot 01-before
+close
+cmd thaumaturge research @a grant thaumaturge:infusion
+cmd thaumaturge research @a grant thaumaturge:unlock_artifice
+cmd thaumaturge research @a grant thaumaturge:warded_jars
+cmd thaumaturge research @a grant thaumaturge:hungry_chest
+cmd thaumaturge aspects @a give all 50
+cmd thaumaturge research @a query
+book thaumaturge:basics
+shot 02-basics
+entry thaumation:unlock_thaumation
+sleep 1
+shot 03-unlock
+finish
+expect research thaumation:unlock_thaumation complete
+shot 04-unlocked
+close
+book thaumation:thaumation
+sleep 1
+shot 05-tab
+# the Heart's first stage takes its price
+cmd give @a thaumaturge:hungry_chest
+cmd give @a thaumaturge:phial[thaumaturge:aspects=[{aspect:"thaumaturge:motus",amount:10}]]
+solve thaumation:eddy_heart 0
+entry thaumation:eddy_heart
+sleep 1
+shot 06-heart
+key 262
+shot 07-heart-more
+key 263
+finish
+expect research thaumation:eddy_heart 1
+expect has thaumaturge:hungry_chest 0
+shot 08-heart-plans
+# the recipe is behind the bookmark at the right edge of the book
+mouse 645 178 0
+sleep 1
+shot 09-heart-recipe
+close
+# Heart by infusion
+look 10.5 -60 0.5 270 0
+cmd gamemode creative @a
+say thaumaturge build infusion_altar
+cmd gamemode survival @a
+cmd setblock 14 -60 5 thaumaturge:jar_normal{Aspect:"thaumaturge:motus",Amount:250}
+cmd setblock 15 -60 5 thaumaturge:jar_normal{Aspect:"thaumaturge:vacuos",Amount:250}
+cmd setblock 16 -60 5 thaumaturge:jar_normal{Aspect:"thaumaturge:desiderium",Amount:250}
+# Skulls in mirrored pairs steady the altar; a bare one throws its ingredients about
+cmd setblock 10 -60 -5 minecraft:skeleton_skull
+cmd setblock 18 -60 5 minecraft:skeleton_skull
+cmd setblock 18 -60 -5 minecraft:skeleton_skull
+cmd setblock 10 -60 5 minecraft:skeleton_skull
+look 12.5 -60 1.5 270 10
+cmd item replace entity @a weapon.mainhand with thaumaturge:hungry_chest
+use 14 -60 0
+expect has thaumaturge:hungry_chest 0
+cmd data merge block 11 -60 -3 {Item:{id:"thaumaturge:plate_brass",count:1}}
+cmd data merge block 14 -60 -3 {Item:{id:"thaumaturge:nitor_yellow",count:1}}
+cmd data merge block 17 -60 -3 {Item:{id:"thaumaturge:plate_brass",count:1}}
+cmd data merge block 17 -60 0 {Item:{id:"thaumaturge:quicksilver",count:1}}
+cmd data merge block 17 -60 3 {Item:{id:"thaumaturge:plate_brass",count:1}}
+cmd data merge block 14 -60 3 {Item:{id:"thaumaturge:nitor_yellow",count:1}}
+cmd data merge block 11 -60 3 {Item:{id:"thaumaturge:plate_brass",count:1}}
+cmd data merge block 11 -60 0 {Item:{id:"thaumaturge:quicksilver",count:1}}
+cmd item replace entity @a weapon.mainhand with thaumaturge:wand[thaumaturge:wand_parts={cap:"thaumaturge:iron",rod:"thaumaturge:wood"}]
+use 14 -58 0
+# An awakened matrix steadies itself while it waits
+sleep 20
+use 14 -58 0
+sleep 2
+look 8.5 -58 -3.5 300 15
+shot 10-infusing
+await 200 pedestal 14 -60 0 thaumation:eddy_heart
+shot 11-infused
+cmd clear @a
+look 12.5 -60 1.5 270 10
+use 14 -60 0
+expect has thaumation:eddy_heart 1
+entry thaumation:eddy_heart
+sleep 1
+finish
+expect research thaumation:eddy_heart complete
+shot 12-heart-done
+close
+# the Mooring is refused before its research
+cmd setblock 0 -60 4 thaumaturge:arcane_workbench
+look 0.5 -60 6.5 180 30
+cmd give @a thaumaturge:plate_brass 3
+cmd give @a thaumaturge:jar_normal
+cmd give @a thaumaturge:plank_greatwood 2
+cmd give @a thaumaturge:stone_arcane
+cmd give @a thaumaturge:essentia_crystal[thaumaturge:crystal_aspect={aspect:"thaumaturge:aer",amount:1}]
+use 0 -60 4
+put 2 thaumaturge:plate_brass
+put 4 thaumaturge:plate_brass
+put 6 thaumaturge:plate_brass
+put 5 thaumaturge:jar_normal
+put 7 thaumaturge:plank_greatwood
+put 9 thaumaturge:plank_greatwood
+put 8 thaumaturge:stone_arcane
+put 10 thaumaturge:essentia_crystal
+cmd give @a thaumaturge:essentia_crystal[thaumaturge:crystal_aspect={aspect:"thaumaturge:ordo",amount:1}]
+put 14 thaumaturge:essentia_crystal
+cmd give @a thaumaturge:wand[thaumaturge:wand_parts={cap:"thaumaturge:iron",rod:"thaumaturge:wood"}]
+put 16 thaumaturge:wand
+sleep 1
+shot 13-locked
+slot 0 0 QUICK_MOVE
+expect has thaumation:brass_mooring 0
+close
+cmd give @a thaumaturge:phial[thaumaturge:aspects=[{aspect:"thaumaturge:ordo",amount:10}]]
+cmd give @a thaumaturge:phial[thaumaturge:aspects=[{aspect:"thaumaturge:vacuos",amount:10}]]
+entry thaumation:brass_mooring
+sleep 1
+shot 14-mooring
+finish
+expect research thaumation:brass_mooring complete
+sleep 1
+mouse 645 178 0
+sleep 1
+shot 15-mooring-recipe
+close
+use 0 -60 4
+sleep 1
+shot 16-open
+slot 0 0 QUICK_MOVE
+expect has thaumation:brass_mooring 1
+close
+# set both down, with a jar under the Mooring for it to drink from
+look -5.5 -60 3.5 180 40
+cmd setblock -4 -60 0 thaumaturge:jar_normal{Aspect:"thaumaturge:ordo",Amount:250}
+cmd item replace entity @a weapon.mainhand with thaumation:eddy_heart
+use -6 -61 0
+expect block -6 -60 0 thaumation:eddy_heart
+cmd item replace entity @a weapon.mainhand with thaumation:brass_mooring
+use -4 -60 0
+expect block -4 -59 0 thaumation:brass_mooring
+sleep 3
+shot 17-drinking
+await 60 limits -6 -60 0 112 8192
+shot 18-filled
+# store by hand, take back through the screen
+cmd item replace entity @a weapon.mainhand with minecraft:emerald 40
+use -6 -60 0
+expect storm -6 -60 0 1 40
+cmd clear @a
+use -6 -60 0
+expect screen EddyScreen
+mouse 16 30 1
+expect storm -6 -60 0 1 39
+slot 0 0 PICKUP
+expect has minecraft:emerald 1
+shot 19-taken
+close
+cmd thaumation fill -6 -60 0 90
+leave
+world play
+expect storm -6 -60 0 91 129
+expect limits -6 -60 0 112 8192
+expect has minecraft:emerald 1
+expect research thaumation:brass_mooring complete
+hit -4 -59 0
+sleep 2
+expect block -4 -59 0 thaumation:brass_mooring
+look -2.5 -59 4.5 135 20
+sleep 2
+shot 20-reloaded
