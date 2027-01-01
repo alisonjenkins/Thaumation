@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Run a command in its own invisible sway session that still uses a real GPU.
-# usage: dev/headless.sh COMMAND [ARG...]   (inside `nix develop .#vis-storm`)
+# usage: dev/headless.sh COMMAND [ARG...]   (inside `nix develop`)
 #
 # VISSTORM_GPU   render node, e.g. /dev/dri/renderD129 (default: sway's choice)
 # VISSTORM_SIZE  screen size (default 1920x1080)
 set -euo pipefail
 
-: "${VISSTORM_WORK:?run this inside nix develop .#vis-storm}"
+: "${VISSTORM_WORK:?run this inside nix develop}"
 [ $# -gt 0 ] || { echo "usage: $0 COMMAND [ARG...]" >&2; exit 2; }
 
 # A private runtime dir keeps the real desktop's Wayland and audio sockets out of reach.

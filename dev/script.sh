@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Play a script from dev/scripts in the real game, unseen, and collect its screenshots and numbers.
-# usage: dev/script.sh SCRIPT [RUN]   (inside `nix develop .#vis-storm`, after `gradle prepareClientRun devClasses`)
+# usage: dev/script.sh SCRIPT [RUN]   (inside `nix develop`, after `gradle prepareClientRun devClasses`)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 run=${2:-client}

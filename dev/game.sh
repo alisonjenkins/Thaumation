@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start a run from build.gradle straight with Java, which passes the console through and skips Gradle's start.
-# usage: dev/game.sh RUN [JVM ARG...]   (inside `nix develop .#vis-storm`, after `gradle prepare<Run>Run`)
+# usage: dev/game.sh RUN [JVM ARG...]   (inside `nix develop`, after `gradle prepare<Run>Run`)
 #
 # RUN is client, packaged, server or packagedServer. VISSTORM_GAME overrides its game folder.
 set -euo pipefail

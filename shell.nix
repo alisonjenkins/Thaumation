@@ -1,4 +1,4 @@
-# Tools for running vis-storm in the real game: `nix develop .#vis-storm`.
+# Tools for running vis-storm in the real game: `nix develop`.
 { mkShell, lib, jdk, gradle_8, sway, xwayland, grim, python3, imagemagick
 , libGL, glfw3-minecraft, openal, libpulseaudio, udev, flite
 , libx11, libxcursor, libxext, libxrandr, libxxf86vm, libxi, libxinerama }:
