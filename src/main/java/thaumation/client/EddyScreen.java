@@ -4,9 +4,11 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import thaumation.Thaumation;
 import thaumation.menu.EddyMenu;
 
+@IPNPlayerSideOnly
 public final class EddyScreen extends SearchScreen<EddyMenu> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "textures/gui/eddy_heart.png");
     private static final int TEXT_FULL = 0x9C2A1E;

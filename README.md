@@ -43,6 +43,7 @@ The jar is in `result/`. The build also runs the unit tests.
 | `dev/script.sh dev/scripts/zephyr.txt` | The Zephyr beside a few chests: its air, what it carries, its screen, and what one look costs |
 | `dev/script.sh dev/scripts/zephyr-looks.txt` | The Zephyr with no shader pack, Complementary and Noble, by day and night. Needs those packs, or the full modpack |
 | `dev/scripts/zephyr-pack.txt` | Only in the full modpack: claimed land, modded chests, loot chests and JEI |
+| `dev/scripts/sort-buttons.txt` | Only with Inventory Profiles Next: its sorting buttons stay by the player's own items |
 | `dev/upgrade.sh` | Plays worlds with the released 0.1 and 0.2, opens them with this version, and compares every item, count and entry |
 
 Worlds, downloads and pictures go to `~/.cache/thaumation`. Set `THAUMATION_WORK` to use another folder.

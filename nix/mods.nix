@@ -22,10 +22,14 @@ let
   jei = modrinth "u6dRKJwZ/versions/Eynzc0hl/jei-1.21.1-neoforge-19.76.1.484.jar"
     "sha512:ba1534370217b888f4cec4381139029745ff99339fe8b0a787c10d9aa1544d178fa621766a26b01a4ea6503a249e1a3ae20275de5787aa107dff4ac007d9a9e8";
 
+  # Its sorting buttons would cover the search box: an annotation on the screens moves them.
+  inventoryProfilesNext = modrinth "O7RBXm3n/versions/vjuNnHLv/InventoryProfilesNext-neoforge-1.21.1-2.2.5.jar"
+    "sha512:521296cc7e4fa48e06eb0c00d430968c7b879946db5b02e632cc724672759ac152e11bd9d320bd09f7418edd6fe4ece521a1a2cac49d7f5687519c69a0bcbf12";
+
   folder = name: mods: linkFarm name (lib.mapAttrs' (mod: lib.nameValuePair "${mod}.jar") mods);
 in
 {
   # The ones that the code is compiled against.
-  compile = [ required.thaumaturge jei ];
+  compile = [ required.thaumaturge jei inventoryProfilesNext ];
   requiredFolder = folder "thaumation-required-mods" required;
 }

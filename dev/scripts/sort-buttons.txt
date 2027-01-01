@@ -1,0 +1,60 @@
+# Inventory Profiles Next adds sorting buttons. They belong by the player's own items, never over ours.
+# Needs Inventory Profiles Next. The pictures are for looking at.
+world sortbuttons new
+cmd gamerule sendCommandFeedback false
+cmd gamemode survival @a
+cmd clear @a
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd setblock 4 -60 0 thaumation:zephyr
+cmd setblock 4 -60 -3 minecraft:chest
+cmd item replace block 4 -60 -3 container.5 with minecraft:diamond 12
+engine 8 -60 0 thaumaturge:fabrico
+recipe 8 -60 0 64 minecraft:iron_ingot - minecraft:iron_ingot minecraft:iron_ingot minecraft:chest minecraft:iron_ingot - minecraft:iron_ingot -
+cmd thaumation fill 0 -60 0 20
+cmd item replace entity @a inventory.20 with minecraft:stick 3
+cmd item replace entity @a inventory.12 with minecraft:stick 4
+cmd item replace entity @a inventory.25 with minecraft:oak_planks 5
+look 2.5 -60 2.5 135 25
+sleep 1
+use 0 -60 0
+expect screen EddyScreen
+sleep 1
+frames 5
+shot 1-heart
+# sort: the player's items move, the storm does not
+mouse 154 126 0
+sleep 1
+shot 1-heart-sorted
+expect has minecraft:stick 7
+expect has minecraft:oak_planks 5
+expect storm 0 -60 0 20 20
+close
+look 5.5 -60 2.5 150 30
+use 4 -60 0
+expect screen ZephyrScreen
+sleep 1
+frames 5
+shot 2-zephyr
+# planks laid in the crafting grid stay there
+cmd clear @a
+cmd item replace entity @a inventory.20 with minecraft:stick 3
+cmd item replace entity @a inventory.12 with minecraft:stick 4
+cmd item replace entity @a inventory.25 with minecraft:oak_planks 5
+sleep 1
+slot 25 0 PICKUP
+slot 36 0 PICKUP
+expect has minecraft:oak_planks 0
+mouse 155 143 0
+sleep 1
+shot 2-zephyr-sorted
+expect has minecraft:stick 7
+expect has minecraft:oak_planks 0
+close
+sleep 1
+expect has minecraft:oak_planks 5
+look 9.5 -60 2.5 150 30
+use 8 -60 0
+expect screen EngineScreen
+sleep 1
+frames 5
+shot 3-engine

@@ -9,12 +9,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import thaumation.Config;
 import thaumation.Thaumation;
 import thaumation.engine.EngineMenu;
 import thaumation.engine.EngineState;
 import thaumation.engine.EssentiaEngineBlockEntity;
 
+@IPNPlayerSideOnly
 public final class EngineScreen extends AbstractContainerScreen<EngineMenu> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "textures/gui/essentia_engine.png");
     private static final int TEXT = 0x4A3424;
