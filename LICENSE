@@ -1,0 +1,187 @@
+Thaumation License
+Copyright (c) 2027 Alison Jenkins. All rights reserved.
+
+These terms follow the approach of the Thaumaturge License, adapted for
+Thaumation. Thaumation is a separate mod and is not published or endorsed by
+the author of Thaumaturge.
+
+
+SUMMARY (not part of the license)
+
+You can read the source, learn from it, fork it on GitHub, change it for your
+own use, run it on your own server and contribute to it. You can include the
+official release in a modpack, and you can make addons for it.
+
+You may not publish the mod or a modified version of it, and you may not sell
+it. If the author makes no commits for a year, and then leaves both a GitHub
+issue and a public notice unanswered for 30 days, the license changes to MIT so
+that others can continue the project.
+
+
+1. DEFINITIONS
+
+1.1 "Software" means the source code, assets, configuration and build scripts in
+    the Canonical Repository, and any binary built from them.
+
+1.2 "Author" means Alison Jenkins, github.com/alisonjenkins.
+
+1.3 "Canonical Repository" means https://github.com/alisonjenkins/Thaumation, or
+    a successor repository that the Author names.
+
+1.4 "You" means any person or entity that uses the permissions in section 2.
+
+1.5 "Publish" means to make the Software, a modified version of it, or a binary
+    built from it available to anyone else. This includes uploading it to a mod
+    platform, hosting it for download, adding it to a modpack and sending it to
+    another person.
+
+1.6 "Project" means the Thaumation name, logo, mod id and branding, and the
+    Software as a whole, except for the Contributions in it.
+
+1.7 "Contribution" means any material, such as code, textures, models, sounds or
+    text, that a Contributor made and that has been included in the Software.
+
+1.8 "Contributor" means anyone other than the Author who submits material for
+    inclusion in the Software, by any means.
+
+
+2. WHAT YOU MAY DO
+
+Subject to section 3, You may:
+
+2.1 View, read and study the Software.
+
+2.2 Fork the Canonical Repository on GitHub, and create branches and pull
+    requests for it.
+
+2.3 Modify the Software for Your own use.
+
+2.4 Build and run the Software Yourself, including on a server that You operate
+    and that other people connect to.
+
+2.5 Quote short excerpts of the source code for discussion, review, bug reports
+    or teaching.
+
+2.6 Make and Publish addons, data packs, resource packs and other mods that work
+    with the Software, on any terms You choose, as long as they contain no part
+    of it.
+
+
+3. WHAT YOU MAY NOT DO
+
+3.1 You may not Publish the Software or a modified version of it, as source or
+    as a binary, without written permission from the Author. Section 3.2 and
+    the GitHub forks allowed by section 2.2 are the only exceptions.
+
+3.2 You may include the Software in a public or private modpack without asking,
+    if all of these are true:
+
+    (a) You use an unmodified copy from the Canonical Repository or from an
+        official download page that the Author names.
+
+    (b) You do not also offer the Software as a separate download.
+
+    (c) You keep the project name, credits and copyright notices.
+
+    (d) You do not charge for access to the Software, or put it behind
+        advertising, link shorteners or any other way of earning money.
+
+3.3 You may not sell the Software, charge for access to it, or put it behind
+    advertising, link shorteners or any other way of earning money.
+
+3.4 You may not release a continued or competing version built from the Software,
+    under any name, unless section 4 has taken effect.
+
+3.5 You may not remove or change this license, the copyright notices or the
+    credits in the Software.
+
+3.6 Forks are for reading, contributing and personal changes. Offering builds
+    from a fork counts as Publishing.
+
+
+4. IF THE PROJECT IS ABANDONED
+
+4.1 This section can be used when no commit by the Author has been pushed to the
+    Canonical Repository for 365 days in a row.
+
+4.2 Anyone who wants to rely on it must first do both of these:
+
+    (a) open a public issue in the Canonical Repository titled "Dormancy
+        notice"; and
+
+    (b) post a public notice that links to that issue, on the Software's
+        official download page or, if that is not possible, on a public
+        website or forum used by the Minecraft modding community. The issue
+        must link back to the notice.
+
+    They must then wait 30 days from the later of the two. If the Author
+    replies to either one or pushes a commit in that time, this section does
+    not take effect and the 365 days start again.
+
+4.3 If the 30 days pass with no reply and no commit, the Software is licensed
+    permanently to everyone under the MIT License, with the copyright notice
+    "Copyright (c) 2027 Alison Jenkins and the Thaumation contributors".
+    Sections 3.1 to 3.6 then stop applying, except that the notices the MIT
+    License requires must be kept.
+
+4.4 This covers the Project and every Contribution licensed to the Author under
+    section 6. It gives no rights in the material described in section 5.
+
+
+5. OTHER PEOPLE'S WORK
+
+5.1 Minecraft, NeoForge, Thaumaturge and other mods belong to their own owners.
+    This license gives You no rights in them.
+    Files that only list the names and signatures of their classes, so that the
+    Software can be compiled, are included for that purpose alone and are not
+    the Author's to license.
+
+5.2 Any third-party material included in the Software is listed in its credits
+    file and stays under its own license.
+
+
+6. CONTRIBUTIONS
+
+6.1 The Author owns the Project. Contributors keep the copyright in their own
+    Contributions.
+
+6.2 By submitting material for inclusion in the Software, You give the Author a
+    permanent, worldwide, irrevocable, non-exclusive, royalty-free license to
+    use, copy, modify, distribute, publish, sublicense and relicense it as part
+    of any version of the Software, including under section 4.
+
+6.3 You will not file, or ask anyone else to file, a takedown notice or a
+    copyright claim against the Canonical Repository, an official release, or a
+    copy that this license permits, because it contains Your Contribution.
+
+6.4 You confirm that the material You submit is Your own work, or that You have
+    the right to license it on these terms.
+
+6.5 You may use Your own Contributions anywhere else, on any terms. This does not
+    extend to the rest of the Software.
+
+6.6 Contributing gives You no other rights in the Project or in other people's
+    Contributions.
+
+6.7 The Author will credit each Contributor for as long as their Contributions
+    remain in the Software.
+
+
+7. NO WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR OR
+CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+8. GENERAL
+
+8.1 You can ask the Author for permission beyond this license through the
+    Canonical Repository. Permission in one case does not apply to any other.
+
+8.2 If any part of this license cannot be enforced, the rest still applies.
+
+8.3 The Author may also release the Software under other terms at any time.
