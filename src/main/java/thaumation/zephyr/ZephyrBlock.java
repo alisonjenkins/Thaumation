@@ -3,7 +3,6 @@ package thaumation.zephyr;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -44,14 +43,9 @@ public final class ZephyrBlock extends Block implements EntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
-            player.openMenu(getMenuProvider(state, level, pos), pos);
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new ZephyrMenu(id, inventory, pos), getName()), pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    @Override
-    protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
-        return new SimpleMenuProvider((id, inventory, player) -> new ZephyrMenu(id, inventory, pos), getName());
     }
 
     @Override

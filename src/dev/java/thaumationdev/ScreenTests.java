@@ -4,6 +4,7 @@ import static thaumationdev.StorageTests.equal;
 import static thaumationdev.StorageTests.named;
 import static thaumationdev.StorageTests.player;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -14,6 +15,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -55,6 +57,16 @@ public final class ScreenTests {
         h.assertTrue(two.getCarried().isEmpty(), "an id of something gone took something else");
         equal(h, 29, one.getCarried().getCount());
         equal(h, 1L, storm.contents().vault().total());
+        h.succeed();
+    }
+
+    /** Minecraft opens whatever the block offers a spectator without saying where the block is, and that drops the connection. */
+    @GameTest(template = "empty")
+    public static void spectatorsAreOfferedNoScreen(GameTestHelper h) {
+        for (Block block : List.of(Thaumation.EDDY_HEART.get(), Thaumation.ESSENTIA_ENGINE.get(), Thaumation.ZEPHYR.get())) {
+            h.setBlock(POS, block);
+            h.assertTrue(h.getBlockState(POS).getMenuProvider(h.getLevel(), h.absolutePos(POS)) == null, block + " offers spectators a screen");
+        }
         h.succeed();
     }
 
