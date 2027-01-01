@@ -329,6 +329,16 @@ def breath(x, y):
     return shade((206, 236, 232), 1, 190 * arm * max(0, 1 - r) ** 0.6 * min(1, 4 * r))
 
 
+def air(x, y):
+    """A ribbon that thins out to its ends and edges over the upper half, and a mote below it."""
+    if y < 32:
+        along, across = (x + 0.5) / 64, abs(y - 15.5) / 16
+        wisps = 0.8 + 0.2 * math.sin(along * 19 + across * 3)
+        return shade((255, 255, 255), 1, 235 * (1 - across ** 1.5) * math.sin(along * math.pi) ** 0.8 * wisps)
+    d = max(0, 1 - math.hypot(x - 15.5, y - 47.5) / 15)
+    return shade((255, 255, 255), 1, 255 * min(1, 1.8 * d * d))
+
+
 def zephyr():
     parts = [moved(part) for part in (
         octagon(2.5, 5, 6, "old", "up down north south east west") + octagon(4.5, 6, 7, "old", "up down north south east west")
@@ -348,6 +358,7 @@ for texture, paint in {"brass": brass, "arcane_wood": wood, "crystal": crystal, 
 write_png("essentia_engine", engine_parts, 64, "entity")
 write_png("engine_glow", glow, 32, "entity")
 write_png("breath", breath, 32)
+write_png("zephyr", air, 64, "entity")
 eddy_heart()
 essentia_engine()
 brass_mooring()

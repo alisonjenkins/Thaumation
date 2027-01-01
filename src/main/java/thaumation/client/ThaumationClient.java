@@ -18,6 +18,7 @@ public final class ThaumationClient {
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerBlockEntityRenderer(Thaumation.EDDY_HEART_ENTITY.get(), context -> new StormRenderer());
             event.registerBlockEntityRenderer(Thaumation.ESSENTIA_ENGINE_ENTITY.get(), context -> new EngineRenderer());
+            event.registerBlockEntityRenderer(Thaumation.ZEPHYR_ENTITY.get(), context -> new ZephyrRenderer());
         });
         bus.addListener((RegisterMenuScreensEvent event) -> {
             event.register(Thaumation.EDDY_MENU.get(), EddyScreen::new);
@@ -34,6 +35,7 @@ public final class ThaumationClient {
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {
             Storms.forget();
             EngineMotion.forget();
+            ZephyrRenderer.forget();
         });
     }
 }

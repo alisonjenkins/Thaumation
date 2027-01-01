@@ -195,6 +195,9 @@ public final class ZephyrMenu extends SearchMenu {
             ticksUntilLook = TICKS_BETWEEN_LOOKS;
             look((ServerPlayer) player);
         }
+        if (breeze != null) {
+            breeze.stir();
+        }
     }
 
     private void look(ServerPlayer to) {

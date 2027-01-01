@@ -26,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.AABB;
@@ -34,9 +35,11 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import thaumation.Thaumation;
 import thaumation.menu.LayOutPayload;
-import thaumation.menu.SearchActionPayload;
 import thaumation.menu.SearchActionPayload.Action;
+import thaumation.menu.SearchActionPayload;
 import thaumation.menu.ZephyrMenu;
+import thaumation.zephyr.Breeze;
+import thaumation.zephyr.Drift;
 
 /** What a Zephyr brings and puts away. Every test counts the items that it started with. */
 @GameTestHolder(Thaumation.ID)
@@ -383,6 +386,64 @@ public final class ZephyrMenuTests {
         equal(h, 0, grid(menu, Items.OAK_PLANKS));
         equal(h, 1, grid(menu, Items.BIRCH_PLANKS));
         equal(h, 1, grid(menu, Items.SPRUCE_PLANKS));
+        h.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void showsOnlyWhatWasReallyCarried(GameTestHelper h) {
+        ItemStack named = new ItemStack(Items.DIAMOND, 5);
+        named.set(DataComponents.CUSTOM_NAME, Component.literal("a secret"));
+        fill(h, NEAR, named.copy());
+        fill(h, FAR, new ItemStack(Items.DIRT, 64));
+        ServerPlayer player = player(h, GameType.SURVIVAL);
+        h.setBlock(DISH, Thaumation.ZEPHYR.get());
+        Breeze breeze = new Breeze(player, h.absolutePos(DISH));
+        breeze.tally();
+        breeze.fetch(named, 5, true);
+        breeze.putAway(new ItemStack(Items.STONE));
+        equal(h, 0, breeze.carried().size());
+        breeze.fetch(named, 2, false);
+        breeze.fetch(named, 1, false);
+        breeze.putAway(new ItemStack(Items.DIRT, 3));
+        List<Drift> carried = breeze.carried();
+        equal(h, 2, carried.size());
+        equal(h, h.absolutePos(NEAR), carried.get(0).chest());
+        h.assertTrue(!carried.get(0).toChest() && carried.get(1).toChest(), "the wrong way round");
+        h.assertTrue(!carried.get(0).look().toStack(1).has(DataComponents.CUSTOM_NAME), "everyone near is told its name");
+        equal(h, 0, breeze.carried().size());
+        h.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void halfAnUnopenedDoubleChestHidesBoth(GameTestHelper h) {
+        ZephyrTests.doubleChest(h, NEAR, Direction.NORTH);
+        RandomizableContainerBlockEntity loot = h.getBlockEntity(NEAR);
+        loot.setLootTable(BuiltInLootTables.SIMPLE_DUNGEON, 1);
+        BlockPos other = NEAR.relative(ChestBlock.getConnectedDirection(h.getBlockState(NEAR)));
+        RandomizableContainerBlockEntity plain = h.getBlockEntity(other);
+        plain.setItem(0, new ItemStack(Items.DIRT, 7));
+        ZephyrMenu menu = open(h);
+        equal(h, 0, menu.amounts().size());
+        menu.setCarried(new ItemStack(Items.DIRT, 2));
+        send(h, menu, Action.STORE_STACK, SearchActionPayload.NO_KIND);
+        equal(h, 2, menu.getCarried().getCount());
+        equal(h, 7, plain.getItem(0).getCount());
+        h.assertTrue(loot.getLootTable() != null, "the loot was made");
+        h.succeed();
+    }
+
+    @GameTest(template = "room")
+    public static void breakingTheDishGivesTheGridBackOnce(GameTestHelper h) {
+        fill(h, NEAR, new ItemStack(Items.DIRT, 10));
+        ZephyrMenu menu = open(h);
+        lay(menu, Items.OAK_PLANKS, 0, 1, 2);
+        MooringTests.breaks(h, DISH, GameType.SURVIVAL);
+        ServerPlayer player = playerOf(menu);
+        h.assertTrue(!menu.stillValid(player), "the dish is gone and its menu is not");
+        menu.removed(player);
+        menu.removed(player);
+        equal(h, 3, player.getInventory().countItem(Items.OAK_PLANKS));
+        equal(h, 10, inside(h, NEAR, Items.DIRT));
         h.succeed();
     }
 
