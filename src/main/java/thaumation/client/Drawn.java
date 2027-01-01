@@ -81,7 +81,7 @@ final class Drawn {
             }
             batch.layer().clearRenderState();
         }
-        BufferUploader.invalidate();
+        Gpu.releaseArray();
     }
 
     private void bind(VertexFormat format) {

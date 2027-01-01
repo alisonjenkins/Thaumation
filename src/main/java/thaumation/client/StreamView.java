@@ -195,6 +195,7 @@ final class StreamView {
                 GL33C.glEnableVertexAttribArray(i);
                 GL33C.glVertexAttribPointer(i, 4, GL33C.GL_FLOAT, false, VERTEX_FLOATS * 4, i * 16L);
             }
+            Gpu.releaseArray();
         }
         shape.write(0, all);
         plan(ribbons, vertices / 4);
@@ -246,9 +247,7 @@ final class StreamView {
             }
             GL33C.glEndTransformFeedback();
         }
-        GL33C.glBindBufferBase(GL33C.GL_TRANSFORM_FEEDBACK_BUFFER, 0, 0);
-        GL33C.glBindTexture(GL33C.GL_TEXTURE_BUFFER, 0);
-        GL33C.glDisable(GL33C.GL_RASTERIZER_DISCARD);
+        Gpu.endCapture();
     }
 
     private static void begin(Drawn into) {

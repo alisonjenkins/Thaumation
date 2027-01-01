@@ -272,6 +272,7 @@ final class StormView {
                 GL33C.glEnableVertexAttribArray(i);
                 GL33C.glVertexAttribPointer(i, 4, GL33C.GL_FLOAT, false, TABLE_FLOATS * 4, i * 16L);
             }
+            Gpu.releaseArray();
         }
         table.write(0, rows);
         motion.reserve((long) kindSlots * MOTION_BYTES, false);
@@ -329,9 +330,7 @@ final class StormView {
         GL33C.glMultiDrawArrays(GL33C.GL_POINTS, firsts, counts);
         GL33C.glEndTransformFeedback();
 
-        GL33C.glBindBufferBase(GL33C.GL_TRANSFORM_FEEDBACK_BUFFER, 0, 0);
-        GL33C.glBindTexture(GL33C.GL_TEXTURE_BUFFER, 0);
-        GL33C.glDisable(GL33C.GL_RASTERIZER_DISCARD);
+        Gpu.endCapture();
     }
 
     void free() {

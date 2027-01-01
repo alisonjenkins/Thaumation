@@ -1,6 +1,7 @@
 package thaumation.client;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import org.lwjgl.opengl.GL33C;
 
 /** The programs and captured items that all storms share. */
@@ -49,6 +50,23 @@ final class Gpu {
         int array = GlStateManager._glGenVertexArrays();
         GlStateManager._glBindVertexArray(array);
         return array;
+    }
+
+    /**
+     * Lets go of the mod's vertex array. The game draws on with the array it bound last, and ours have no index buffer:
+     * a draw with one of them crashes the driver.
+     */
+    static void releaseArray() {
+        GlStateManager._glBindVertexArray(0);
+        BufferUploader.invalidate();
+    }
+
+    /** Puts the state back after a transform feedback pass. */
+    static void endCapture() {
+        GL33C.glBindBufferBase(GL33C.GL_TRANSFORM_FEEDBACK_BUFFER, 0, 0);
+        GL33C.glBindTexture(GL33C.GL_TEXTURE_BUFFER, 0);
+        GL33C.glDisable(GL33C.GL_RASTERIZER_DISCARD);
+        releaseArray();
     }
 
     /** Whether a draw with the present state mixes with what is there. Buffers of whole numbers never do. */
