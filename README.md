@@ -4,12 +4,16 @@ An addon for [Thaumaturge](https://www.curseforge.com/projects/1628024), for Min
 It is in early development, and 0.1 is the first version to play.
 
 It adds a Thaumation tab to the Thaumonomicon. It appears once you have unlocked Thaumaturge's artifice and
-warded jars, and finished the entry that leads to it. In 0.1 it holds two things:
+warded jars, and finished the entry that leads to it. In 0.2 it holds three things:
 
 - **Eddy Heart**: a storm that carries what you give it, 64 kinds and 8,192 items. Everything you see flying is
   really in there. Use an item on it to store it, or an empty hand to call something back.
 - **Brass Mooring**: placed near a Heart, it drinks one jar of essentia, once. Ordo lets the storm carry
   48 more kinds, Vacuos 8,192 more items. A Heart takes four.
+- **Essentia Engine**: a brass machine that changes its shape for the essentia it holds. With Fabrico it crafts what
+  you show it, arcane recipes too, until it has as many as you asked for. Hand it the ingredients, or let hoppers and
+  golems do so. It strains the aura a little, and rests when the air is foul. It takes four shapes, but only the
+  Fabrico shape does work so far.
 
 The limits are in the server config. The graphics card works out the motion, so thousands of items cost very little
 time per frame, with shader packs too.
@@ -35,6 +39,8 @@ The jar is in `result/`. The build also runs the unit tests.
 | `gradle runGametest` | Storage, essentia, screen and research tests on a game server |
 | `gradle prepareClientRun devClasses` | Prepares the game for the scripts below |
 | `dev/script.sh dev/scripts/play.txt` | Plays all of 0.1 in the real game, from the first research on, and takes pictures |
+| `dev/script.sh dev/scripts/engine.txt` | The Essentia Engine in every shape. `engine-screen.txt` and `engine-bench.txt` show its screen and its cost |
+| `dev/upgrade.sh` | Plays a world with the released 0.1, opens it with this version, and compares every item, count and entry |
 
 Worlds, downloads and pictures go to `~/.cache/thaumation`. Set `THAUMATION_WORK` to use another folder.
 

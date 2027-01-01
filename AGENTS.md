@@ -25,3 +25,5 @@ recipes and research.
 - `README.md` lists the commands.
 - After using a new Minecraft or NeoForge class or method, run `gradle stubs` and commit the result,
   or the Nix build fails.
+- Worlds from every released version must keep loading. Change no id or saved data without a migration,
+  and run `dev/upgrade.sh` before a release.
