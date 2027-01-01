@@ -1,0 +1,55 @@
+# The Engine's shapes up close: the cut from above, the screen that asks for a shape, the Spout's foot and the runes, and the book's page.
+world works-close new
+cmd gamemode creative @a
+cmd gamerule doDaylightCycle false
+engine 0 -60 0 thaumaturge:instrumentum
+cmd data modify block 0 -60 0 cut set value "minecraft:stone_brick_stairs_from_stone_stonecutting"
+stock 0 -60 0 minecraft:stone 64
+cmd gamemode spectator @a
+look 2.9 -57 2.9 135 28
+sleep 3
+shot cut-1
+sleep 0.5
+shot cut-2
+sleep 0.5
+shot cut-3
+sleep 0.5
+shot cut-4
+cmd gamemode creative @a
+cmd setblock 0 -60 0 air
+cmd setblock 0 -60 -6 thaumation:eddy_heart
+jar 0 -61 -6 thaumaturge:motus
+store 0 -60 -6 minecraft:cobblestone 900
+cmd setblock 0 -60 0 minecraft:barrel
+spout -1 -60 0 east welcome 0 minecraft:cobblestone
+link 0 -60 -6 -1 -60 0
+look -2.2 -59.8 1.4 -139 35
+sleep 4
+shot rune-1
+sleep 0.15
+shot rune-2
+sleep 0.15
+shot rune-3
+sleep 0.15
+shot rune-4
+sleep 0.15
+shot rune-5
+sleep 0.15
+shot rune-6
+look -1.9 -60.9 1 -139 5
+sleep 0.5
+shot foot
+spout -1 -60 0 east welcome 0 minecraft:emerald
+cmd thaumaturge research @a grant thaumaturge:unlock_artifice
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:base_thaumation
+cmd thaumaturge research @a grant thaumation:essentia_engine
+sleep 1
+entry thaumation:essentia_engine
+sleep 1
+shot book-1
+key 262
+shot book-2
+key 262
+shot book-3
+close

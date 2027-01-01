@@ -1,0 +1,98 @@
+# The Engine's three works on single items, and a whole chain between a storm and an Engine. The pictures are for looking at.
+world works new
+cmd weather clear
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule sendCommandFeedback false
+cmd time set 3000
+cmd fill -20 -61 -20 20 -61 20 minecraft:polished_andesite
+look 2.4 -59.5 2.4 135 14
+engine 0 -60 0 thaumaturge:perditio
+sleep 4
+stock 0 -60 0 minecraft:cobblestone 64
+sleep 3.0
+shot crush-1
+sleep 0.4
+shot crush-2
+sleep 0.4
+shot crush-3
+sleep 0.4
+shot crush-4
+cmd setblock 0 -60 0 air
+engine 0 -60 0 thaumaturge:aqua
+sleep 4
+stock 0 -60 0 minecraft:magenta_concrete_powder 64
+sleep 3.0
+shot wash-1
+sleep 0.6
+shot wash-2
+sleep 0.6
+shot wash-3
+cmd setblock 0 -60 0 air
+engine 0 -60 0 thaumaturge:instrumentum
+sleep 4
+shot cut-unshown
+cmd gamemode survival @a
+look 3.2 -60 3.2 135 7
+sleep 1
+use 0 -60 0
+expect screen EngineScreen
+frames 10
+shot screen-shapes
+close
+look 2.4 -59.5 2.4 135 14
+cmd data modify block 0 -60 0 cut set value "minecraft:stone_brick_stairs_from_stone_stonecutting"
+sleep 0.5
+stock 0 -60 0 minecraft:stone 64
+sleep 3.0
+shot cut-1
+sleep 0.6
+shot cut-2
+sleep 0.6
+shot cut-3
+look 3.2 -60 3.2 135 7
+sleep 1
+use 0 -60 0
+expect screen EngineScreen
+frames 10
+shot screen-chosen
+close
+cmd setblock 0 -60 0 air
+# the chain
+cmd gamemode creative @a
+cmd setblock 0 -60 -6 thaumation:eddy_heart
+jar 0 -61 -6 thaumaturge:motus
+store 0 -60 -6 minecraft:cobblestone 900
+engine 0 -60 0 thaumaturge:perditio
+spout -1 -60 0 east welcome 0 minecraft:cobblestone
+spout 2 -60 0 west draw 0
+link 0 -60 -6 -1 -60 0
+link 0 -60 -6 2 -60 0
+cmd gamemode creative @a
+look 4.5 -58.6 4 140 20
+sleep 8
+why -1 -60 0
+why 2 -60 0
+shot chain-wide
+look 4.4 -59.9 1.8 127 22
+sleep 0.5
+shot chain-draw-1
+sleep 0.15
+shot chain-draw-2
+sleep 0.15
+shot chain-draw-3
+sleep 0.15
+shot chain-draw-4
+look -2.9 -59.9 2.3 -142 22
+sleep 0.5
+shot chain-welcome-1
+sleep 0.2
+shot chain-welcome-2
+sleep 0.2
+shot chain-welcome-3
+sleep 0.2
+shot chain-welcome-4
+spout -1 -60 0 east welcome 0 minecraft:emerald
+sleep 6
+why -1 -60 0
+shot welcome-finds-nothing
