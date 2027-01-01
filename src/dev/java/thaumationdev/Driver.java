@@ -5,8 +5,10 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
@@ -14,13 +16,22 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.BackupConfirmScreen;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -38,8 +49,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.opengl.GL11C;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import thaumation.block.EddyHeartBlockEntity;
 import thaumation.Thaumation;
+import thaumation.block.EddyHeartBlockEntity;
 
 /**
  * Plays a script of steps in the real game, one per line, then quits. Started with
@@ -54,6 +65,7 @@ public final class Driver {
     private final ConcurrentLinkedQueue<Runnable> jobs = new ConcurrentLinkedQueue<>();
     private final Path out = Path.of(System.getProperty("thaumation.out", "."));
     private final Bench bench = new Bench();
+    private final Hands hands = new Hands();
     private volatile long frames;
     private volatile int failures;
 
@@ -114,9 +126,17 @@ public final class Driver {
     private void step(String name, String args) throws Exception {
         String[] a = args.split(" ");
         switch (name) {
+            // name [new]; new throws away what an earlier run left
             case "world" -> {
-                jobs.add(() -> enter(a[0]));
-                until("world", () -> mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null);
+                jobs.add(() -> enter(a[0], a.length > 1));
+                until("world", () -> agreed() && mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null);
+                frames(20);
+            }
+            // host:port; from then on "cmd" is typed by the player, who must be an operator there
+            case "join" -> {
+                jobs.add(() -> ConnectScreen.startConnecting(new TitleScreen(), mc, ServerAddress.parseString(a[0]),
+                        new ServerData("script", a[0], ServerData.Type.OTHER), false, null));
+                until("server", () -> mc.level != null && mc.player != null && mc.screen == null && mc.getOverlay() == null);
                 frames(20);
             }
             case "leave" -> {
@@ -125,6 +145,11 @@ public final class Driver {
                 frames(20);
             }
             case "cmd" -> command(args);
+            // typed by the player: some commands only exist for one
+            case "say" -> {
+                hands(h -> mc.player.connection.sendCommand(args));
+                frames(10);
+            }
             // x y z yaw pitch
             case "look" -> command("tp @a " + args);
             case "frames" -> frames(Integer.parseInt(a[0]));
@@ -163,12 +188,97 @@ public final class Driver {
                 LOG.info("SCRIPT note {}, in {} frames drawn {} times, with {} shadow passes for entities", StormHooks.describe(),
                         frames - from, Naive.asked - asked, Naive.shadowsWanted - shadow);
             }
+            // x y z
+            case "use" -> hands(h -> h.use(Hands.pos(a, 0)));
+            case "hit" -> hands(h -> h.hit(Hands.pos(a, 0)));
+            // slot button PICKUP|QUICK_MOVE|THROW...
+            case "slot" -> hands(h -> h.slot(Integer.parseInt(a[0]), Integer.parseInt(a[1]), ClickType.valueOf(a[2])));
+            // slot item
+            case "put" -> hands(h -> h.put(Integer.parseInt(a[0]), a[1]));
+            // x y [button]; without a button only hover
+            case "mouse" -> hands(h -> {
+                h.point(Double.parseDouble(a[0]), Double.parseDouble(a[1]));
+                if (a.length > 2) {
+                    h.click(Integer.parseInt(a[2]));
+                }
+            });
+            case "type" -> hands(h -> h.type(args));
+            case "book" -> hands(h -> h.book(a[0]));
+            case "entry" -> hands(h -> h.entry(a[0]));
+            case "finish" -> hands(Hands::finishStage);
+            // entry theory
+            case "solve" -> {
+                MinecraftServer server = mc.getSingleplayerServer();
+                server.submit(() -> Hands.solve(server, a[0], Integer.parseInt(a[1]))).get();
+                frames(10);
+            }
+            // GLFW number: 262 is the right arrow, which turns a page
+            case "key" -> hands(h -> h.key(Integer.parseInt(a[0])));
+            case "close" -> hands(h -> mc.screen.onClose());
+            // see Hands.differs; waits for it to come true
+            case "expect" -> expect(a);
+            // seconds, then an expectation that takes longer than usual
+            case "await" -> expect(Arrays.copyOfRange(a, 1, a.length), Integer.parseInt(a[0]));
             default -> throw new IllegalArgumentException("unknown step " + name);
         }
     }
 
-    private void enter(String name) {
+    private interface Act {
+        void by(Hands hands) throws Exception;
+    }
+
+    /** Then a few frames, so that the server has answered before the next step. */
+    private void hands(Act act) throws Exception {
+        onGame(() -> {
+            try {
+                act.by(hands);
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        });
+        frames(10);
+    }
+
+    private void expect(String[] a) throws Exception {
+        expect(a, 5);
+    }
+
+    private void expect(String[] a, int seconds) throws Exception {
+        MinecraftServer server = mc.getSingleplayerServer();
+        BlockableEventLoop<?> side = server == null ? mc : server;
+        long deadline = System.nanoTime() + seconds * 1_000_000_000L;
+        String found;
+        while ((found = side.submit(() -> hands.differs(server, a)).get()) != null) {
+            if (System.nanoTime() > deadline) {
+                LOG.error("SCRIPT expected {} but found {}", String.join(" ", a), found);
+                failures++;
+                return;
+            }
+            Thread.sleep(50);
+        }
+    }
+
+    /** Always true: presses "proceed" when the game asks whether to open a world with other mods' world settings. */
+    private boolean agreed() {
+        if (mc.screen instanceof ConfirmScreen || mc.screen instanceof BackupConfirmScreen) {
+            LOG.info("SCRIPT the game asks: {}", mc.screen.getTitle().getString());
+            String yes = mc.screen instanceof ConfirmScreen ? "gui.proceed" : "selectWorld.backupJoinSkipButton";
+            jobs.add(() -> mc.screen.children().stream()
+                    .filter(c -> c instanceof Button b && b.getMessage().equals(Component.translatable(yes)))
+                    .findFirst().ifPresent(b -> ((Button) b).onPress()));
+        }
+        return true;
+    }
+
+    private void enter(String name, boolean anew) {
         mc.options.hideGui = true;
+        if (anew && mc.getLevelSource().levelExists(name)) {
+            try (var old = mc.getLevelSource().createAccess(name)) {
+                old.deleteLevel();
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
         if (mc.getLevelSource().levelExists(name)) {
             mc.createWorldOpenFlows().openWorld(name, () -> LOG.error("SCRIPT could not open {}", name));
             return;
@@ -193,6 +303,11 @@ public final class Driver {
 
     private void command(String command) throws Exception {
         MinecraftServer server = mc.getSingleplayerServer();
+        if (server == null) {
+            onGame(() -> mc.player.connection.sendCommand(command));
+            frames(20);
+            return;
+        }
         server.submit(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command)).get();
         frames(3);
     }
@@ -252,7 +367,7 @@ public final class Driver {
         long deadline = System.nanoTime() + STEP_TIMEOUT_NANOS;
         while (!done.getAsBoolean()) {
             if (System.nanoTime() > deadline) {
-                throw new IllegalStateException("timed out waiting for " + what);
+                throw new IllegalStateException("timed out waiting for " + what + " at " + Minecraft.getInstance().screen);
             }
             Thread.sleep(5);
         }

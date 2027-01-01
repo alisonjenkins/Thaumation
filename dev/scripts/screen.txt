@@ -1,0 +1,43 @@
+# The search screen, used as a player uses it. Pictures 1 to 6 are for looking at.
+world screen new
+cmd gamemode survival @a
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd thaumation fill 0 -60 0 60
+look 2.5 -60 2.5 135 25
+cmd item replace entity @a weapon.mainhand with minecraft:diamond 10
+sleep 2
+shot 1-heart
+use 0 -60 0
+expect has minecraft:diamond 0
+cmd clear @a
+use 0 -60 0
+expect screen EddyScreen
+sleep 1
+mouse 16 30
+frames 5
+shot 2-screen
+mouse 140 10 0
+type diamond
+frames 5
+shot 3-search
+mouse 16 30 0
+frames 10
+shot 4-taken
+# put it down in the pack, then back into the storm
+slot 0 0 PICKUP
+expect has minecraft:diamond 10
+slot 0 0 QUICK_MOVE
+expect has minecraft:diamond 0
+expect storm 0 -60 0 61 70
+close
+expect screen none
+# creative, and still refused; the storm must stay in sight
+cmd gamemode creative @a
+hit 0 -60 0
+sleep 1
+expect block 0 -60 0 thaumation:eddy_heart
+expect storm 0 -60 0 61 70
+shot 5-refused
+leave
+world screen
+expect storm 0 -60 0 61 70
