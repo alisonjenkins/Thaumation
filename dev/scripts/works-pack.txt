@@ -1,0 +1,56 @@
+# The Engine's three new jobs in a full pack: gains over all its recipes, JEI's pages, stone of other mods, and both shader packs.
+# Needs JEI, Iris and a mod with its own stonecutting recipes.
+world workspack new
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule sendCommandFeedback false
+cmd weather clear
+cmd time set 3000
+cmd fill -12 -61 -12 12 -61 12 minecraft:polished_andesite
+recipes
+engine -4 -60 0 thaumaturge:perditio
+engine 0 -60 0 thaumaturge:aqua
+engine 4 -60 0 thaumaturge:instrumentum
+cmd data modify block 4 -60 0 cut set value "minecraft:stone_brick_stairs_from_stone_stonecutting"
+stock -4 -60 0 minecraft:cobblestone 320
+stock 0 -60 0 minecraft:magenta_concrete_powder 320
+stock 4 -60 0 minecraft:stone 320
+cmd gamemode survival @a
+cmd clear @a
+look 1 -60 7.5 180 0
+sleep 2
+shot plain
+shaders ComplementaryReimagined_r5.10.1.zip
+sleep 4
+shot complementary-1
+sleep 0.7
+shot complementary-2
+cmd time set 18000
+sleep 3
+shot complementary-night
+cmd time set 3000
+shaders off
+look 6.5 -60 3 160 10
+use 4 -60 0
+expect screen EngineScreen
+frames 10
+shot shapes-in-the-pack
+cmd clear @a
+cmd give @a thaumation:essentia_engine
+sleep 1
+frames 10
+mouse 16 212
+frames 10
+# U: what JEI says an Engine is for
+key 85
+expect screen RecipesGui
+sleep 1
+mouse 514 102 0
+sleep 1
+shot jei-1
+mouse 538 102 0
+sleep 1
+shot jei-2
+mouse 418 102 0
+sleep 1
+shot jei-3
