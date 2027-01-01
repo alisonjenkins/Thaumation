@@ -1,0 +1,74 @@
+# A world for dev/upgrade.sh, played by the released version: two full storms, both kinds of Mooring, one storm packed up, and research.
+world upgrade new
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule randomTickSpeed 0
+cmd time set noon
+cmd gamemode survival @a
+cmd thaumaturge research @a grant thaumaturge:infusion
+cmd thaumaturge research @a grant thaumaturge:unlock_artifice
+cmd thaumaturge research @a grant thaumaturge:warded_jars
+cmd thaumaturge research @a grant thaumaturge:hungry_chest
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:eddy_heart
+cmd thaumaturge research @a grant thaumation:brass_mooring
+expect research thaumation:brass_mooring complete
+look -6 -60 3.5 180 40
+cmd setblock -4 -60 0 thaumaturge:jar_normal{Aspect:"thaumaturge:ordo",Amount:250}
+cmd setblock -8 -60 0 thaumaturge:jar_normal{Aspect:"thaumaturge:vacuos",Amount:250}
+cmd item replace entity @a weapon.mainhand with thaumation:eddy_heart
+use -6 -61 0
+cmd item replace entity @a weapon.mainhand with thaumation:brass_mooring
+use -4 -60 0
+cmd item replace entity @a weapon.mainhand with thaumation:brass_mooring
+use -8 -60 0
+expect block -4 -59 0 thaumation:brass_mooring
+expect block -8 -59 0 thaumation:brass_mooring
+sleep 60
+cmd item replace entity @a weapon.mainhand with minecraft:emerald 40
+use -6 -60 0
+store -6 -60 0 minecraft:diamond_sword[enchantments={levels:{"minecraft:sharpness":5,"minecraft:unbreaking":3}},custom_name='"Old Faithful"',damage=17]
+store -6 -60 0 minecraft:diamond_sword[damage=18]
+store -6 -60 0 minecraft:diamond_sword
+store -6 -60 0 minecraft:written_book[written_book_content={title:"Notes",author:"Dev",pages:['"one"','"two"']}]
+store -6 -60 0 minecraft:shulker_box[container=[{slot:0,item:{id:"minecraft:emerald",count:12}},{slot:5,item:{id:"minecraft:bow",count:1,components:{"minecraft:damage":9}}}]]
+store -6 -60 0 minecraft:potion[potion_contents={potion:"minecraft:long_swiftness"}]
+store -6 -60 0 minecraft:enchanted_book[stored_enchantments={levels:{"minecraft:mending":1}}]
+store -6 -60 0 thaumaturge:wand[thaumaturge:wand_parts={cap:"thaumaturge:gold",rod:"thaumaturge:greatwood"},thaumaturge:wand_vis={"thaumaturge:ordo":2500}]
+store -6 -60 0 thaumaturge:thaumonomicon
+cmd thaumation fill -6 -60 0 90
+# the second storm, which is packed up and carried
+look 4 -60 3.5 180 40
+cmd clear @a
+cmd item replace entity @a weapon.mainhand with thaumation:eddy_heart
+use 4 -61 0
+expect block 4 -60 0 thaumation:eddy_heart
+store 4 -60 0 minecraft:diamond_sword[enchantments={levels:{"minecraft:sharpness":5,"minecraft:unbreaking":3}},custom_name='"Old Faithful"',damage=17]
+store 4 -60 0 minecraft:diamond_sword[damage=18]
+store 4 -60 0 minecraft:diamond_sword
+store 4 -60 0 minecraft:written_book[written_book_content={title:"Notes",author:"Dev",pages:['"one"','"two"']}]
+store 4 -60 0 minecraft:shulker_box[container=[{slot:0,item:{id:"minecraft:emerald",count:12}},{slot:5,item:{id:"minecraft:bow",count:1,components:{"minecraft:damage":9}}}]]
+store 4 -60 0 minecraft:potion[potion_contents={potion:"minecraft:long_swiftness"}]
+store 4 -60 0 minecraft:enchanted_book[stored_enchantments={levels:{"minecraft:mending":1}}]
+store 4 -60 0 thaumaturge:wand[thaumaturge:wand_parts={cap:"thaumaturge:gold",rod:"thaumaturge:greatwood"},thaumaturge:wand_vis={"thaumaturge:ordo":2500}]
+store 4 -60 0 thaumaturge:thaumonomicon
+cmd thaumation fill 4 -60 0 40
+cmd say PACKED
+cmd data get block 4 -60 0
+cmd say END
+cmd setblock 4 -60 0 minecraft:air destroy
+cmd tp @a 4.5 -60 0.5
+sleep 3
+expect has thaumation:eddy_heart 1
+cmd say KEPT
+cmd data get block -6 -60 0
+cmd data get block -4 -59 0
+cmd data get block -8 -59 0
+cmd data get block -4 -60 0
+cmd data get block -8 -60 0
+cmd data get entity @p Inventory
+cmd data get entity @p neoforge:attachments
+cmd thaumaturge research @p query
+cmd say END
+shot 1-old
+leave
