@@ -21,8 +21,15 @@ import javax.annotation.Nullable;
  * when no way leads from it to the root. Ways run from the root, and never through an end.
  */
 public final class Web<P> {
-    /** {@code path} starts at the root. */
-    public record Way<P>(List<P> path, double length) {
+    /** {@code path} starts at the root. {@code marks} says how far along the way each of its places is. */
+    public record Way<P>(List<P> path, List<Double> marks) {
+        public double length() {
+            return marks.getLast();
+        }
+
+        public P end() {
+            return path.getLast();
+        }
     }
 
     private static final class Place<P> {
@@ -181,7 +188,7 @@ public final class Web<P> {
         for (P at = to; at != null; at = places.get(at).from) {
             path.addFirst(at);
         }
-        return new Way<>(List.copyOf(path), places.get(to).distance);
+        return new Way<>(List.copyOf(path), path.stream().map(at -> places.get(at).distance).toList());
     }
 
     private void measure() {
