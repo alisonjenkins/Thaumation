@@ -21,8 +21,12 @@ final class StormRenderer implements BlockEntityRenderer<StormBlockEntity> {
 
     @Override
     public void render(StormBlockEntity storm, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (!ShaderPack.shadowPass()) {
-            draw(Storms.updated(storm), pose.last().pose(), Vec3.atLowerCornerOf(storm.getBlockPos()), false);
+        if (ShaderPack.shadowPass()) {
+            return;
+        }
+        draw(Storms.updated(storm), pose.last().pose(), Vec3.atLowerCornerOf(storm.getBlockPos()), false);
+        if (Storms.plain()) {
+            PlainStorm.draw(storm, Storms.clock(), pose, buffers);
         }
     }
 

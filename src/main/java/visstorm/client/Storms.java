@@ -22,6 +22,7 @@ public final class Storms {
     private static long frame;
     private static long lastNanos;
     private static double seconds;
+    private static double clock;
     private static long captureUntil;
     private static Object shaderPack;
 
@@ -38,10 +39,18 @@ public final class Storms {
         running = on;
     }
 
+    /** For testing: as if the graphics card had refused, or had not. */
+    public static void setBroken(boolean on) {
+        broken = on;
+    }
+
     /** One line for logs and tests. */
     public static String describe() {
+        if (broken) {
+            return "storms drawn the plain way";
+        }
         if (gpu == null) {
-            return "no storm drawn yet" + (broken ? ", drawing failed" : "");
+            return "no storm drawn yet";
         }
         int items = 0;
         int waiting = 0;
@@ -60,6 +69,7 @@ public final class Storms {
     static void frameStarts() {
         long now = System.nanoTime();
         seconds = !running || Minecraft.getInstance().isPaused() ? 0 : Math.min(LONGEST_STEP, (now - lastNanos) / 1e9);
+        clock += seconds;
         lastNanos = now;
         captureUntil = 0;
         frame++;
@@ -80,19 +90,33 @@ public final class Storms {
         return VIEWS.get(storm);
     }
 
+    /** Whether storms must be drawn by {@link PlainStorm}. */
+    static boolean plain() {
+        return enabled && broken;
+    }
+
+    /** Seconds that storms have been moving. */
+    static double clock() {
+        return clock;
+    }
+
     /** The storm's view, worked out for this frame; null if it must not be drawn. */
     static StormView updated(StormBlockEntity storm) {
         if (!enabled || broken) {
             return null;
         }
+        try {
+            return update(storm);
+        } catch (RuntimeException e) {
+            broken = true;
+            VisStorm.LOG.error("Storms will be smaller and drawn the plain way: the graphics card could not draw them", e);
+            return null;
+        }
+    }
+
+    private static StormView update(StormBlockEntity storm) {
         if (gpu == null) {
-            try {
-                gpu = new Gpu();
-            } catch (RuntimeException e) {
-                broken = true;
-                VisStorm.LOG.error("Storms will not be drawn: this graphics driver refused their programs", e);
-                return null;
-            }
+            gpu = new Gpu();
         }
         if (captureUntil == 0) {
             captureUntil = System.nanoTime() + CAPTURE_NANOS;
