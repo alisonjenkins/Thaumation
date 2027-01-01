@@ -9,6 +9,7 @@ final class Gpu {
     private final Program mover = new Program("motion", new String[] {"seed", "life"}, new String[] {"place", "facing"});
     private final Program shaper = new Program("shape",
             new String[] {"pos", "color", "uv", "mid", "normal", "tangent", "kind", "glow", "ids"}, Layout.VARYINGS);
+    private final Program weaver = new Program("stream", new String[] {"centre", "along", "across", "spot"}, Layout.VARYINGS);
     private int captured;
     private int capturedVersion = -1;
 
@@ -18,6 +19,11 @@ final class Gpu {
 
     Program mover() {
         return mover;
+    }
+
+    /** Winds ribbons of light around the paths of streams. */
+    Program weaver() {
+        return weaver;
     }
 
     Program shaper() {

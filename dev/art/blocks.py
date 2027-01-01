@@ -339,6 +339,20 @@ def air(x, y):
     return shade((255, 255, 255), 1, 255 * min(1, 1.8 * d * d))
 
 
+def stream(x, y):
+    """Three rows that repeat from left to right: a soft band with streaks of light, a thin bright ribbon, and a speck."""
+    turn = (x + 0.5) / 64 * 2 * math.pi
+    if y < 32:
+        across = abs(y - 15.5) / 15.5
+        flow = math.sin(2 * turn + 5 * across) * 0.5 + math.sin(3 * turn - y * 0.5) * 0.3 + math.sin(turn + y * 0.3) * 0.2
+        return shade((255, 255, 255), 1, 210 * max(0, 1 - across) ** 1.4 * (0.72 + 0.28 * flow))
+    if y < 48:
+        across = abs(y - 39.5) / 7
+        return shade((255, 255, 255), 1, 255 * max(0, 1 - across) ** 0.8 * (0.8 + 0.2 * math.sin(2 * turn)))
+    d = max(0, 1 - math.hypot(x - 7.5, y - 55.5) / 7.5)
+    return shade((255, 255, 255), 1, 255 * min(1, 1.6 * d * d))
+
+
 def zephyr():
     parts = [moved(part) for part in (
         octagon(2.5, 5, 6, "old", "up down north south east west") + octagon(4.5, 6, 7, "old", "up down north south east west")
@@ -468,6 +482,7 @@ write_png("essentia_engine", engine_parts, 64, "entity")
 write_png("engine_glow", glow, 32, "entity")
 write_png("breath", breath, 32)
 write_png("zephyr", air, 64, "entity")
+write_png("stream", stream, 64, "entity")
 eddy_heart()
 essentia_engine()
 brass_mooring()

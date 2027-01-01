@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.SplittableRandom;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -71,6 +72,7 @@ final class StormView {
     private final GpuBuffer room = new GpuBuffer(GL33C.GL_DYNAMIC_DRAW);
     private final GpuBuffer motion = new GpuBuffer(GL33C.GL_DYNAMIC_COPY);
     private final Drawn drawn = new Drawn();
+    private final StreamView streams = new StreamView();
     private int tableArray;
 
     private boolean changed = true;
@@ -85,6 +87,10 @@ final class StormView {
 
     Drawn drawn() {
         return drawn;
+    }
+
+    StreamView streams() {
+        return streams;
     }
 
     int items() {
@@ -127,6 +133,8 @@ final class StormView {
             light(storm.getLevel());
             run(gpu);
         }
+        float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
+        streams.update(gpu, Storms.streams(storm), pos, storm.getLevel(), now(), partialTick, camera, captureUntil);
     }
 
     private float now() {
@@ -331,6 +339,7 @@ final class StormView {
         room.free();
         motion.free();
         drawn.free();
+        streams.free();
         if (tableArray != 0) {
             GlStateManager._glDeleteVertexArrays(tableArray);
         }

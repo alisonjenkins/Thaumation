@@ -1,8 +1,10 @@
 package thaumation.client;
 
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import thaumation.Thaumation;
@@ -14,6 +16,7 @@ public final class Storms {
     private static final double LONGEST_STEP = .1;
 
     private static final Map<EddyHeartBlockEntity, StormView> VIEWS = new IdentityHashMap<>();
+    private static final Map<EddyHeartBlockEntity, StreamShape> STREAMS = new WeakHashMap<>();
     private static Gpu gpu;
     private static boolean broken;
     private static boolean enabled = true;
@@ -59,8 +62,13 @@ public final class Storms {
         for (StormView view : VIEWS.values()) {
             items += view.items();
             waiting += view.waiting();
-            quads += view.drawn().quads();
-            calls += view.drawn().calls();
+            List<Drawn> all = new ArrayList<>(view.streams().lights());
+            all.add(view.streams().items());
+            all.add(view.drawn());
+            for (Drawn drawn : all) {
+                quads += drawn.quads();
+                calls += drawn.calls();
+            }
         }
         return "%d storms, %d items (%d waiting), %d quads, %d draw calls, %d kinds captured, %.1f MB".formatted(
                 VIEWS.size(), items, waiting, quads, calls, gpu.arena().kinds(), GpuBuffer.total() / 1e6);
@@ -84,6 +92,11 @@ public final class Storms {
 
     static List<EddyHeartBlockEntity> near(Vec3 camera, double distance) {
         return VIEWS.keySet().stream().filter(storm -> storm.getBlockPos().closerToCenterThan(camera, distance)).toList();
+    }
+
+    /** The storm's streams, as they are in this frame. */
+    static StreamShape streams(EddyHeartBlockEntity storm) {
+        return STREAMS.computeIfAbsent(storm, s -> new StreamShape(s.getBlockPos())).update(storm, clock);
     }
 
     static StormView view(EddyHeartBlockEntity storm) {
