@@ -26,7 +26,7 @@ def collect(dirs):
 def main():
     out, dirs = sys.argv[1], sys.argv[2:]
     names = collect(dirs)
-    manifest = b"Manifest-Version: 1.0\r\nCreated-By: magicvrmemory build (pack.py)\r\n\r\n"
+    manifest = b"Manifest-Version: 1.0\r\nCreated-By: Thaumation build (pack.py)\r\n\r\n"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zf:
         entries = [("META-INF/MANIFEST.MF", None)] + sorted(names.items())
         for arc, full in entries:
