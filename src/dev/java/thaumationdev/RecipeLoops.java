@@ -1,5 +1,10 @@
 package thaumationdev;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -8,6 +13,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -54,6 +61,39 @@ public final class RecipeLoops {
             });
         }
         return steps;
+    }
+
+    /** One line for each recipe: its name, whether it is ours, what it gives, and for each ingredient all that will do. */
+    public static void write(ServerLevel level, Path file) throws IOException {
+        List<String> lines = new ArrayList<>();
+        for (RecipeHolder<?> recipe : level.getRecipeManager().getRecipes()) {
+            ItemStack result = recipe.value().getResultItem(level.registryAccess());
+            if (result == null || result.isEmpty()) {
+                continue;
+            }
+            JsonArray takes = new JsonArray();
+            for (Ingredient ingredient : recipe.value().getIngredients()) {
+                JsonObject any = new JsonObject();
+                for (ItemStack stack : ingredient.getItems()) {
+                    any.addProperty(name(stack), name(stack.getCraftingRemainingItem()));
+                }
+                if (!any.isEmpty()) {
+                    takes.add(any);
+                }
+            }
+            JsonObject line = new JsonObject();
+            line.addProperty("by", recipe.id().toString());
+            line.addProperty("ours", recipe.value() instanceof UnmakingRecipe);
+            line.addProperty("gives", name(result));
+            line.addProperty("count", result.getCount());
+            line.add("takes", takes);
+            lines.add(line.toString());
+        }
+        Files.write(file, lines);
+    }
+
+    private static String name(ItemStack stack) {
+        return stack.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
     /** The ways round that begin with one of these first steps and end with more than was put in. */

@@ -211,6 +211,8 @@ public final class Driver {
             case "crowd" -> onServer(level -> Flows.crowd(level, Hands.pos(a, 0)));
             // count x y z item: how many there are in the storm, on their way and in every container within ten blocks
             case "count" -> onServer(level -> Flows.count(level, Hands.pos(a, 0), a[3]));
+            // recipes: writes what every loaded recipe takes and gives to recipes.jsonl, for dev/gains.py
+            case "recipes" -> onServer(level -> RecipeLoops.write(level, Minecraft.getInstance().gameDirectory.toPath().resolve("recipes.jsonl")));
             // crash: ends the game at once, without saving, as a power cut does
             case "crash" -> Runtime.getRuntime().halt(1);
             // ticks name seconds: how long the server works on each tick
