@@ -1,5 +1,6 @@
 package thaumation.zephyr;
 
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,7 +26,13 @@ public record Chest(BlockPos pos, @Nullable BlockPos otherHalf) {
     /** The chest at this place, or null if there is none, its other half is not loaded, or its loot is still to be made. */
     @Nullable
     public static Chest at(Level level, BlockPos pos) {
-        if (!usable(level, pos)) {
+        return at(level, pos, state -> state.is(KNOWN) && !state.is(IGNORED));
+    }
+
+    /** The same for anything that is {@code wanted}, as most things have no second half. */
+    @Nullable
+    public static Chest at(Level level, BlockPos pos, Predicate<BlockState> wanted) {
+        if (!usable(level, pos, wanted)) {
             return null;
         }
         BlockState state = level.getBlockState(pos);
@@ -35,7 +42,7 @@ public record Chest(BlockPos pos, @Nullable BlockPos otherHalf) {
         }
         Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
         BlockPos other = pos.relative(type == ChestType.LEFT ? facing.getClockWise() : facing.getCounterClockWise());
-        if (!usable(level, other)) {
+        if (!usable(level, other, wanted)) {
             return null;
         }
         BlockState otherState = level.getBlockState(other);
@@ -56,12 +63,12 @@ public record Chest(BlockPos pos, @Nullable BlockPos otherHalf) {
         return otherHalf == null ? distance : Math.min(distance, otherHalf.distSqr(from));
     }
 
-    private static boolean usable(Level level, BlockPos pos) {
+    private static boolean usable(Level level, BlockPos pos, Predicate<BlockState> wanted) {
         if (!level.isLoaded(pos)) {
             return false;
         }
         BlockState state = level.getBlockState(pos);
-        return state.is(KNOWN) && !state.is(IGNORED)
+        return wanted.test(state)
                 && !(level.getBlockEntity(pos) instanceof RandomizableContainer loot && loot.getLootTable() != null);
     }
 

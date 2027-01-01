@@ -24,15 +24,19 @@ public record Drift(BlockPos chest, ItemKey look, boolean toChest) {
             ByteBufCodecs.BOOL, Drift::toChest,
             Drift::new);
 
-    /** Everyone close by is told, so it says how the item looks and not what is in it or what it is called. */
     static Drift of(Chest chest, ItemStack kind, boolean toChest) {
+        return new Drift(chest.pos(), look(kind), toChest);
+    }
+
+    /** Everyone close by is told, so it says how the item looks and not what is in it or what it is called. */
+    public static ItemKey look(ItemStack kind) {
         ItemStack look = new ItemStack(kind.getItem());
         for (TypedDataComponent<?> component : kind.getComponents()) {
             if (isLook(component.type())) {
                 copy(component, look);
             }
         }
-        return new Drift(chest.pos(), ItemKey.of(look), toChest);
+        return ItemKey.of(look);
     }
 
     private static boolean isLook(DataComponentType<?> type) {
