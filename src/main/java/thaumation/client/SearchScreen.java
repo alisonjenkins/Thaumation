@@ -211,6 +211,8 @@ public abstract class SearchScreen<M extends SearchMenu> extends AbstractContain
             setFocused(null);
         } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
             search.setValue("");
+            setFocused(search);
+            return true;
         }
         if (isHovering(BAR_X, GRID_Y, BAR_WIDTH, barHeight, x, y)) {
             scrolling = true;
