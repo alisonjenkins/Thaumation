@@ -441,27 +441,27 @@ public final class EngineTests {
                 .thenExecute(() -> calm(h, 400)).thenSucceed();
     }
 
-    private static EssentiaEngineBlockEntity place(GameTestHelper h, BlockPos at, ServerPlayer player) {
+    static EssentiaEngineBlockEntity place(GameTestHelper h, BlockPos at, ServerPlayer player) {
         EssentiaEngineBlock block = Thaumation.ESSENTIA_ENGINE.get();
         h.setBlock(at, block);
         block.setPlacedBy(h.getLevel(), h.absolutePos(at), h.getBlockState(at), player, new ItemStack(block));
         return h.getBlockEntity(at);
     }
 
-    private static EssentiaEngineBlockEntity ready(GameTestHelper h, BlockPos at, ResourceKey<IAspect> aspect) {
+    static EssentiaEngineBlockEntity ready(GameTestHelper h, BlockPos at, ResourceKey<IAspect> aspect) {
         calm(h, 400);
         EssentiaEngineBlockEntity engine = place(h, at, StorageTests.player(h, GameType.SURVIVAL));
         fill(h, engine, aspect);
         return engine;
     }
 
-    private static void fill(GameTestHelper h, EssentiaEngineBlockEntity engine, ResourceKey<IAspect> aspect) {
+    static void fill(GameTestHelper h, EssentiaEngineBlockEntity engine, ResourceKey<IAspect> aspect) {
         IEssentiaConduit socket = EssentiaAccess.conduit(h.getLevel(), engine.getBlockPos(), Direction.DOWN);
         StorageTests.equal(h, FULL, socket.insert(MooringTests.aspect(h, aspect), 1000, Direction.DOWN, false));
     }
 
     /** Through the same buttons as the screen. */
-    private static void show(GameTestHelper h, EssentiaEngineBlockEntity engine, ItemStack... items) {
+    static void show(GameTestHelper h, EssentiaEngineBlockEntity engine, ItemStack... items) {
         ServerPlayer player = StorageTests.player(h, GameType.SURVIVAL);
         EngineMenu menu = new EngineMenu(0, player.getInventory(), engine.getBlockPos());
         for (int i = 0; i < 9; i++) {
@@ -491,7 +491,7 @@ public final class EngineTests {
         return all;
     }
 
-    private static void calm(GameTestHelper h, float vis) {
+    static void calm(GameTestHelper h, float vis) {
         BlockPos at = h.absolutePos(AT);
         AuraHelper.drainFlux(h.getLevel(), at, AuraHelper.getFlux(h.getLevel(), at), false);
         AuraHelper.addVis(h.getLevel(), at, Math.max(0, vis - AuraHelper.getVis(h.getLevel(), at)));
