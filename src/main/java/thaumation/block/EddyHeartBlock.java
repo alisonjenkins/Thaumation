@@ -1,12 +1,14 @@
 package thaumation.block;
 
+import com.leclowndu93150.thaumaturge.api.casters.IInteractWithCaster;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -28,8 +30,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import thaumation.Thaumation;
 import thaumation.menu.EddyMenu;
+import thaumation.stream.Wand;
 
-public final class EddyHeartBlock extends TetheredBlock {
+public final class EddyHeartBlock extends TetheredBlock implements IInteractWithCaster {
     private static final Component TITLE = Component.translatable("screen.thaumation.eddy_heart");
     private static final MapCodec<EddyHeartBlock> CODEC = simpleCodec(EddyHeartBlock::new);
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
@@ -51,7 +54,8 @@ public final class EddyHeartBlock extends TetheredBlock {
     @Override
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, Thaumation.EDDY_HEART_ENTITY.get(), EddyHeartBlockEntity::serverTick);
+        return createTickerHelper(type, Thaumation.EDDY_HEART_ENTITY.get(),
+                level.isClientSide ? (l, p, s, storm) -> storm.flow().tick() : EddyHeartBlockEntity::serverTick);
     }
 
     @Override
@@ -89,16 +93,27 @@ public final class EddyHeartBlock extends TetheredBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    @Override
+    public boolean onCasterRightClick(Level level, ItemStack caster, Player player, BlockPos pos, Direction side, InteractionHand hand) {
+        if (player instanceof ServerPlayer toucher) {
+            Wand.touch(toucher, pos);
+        }
+        return true;
+    }
+
     /** Covers every way a block can go, including explosions, pistons of other mods and commands. */
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
         if (!moving && !state.is(newState.getBlock()) && level instanceof ServerLevel
-                && level.getBlockEntity(pos) instanceof EddyHeartBlockEntity storm && !storm.contents().isEmpty()) {
-            ItemStack item = new ItemStack(this);
-            item.set(Thaumation.PACKED.get(), storm.pack());
-            ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5, item);
-            entity.setDefaultPickUpDelay();
-            level.addFreshEntity(entity);
+                && level.getBlockEntity(pos) instanceof EddyHeartBlockEntity storm) {
+            storm.streams().letGo((ServerLevel) level);
+            if (storm.holdsAnything()) {
+                ItemStack item = new ItemStack(this);
+                item.set(Thaumation.PACKED.get(), storm.pack());
+                ItemEntity entity = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.25, pos.getZ() + 0.5, item);
+                entity.setDefaultPickUpDelay();
+                level.addFreshEntity(entity);
+            }
         }
         super.onRemove(state, level, pos, newState, moving);
     }
@@ -107,7 +122,7 @@ public final class EddyHeartBlock extends TetheredBlock {
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         return params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof EddyHeartBlockEntity storm
-                && (storm.packed() || !storm.contents().isEmpty())
+                && (storm.packed() || storm.holdsAnything())
                 ? List.of() : List.of(new ItemStack(this));
     }
 }

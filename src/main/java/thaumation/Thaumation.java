@@ -46,6 +46,15 @@ import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.menu.EddyMenu;
 import thaumation.menu.ZephyrMenu;
 import thaumation.storage.Packed;
+import thaumation.stream.MotusMouth;
+import thaumation.stream.Sigil;
+import thaumation.stream.SigilItem;
+import thaumation.stream.SpoutBlock;
+import thaumation.stream.SpoutBlockEntity;
+import thaumation.stream.SpoutMenu;
+import thaumation.stream.StreamRingBlock;
+import thaumation.stream.StreamRingBlockEntity;
+import thaumation.stream.Wand;
 import thaumation.zephyr.ZephyrBlock;
 import thaumation.zephyr.ZephyrBlockEntity;
 
@@ -77,6 +86,15 @@ public final class Thaumation {
     public static final DeferredBlock<ZephyrBlock> ZEPHYR = BLOCKS.registerBlock("zephyr", ZephyrBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(1.5f, 6).pushReaction(PushReaction.DESTROY).sound(SoundType.COPPER).noOcclusion());
     public static final DeferredItem<BlockItem> ZEPHYR_ITEM = ITEMS.registerSimpleBlockItem(ZEPHYR);
+    public static final DeferredBlock<StreamRingBlock> STREAM_RING = BLOCKS.registerBlock("stream_ring", StreamRingBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(1.5f, 6).pushReaction(PushReaction.DESTROY).sound(SoundType.COPPER).noOcclusion().noCollission());
+    public static final DeferredItem<BlockItem> STREAM_RING_ITEM = ITEMS.registerSimpleBlockItem(STREAM_RING);
+    public static final DeferredBlock<SpoutBlock> SPOUT = BLOCKS.registerBlock("spout", SpoutBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(1.5f, 6).pushReaction(PushReaction.DESTROY).sound(SoundType.COPPER).noOcclusion());
+    public static final DeferredItem<BlockItem> SPOUT_ITEM = ITEMS.registerSimpleBlockItem(SPOUT);
+    public static final DeferredItem<SigilItem> SIGIL_DRAW = sigil("sigil_draw", Sigil.DRAW);
+    public static final DeferredItem<SigilItem> SIGIL_KEEP = sigil("sigil_keep", Sigil.KEEP);
+    public static final DeferredItem<SigilItem> SIGIL_WELCOME = sigil("sigil_welcome", Sigil.WELCOME);
     public static final Supplier<BlockEntityType<EddyHeartBlockEntity>> EDDY_HEART_ENTITY = ENTITIES.register("eddy_heart",
             () -> BlockEntityType.Builder.of(EddyHeartBlockEntity::new, EDDY_HEART.get()).build(null));
     public static final Supplier<BlockEntityType<BrassMooringBlockEntity>> BRASS_MOORING_ENTITY = ENTITIES.register("brass_mooring",
@@ -85,10 +103,16 @@ public final class Thaumation {
             () -> BlockEntityType.Builder.of(EssentiaEngineBlockEntity::new, ESSENTIA_ENGINE.get()).build(null));
     public static final Supplier<BlockEntityType<ZephyrBlockEntity>> ZEPHYR_ENTITY = ENTITIES.register("zephyr",
             () -> BlockEntityType.Builder.of(ZephyrBlockEntity::new, ZEPHYR.get()).build(null));
+    public static final Supplier<BlockEntityType<StreamRingBlockEntity>> STREAM_RING_ENTITY = ENTITIES.register("stream_ring",
+            () -> BlockEntityType.Builder.of(StreamRingBlockEntity::new, STREAM_RING.get()).build(null));
+    public static final Supplier<BlockEntityType<SpoutBlockEntity>> SPOUT_ENTITY = ENTITIES.register("spout",
+            () -> BlockEntityType.Builder.of(SpoutBlockEntity::new, SPOUT.get()).build(null));
     public static final Supplier<MenuType<EddyMenu>> EDDY_MENU = MENUS.register("eddy_heart",
             () -> IMenuTypeExtension.create((id, inventory, data) -> new EddyMenu(id, inventory, data.readBlockPos())));
     public static final Supplier<MenuType<EngineMenu>> ENGINE_MENU = MENUS.register("essentia_engine",
             () -> IMenuTypeExtension.create((id, inventory, data) -> new EngineMenu(id, inventory, data.readBlockPos())));
+    public static final Supplier<MenuType<SpoutMenu>> SPOUT_MENU = MENUS.register("spout",
+            () -> IMenuTypeExtension.create((id, inventory, data) -> new SpoutMenu(id, inventory, data.readBlockPos())));
     public static final Supplier<MenuType<ZephyrMenu>> ZEPHYR_MENU = MENUS.register("zephyr",
             () -> IMenuTypeExtension.create((id, inventory, data) -> new ZephyrMenu(id, inventory, data.readBlockPos())));
     public static final Supplier<DataComponentType<Drunk>> DRUNK = COMPONENTS.registerComponentType("drunk",
@@ -110,11 +134,18 @@ public final class Thaumation {
         NeoForge.EVENT_BUS.addListener(StormSync::chunkSent);
         NeoForge.EVENT_BUS.addListener(StormCommand::register);
         NeoForge.EVENT_BUS.addListener(TetheredBlock::breaking);
+        NeoForge.EVENT_BUS.addListener(Wand::loggedOut);
         LOG.info("Thaumation loaded");
+    }
+
+    private static DeferredItem<SigilItem> sigil(String name, Sigil sigil) {
+        return ITEMS.registerItem(name, p -> new SigilItem(sigil, p), new Item.Properties());
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         EssentiaCapabilities.registerConduit(event, BRASS_MOORING_ENTITY.get(), (mooring, side) -> mooring);
+        EssentiaCapabilities.registerConduit(event, EDDY_HEART_ENTITY.get(), (heart, side) -> MotusMouth.of(heart.streams()));
+        EssentiaCapabilities.registerConduit(event, STREAM_RING_ENTITY.get(), (ring, side) -> MotusMouth.of(ring.streams()));
         event.registerBlockEntity(EssentiaCapabilities.ASPECT_QUERY, BRASS_MOORING_ENTITY.get(), (mooring, side) -> mooring);
         event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, entity, side) -> EngineHandler.at(level, pos, state), ESSENTIA_ENGINE.get());
         IBlockCapabilityProvider<EngineSocket, Direction> socket = (level, pos, state, entity, side) -> EngineSocket.at(level, pos, state);
@@ -128,6 +159,11 @@ public final class Thaumation {
             event.accept(BRASS_MOORING_ITEM);
             event.accept(ESSENTIA_ENGINE_ITEM);
             event.accept(ZEPHYR_ITEM);
+            event.accept(STREAM_RING_ITEM);
+            event.accept(SPOUT_ITEM);
+            event.accept(SIGIL_DRAW);
+            event.accept(SIGIL_KEEP);
+            event.accept(SIGIL_WELCOME);
         }
     }
 }

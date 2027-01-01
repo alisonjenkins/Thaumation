@@ -1,0 +1,199 @@
+package thaumation.stream;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.state.BlockState;
+import thaumation.Permission;
+import thaumation.Thaumation;
+import thaumation.storage.ItemKey;
+
+public final class SpoutBlockEntity extends StreamNodeBlockEntity {
+    public static final int MAX_CHOICES = 9;
+    public static final int MAX_AMOUNT = 9999;
+    private static final int ASK_AGAIN_TICKS = 1200;
+    private static final Wait[] WAITS = Wait.values();
+
+    private final SpoutWork work = new SpoutWork(this);
+    @Nullable
+    private Sigil sigil;
+    private List<Choice> choices = List.of();
+    private int amount = 64;
+    private Wait wait = Wait.NOTHING;
+
+    /** The Spout opens its target in the name of whoever last told it what to do. */
+    @Nullable
+    private UUID keeper;
+    private boolean allowed;
+    private String askedFor = "";
+    private long askAgain;
+
+    public SpoutBlockEntity(BlockPos pos, BlockState state) {
+        super(Thaumation.SPOUT_ENTITY.get(), pos, state);
+    }
+
+    @Override
+    public boolean isEnd() {
+        return true;
+    }
+
+    SpoutWork work() {
+        return work;
+    }
+
+    @Nullable
+    public Sigil sigil() {
+        return sigil;
+    }
+
+    public List<Choice> choices() {
+        return choices;
+    }
+
+    /** How many a Spout with the Sigil of Keeping keeps. */
+    public int amount() {
+        return amount;
+    }
+
+    /** Why it stands still, for the client too. */
+    public Wait waitsFor() {
+        return sigil == null ? Wait.NO_SIGIL : heart() == null ? Wait.UNJOINED : wait;
+    }
+
+    void setWait(Wait wait) {
+        if (this.wait != wait) {
+            this.wait = wait;
+            sync();
+        }
+    }
+
+    boolean names(ItemKey key, Streams streams) {
+        for (Choice choice : choices) {
+            if (choice.names(key, streams.traits(key).aspects())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Nullable
+    Target target() {
+        return Target.find(level, worldPosition, getBlockState().getValue(SpoutBlock.FACING));
+    }
+
+    // ---- what a player tells it ----
+
+    public void setSigil(ServerPlayer player, @Nullable Sigil sigil) {
+        this.sigil = sigil;
+        if (sigil == Sigil.KEEP) {
+            choices = choices.stream().filter(choice -> choice.item() != null).limit(1).toList();
+        }
+        told(player);
+    }
+
+    public void setChoices(ServerPlayer player, List<Choice> choices) {
+        this.choices = List.copyOf(choices);
+        told(player);
+    }
+
+    public void setAmount(ServerPlayer player, int amount) {
+        this.amount = Math.clamp(amount, 1, MAX_AMOUNT);
+        told(player);
+    }
+
+    /** From now on it acts in the name of {@code player}. */
+    void told(ServerPlayer player) {
+        keeper = player.getUUID();
+        work.settingsChanged();
+        wait = Wait.NOTHING;
+        Target target = target();
+        if (target != null) {
+            ask(player, target);
+        }
+        Streams streams = streams();
+        askAgain = streams == null ? 0 : streams.clock() + ASK_AGAIN_TICKS;
+        if (streams != null) {
+            streams.wake();
+        }
+        sync();
+    }
+
+    /** Asks the keeper's rights now and then while they are here, and goes by the last answer while they are not. */
+    boolean mayOpen(ServerLevel level, Target target, long clock) {
+        boolean known = nameOf(target).equals(askedFor);
+        if (known && !allowed) {
+            return false;
+        }
+        if (!known || clock >= askAgain) {
+            ServerPlayer player = keeper == null ? null : level.getServer().getPlayerList().getPlayer(keeper);
+            if (player == null || player.level() != level) {
+                return known;
+            }
+            askAgain = clock + ASK_AGAIN_TICKS + level.random.nextInt(ASK_AGAIN_TICKS / 10);
+            ask(player, target);
+        }
+        return allowed;
+    }
+
+    private void ask(ServerPlayer player, Target target) {
+        askedFor = nameOf(target);
+        allowed = Permission.mayOpen(player, target.pos()) && (target.otherHalf() == null || Permission.mayOpen(player, target.otherHalf()));
+        setChanged();
+    }
+
+    private static String nameOf(Target target) {
+        return BuiltInRegistries.BLOCK.getKey(target.state().getBlock()) + "@" + target.pos().asLong();
+    }
+
+    // ---- saving ----
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        sigil = Sigil.CODEC.byName(tag.getString("sigil"));
+        List<Choice> loaded = new ArrayList<>();
+        for (Tag choice : tag.getList("choices", Tag.TAG_COMPOUND)) {
+            Choice.load((CompoundTag) choice, registries).ifPresent(loaded::add);
+        }
+        choices = List.copyOf(loaded);
+        amount = tag.contains("amount") ? tag.getInt("amount") : 64;
+        wait = WAITS[Math.clamp(tag.getInt("wait"), 0, WAITS.length - 1)];
+        keeper = tag.hasUUID("keeper") ? tag.getUUID("keeper") : null;
+        allowed = tag.getBoolean("allowed");
+        askedFor = tag.getString("asked_for");
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (sigil != null) {
+            tag.putString("sigil", sigil.getSerializedName());
+        }
+        ListTag saved = new ListTag();
+        choices.forEach(choice -> saved.add(choice.save(registries)));
+        tag.put("choices", saved);
+        tag.putInt("amount", amount);
+        tag.putBoolean("allowed", allowed);
+        tag.putString("asked_for", askedFor);
+        if (keeper != null) {
+            tag.putUUID("keeper", keeper);
+        }
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        tag.putInt("wait", wait.ordinal());
+        tag.remove("keeper");
+        return tag;
+    }
+}

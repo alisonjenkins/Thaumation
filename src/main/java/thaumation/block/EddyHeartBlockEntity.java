@@ -29,6 +29,8 @@ import thaumation.storage.Packed;
 import thaumation.storage.PackedStorm;
 import thaumation.storage.StormContents;
 import thaumation.storage.Vault;
+import thaumation.stream.Flow;
+import thaumation.stream.Streams;
 
 public final class EddyHeartBlockEntity extends BlockEntity implements Clearable {
     /** A new block reaches clients up to a tick after it is placed; items sent earlier would be lost. */
@@ -37,6 +39,9 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
 
     private final StormContents contents = new StormContents(this::limits);
     private final Map<BlockPos, Essence> moorings = new LinkedHashMap<>();
+    private final Streams streams = new Streams(this);
+    private final Flow flow = new Flow();
+    private boolean joined;
     private boolean packed;
     private boolean sendAll = true;
     private int age;
@@ -47,6 +52,24 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
 
     public EddyHeartBlockEntity(BlockPos pos, BlockState state) {
         super(Thaumation.EDDY_HEART_ENTITY.get(), pos, state);
+    }
+
+    public Streams streams() {
+        return streams;
+    }
+
+    /** Only ever filled where a player sees it. */
+    public Flow flow() {
+        return flow;
+    }
+
+    /** For when what is joined has changed, or the streams have begun or ceased to thirst. */
+    public void streamsChanged() {
+        setChanged();
+        if (streams.web().size() > 0 != joined) {
+            joined = !joined;
+            invalidateCapabilities();
+        }
     }
 
     public StormContents contents() {
@@ -148,7 +171,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     }
 
     boolean holdsAnything() {
-        return level != null && level.isClientSide ? !shown.isEmpty() : !contents.isEmpty();
+        return level != null && level.isClientSide ? !shown.isEmpty() : !contents.isEmpty() || !streams.traffic().isEmpty();
     }
 
     /** True once the contents have left in an item, so the block must not drop a second one. */
@@ -158,6 +181,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
 
     Packed pack() {
         packed = true;
+        streams.gather();
         return PackedStorm.pack(((ServerLevel) level).getServer(), contents);
     }
 
@@ -168,6 +192,8 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         if (storm.age % MOORING_CHECK_TICKS == 0) {
             storm.dropLostMoorings();
         }
+        storm.streams.tick((ServerLevel) level);
+        storm.streams.showNews((ServerLevel) level);
         Vault.Changes<ItemKey> changes = storm.contents.vault().drainChanges();
         boolean full = storm.sendAll;
         if (full) {
@@ -185,6 +211,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         for (StormItemsPayload p : StormItemsPayload.encode(worldPosition, true, everything(), level.registryAccess())) {
             PacketDistributor.sendToPlayer(player, p);
         }
+        streams.showAll(player);
     }
 
     private Vault.Changes<ItemKey> everything() {
@@ -210,6 +237,8 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         contents.load(tag, registries);
+        streams.load(tag, registries);
+        joined = streams.web().size() > 0;
         moorings.clear();
         for (Tag line : tag.getList("moorings", Tag.TAG_COMPOUND)) {
             CompoundTag mooring = (CompoundTag) line;
@@ -223,6 +252,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         contents.save(tag, registries);
+        streams.save(tag, registries);
         ListTag lines = new ListTag();
         moorings.forEach((pos, essence) -> {
             CompoundTag mooring = new CompoundTag();
@@ -251,6 +281,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     @Override
     public void clearContent() {
         contents.clear();
+        streams.clear();
         setChanged();
     }
 }

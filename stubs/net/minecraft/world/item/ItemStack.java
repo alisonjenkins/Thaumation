@@ -26,5 +26,6 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public static net.minecraft.world.item.ItemStack parseOptional(net.minecraft.core.HolderLookup.Provider a0, net.minecraft.nbt.CompoundTag a1) { throw new AssertionError(); }
     public void applyComponents(net.minecraft.core.component.DataComponentMap a0) { throw new AssertionError(); }
     public void applyComponents(net.minecraft.core.component.DataComponentPatch a0) { throw new AssertionError(); }
+    public void consume(int a0, net.minecraft.world.entity.LivingEntity a1) { throw new AssertionError(); }
     public void shrink(int a0) { throw new AssertionError(); }
 }

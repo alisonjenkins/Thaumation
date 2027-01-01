@@ -6,6 +6,8 @@ import thaumation.menu.EddyAmountsPayload;
 import thaumation.menu.LayOutPayload;
 import thaumation.menu.SearchActionPayload;
 import thaumation.menu.ZephyrKindsPayload;
+import thaumation.stream.MovingPayload;
+import thaumation.stream.StretchesPayload;
 import thaumation.zephyr.StirPayload;
 
 public final class StormSync {
@@ -19,7 +21,9 @@ public final class StormSync {
                 .playToServer(SearchActionPayload.TYPE, SearchActionPayload.STREAM_CODEC, SearchActionPayload::handle)
                 .playToClient(ZephyrKindsPayload.TYPE, ZephyrKindsPayload.STREAM_CODEC, ZephyrKindsPayload::handle)
                 .playToServer(LayOutPayload.TYPE, LayOutPayload.STREAM_CODEC, LayOutPayload::handle)
-                .playToClient(StirPayload.TYPE, StirPayload.STREAM_CODEC, StirPayload::handle);
+                .playToClient(StirPayload.TYPE, StirPayload.STREAM_CODEC, StirPayload::handle)
+                .playToClient(StretchesPayload.TYPE, StretchesPayload.STREAM_CODEC, StretchesPayload::handle)
+                .playToClient(MovingPayload.TYPE, MovingPayload.STREAM_CODEC, MovingPayload::handle);
     }
 
     /** Contents can outgrow the chunk packet, so they follow it in packets of their own. */

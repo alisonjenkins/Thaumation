@@ -1,0 +1,31 @@
+package thaumation.stream;
+
+import net.minecraft.network.chat.Component;
+
+/** Why a Spout stands still. */
+public enum Wait {
+    /** It does not wait for anything that somebody has to do. */
+    NOTHING(""),
+    NO_SIGIL("spout.no_sigil"),
+    UNNAMED("spout.unnamed"),
+    UNJOINED("spout.unjoined"),
+    NO_WAY("spout.no_way"),
+    NO_TARGET("spout.no_target"),
+    FORBIDDEN("spout.forbidden"),
+    FULL("spout.full"),
+    STORM_KINDS("eddy.full_kinds"),
+    STORM_AMOUNT("eddy.full_amount"),
+    LACKS("spout.lacks"),
+    HIDDEN("spout.hidden"),
+    CLASH("spout.clash");
+
+    private final String key;
+
+    Wait(String key) {
+        this.key = key;
+    }
+
+    public Component message() {
+        return Component.translatable("message.thaumation." + key);
+    }
+}

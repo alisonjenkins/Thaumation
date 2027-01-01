@@ -3,6 +3,7 @@ package net.minecraft.world.level.block;
 public class Block extends net.minecraft.world.level.block.state.BlockBehaviour implements net.minecraft.world.level.ItemLike, net.neoforged.neoforge.common.extensions.IBlockExtension {
     protected com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.Block> codec() { throw new AssertionError(); }
     protected final void registerDefaultState(net.minecraft.world.level.block.state.BlockState a0) { throw new AssertionError(); }
+    protected net.minecraft.world.level.block.state.StateDefinition<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState> stateDefinition;
     protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState> a0) { throw new AssertionError(); }
     protected void spawnDestroyParticles(net.minecraft.world.level.Level a0, net.minecraft.world.entity.player.Player a1, net.minecraft.core.BlockPos a2, net.minecraft.world.level.block.state.BlockState a3) { throw new AssertionError(); }
     public Block(net.minecraft.world.level.block.state.BlockBehaviour.Properties a0) { }

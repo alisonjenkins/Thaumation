@@ -3,6 +3,7 @@ package thaumation.storage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.ObjLongConsumer;
 import java.util.function.Supplier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -45,7 +46,7 @@ public final class StormContents {
             return ItemStack.EMPTY;
         }
         ItemKey key = ItemKey.of(stack);
-        if (!vault.contains(key) && encode(key, registries).isEmpty()) {
+        if (!canSave(key, registries)) {
             return stack;
         }
         int accepted = (int) vault.insert(key, stack.getCount(), simulate);
@@ -70,11 +71,7 @@ public final class StormContents {
     public void save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
         for (Vault.Entry<ItemKey> e : vault.entries()) {
-            CompoundTag saved = new CompoundTag();
-            saved.put(ITEM, encode(e.key(), registries)
-                    .orElseThrow(() -> new IllegalStateException("stored item can no longer be saved: " + e.key().shared())));
-            saved.putLong(COUNT, e.count());
-            list.add(saved);
+            list.add(write(e.key(), e.count(), registries));
         }
         list.addAll(unreadable);
         if (!list.isEmpty()) {
@@ -84,14 +81,36 @@ public final class StormContents {
 
     public void load(CompoundTag tag, HolderLookup.Provider registries) {
         clear();
-        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
         ListTag list = tag.getList(ITEMS, Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag saved = list.getCompound(i);
-            ItemStack.SINGLE_ITEM_CODEC.parse(ops, saved.get(ITEM)).result().ifPresentOrElse(
-                    stack -> vault.restore(ItemKey.of(stack), saved.getLong(COUNT)),
-                    () -> unreadable.add(saved.copy()));
+            read(list.getCompound(i), registries, vault::restore);
         }
+    }
+
+    public boolean canSave(ItemKey key, HolderLookup.Provider registries) {
+        return vault.contains(key) || encode(key, registries).isPresent();
+    }
+
+    /** Writes a kind and its count in the one form that {@link #read} knows. */
+    public static CompoundTag write(ItemKey key, long count, HolderLookup.Provider registries) {
+        CompoundTag saved = new CompoundTag();
+        saved.put(ITEM, encode(key, registries)
+                .orElseThrow(() -> new IllegalStateException("stored item can no longer be saved: " + key.shared())));
+        saved.putLong(COUNT, count);
+        return saved;
+    }
+
+    /** Gives what {@link #write} wrote to {@code taker}, or keeps it as it is if its mod is gone. */
+    public void read(CompoundTag saved, HolderLookup.Provider registries, ObjLongConsumer<ItemKey> taker) {
+        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
+        ItemStack.SINGLE_ITEM_CODEC.parse(ops, saved.get(ITEM)).result().ifPresentOrElse(
+                stack -> taker.accept(ItemKey.of(stack), saved.getLong(COUNT)),
+                () -> {
+                    CompoundTag kept = new CompoundTag();
+                    Optional.ofNullable(saved.get(ITEM)).ifPresent(item -> kept.put(ITEM, item.copy()));
+                    kept.putLong(COUNT, saved.getLong(COUNT));
+                    unreadable.add(kept);
+                });
     }
 
     private static Optional<Tag> encode(ItemKey key, HolderLookup.Provider registries) {

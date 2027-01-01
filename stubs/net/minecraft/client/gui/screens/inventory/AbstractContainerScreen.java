@@ -9,6 +9,7 @@ public abstract class AbstractContainerScreen<T extends net.minecraft.world.inve
     protected int leftPos;
     protected int topPos;
     protected java.util.List<net.minecraft.network.chat.Component> getTooltipFromContainerItem(net.minecraft.world.item.ItemStack a0) { throw new AssertionError(); }
+    protected void containerTick() { throw new AssertionError(); }
     protected void init() { throw new AssertionError(); }
     protected void renderLabels(net.minecraft.client.gui.GuiGraphics a0, int a1, int a2) { throw new AssertionError(); }
     protected void renderTooltip(net.minecraft.client.gui.GuiGraphics a0, int a1, int a2) { throw new AssertionError(); }

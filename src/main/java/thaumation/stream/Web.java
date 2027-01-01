@@ -23,6 +23,15 @@ import javax.annotation.Nullable;
 public final class Web<P> {
     /** {@code path} starts at the root. {@code marks} says how far along the way each of its places is. */
     public record Way<P>(List<P> path, List<Double> marks) {
+        /** Measures a path that was found before. */
+        public static <P> Way<P> along(List<P> path, ToDoubleBiFunction<P, P> distance) {
+            List<Double> marks = new ArrayList<>(List.of(0.0));
+            for (int i = 1; i < path.size(); i++) {
+                marks.add(marks.getLast() + distance.applyAsDouble(path.get(i - 1), path.get(i)));
+            }
+            return new Way<>(List.copyOf(path), List.copyOf(marks));
+        }
+
         public double length() {
             return marks.getLast();
         }
