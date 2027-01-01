@@ -184,6 +184,12 @@ public final class Driver {
             case "engine" -> onServer(level -> Engines.fill(level, Hands.pos(a, 0), a[3]));
             // x y z how-many-to-keep nine-items
             case "recipe" -> onServer(level -> Engines.show(level, Hands.pos(a, 0), Integer.parseInt(a[3]), Arrays.copyOfRange(a, 4, 13)));
+            // x y z items...
+            case "bring" -> onServer(level -> Breezes.carry(level, Hands.pos(a, 0), false, Arrays.copyOfRange(a, 3, a.length)));
+            case "away" -> onServer(level -> Breezes.carry(level, Hands.pos(a, 0), true, Arrays.copyOfRange(a, 3, a.length)));
+            // x y z place-in-the-list-of-all-items
+            case "fill" -> onServer(level -> Breezes.fill(level, Hands.pos(a, 0), Integer.parseInt(a[3])));
+            case "scan" -> onServer(level -> Breezes.time(level, Hands.pos(a, 0)));
             case "set" -> onGame(() -> StormHooks.set(a[0], a[1]));
             case "note" -> {
                 int asked = Naive.asked;

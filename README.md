@@ -40,6 +40,7 @@ The jar is in `result/`. The build also runs the unit tests.
 | `gradle prepareClientRun devClasses` | Prepares the game for the scripts below |
 | `dev/script.sh dev/scripts/play.txt` | Plays all of 0.1 in the real game, from the first research on, and takes pictures |
 | `dev/script.sh dev/scripts/engine.txt` | The Essentia Engine in every shape. `engine-screen.txt` and `engine-bench.txt` show its screen and its cost |
+| `dev/script.sh dev/scripts/zephyr.txt` | The Zephyr beside a few chests: its air, what it carries, its screen, and what one look costs |
 | `dev/upgrade.sh` | Plays a world with the released 0.1, opens it with this version, and compares every item, count and entry |
 
 Worlds, downloads and pictures go to `~/.cache/thaumation`. Set `THAUMATION_WORK` to use another folder.
