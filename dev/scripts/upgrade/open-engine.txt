@@ -1,0 +1,15 @@
+# The same world, opened by the version under test. dev/upgrade.sh compares what both wrote.
+world upgrade-engine
+sleep 20
+cmd say KEPT
+cmd data get block 0 -60 0
+cmd data get block 8 -60 0
+cmd data get entity @p Inventory
+cmd data get entity @p neoforge:attachments
+cmd say END
+use 0 -60 0
+expect screen EngineScreen
+frames 10
+shot 1-new
+close
+leave

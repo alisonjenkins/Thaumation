@@ -1,0 +1,24 @@
+# A world for dev/upgrade.sh, played by every released version that has the Engine: one that is filled and taught, and one that is not.
+world upgrade-engine new
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule randomTickSpeed 0
+cmd gamemode survival @a
+cmd clear @a
+cmd tp @a 3.5 -60 3.5 135 15
+engine 0 -60 0 thaumaturge:fabrico
+recipe 0 -60 0 5 minecraft:netherite_ingot - minecraft:netherite_ingot minecraft:netherite_ingot minecraft:chest minecraft:netherite_ingot - minecraft:netherite_ingot -
+engine 8 -60 0 thaumaturge:terra
+cmd give @a thaumation:essentia_engine 3
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:essentia_engine
+sleep 20
+cmd say KEPT
+cmd data get block 0 -60 0
+cmd data get block 8 -60 0
+cmd data get entity @p Inventory
+cmd data get entity @p neoforge:attachments
+cmd say END
+sleep 1
+shot 1-old
+leave
