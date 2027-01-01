@@ -2,6 +2,8 @@ package visstormdev;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,9 +15,13 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.commands.arguments.item.ItemInput;
+import net.minecraft.commands.arguments.item.ItemParser;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -23,13 +29,19 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.lwjgl.opengl.GL11C;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import visstorm.VisStorm;
 
 /**
  * Plays a script of steps in the real game, one per line, then quits. Started with
@@ -49,7 +61,7 @@ public final class Driver {
 
     private long lastFrame;
 
-    public Driver() {
+    public Driver(IEventBus bus) {
         String script = System.getProperty("visstorm.script");
         if (script == null) {
             return;
@@ -59,7 +71,9 @@ public final class Driver {
                 job.run();
             }
         });
-        NeoForge.EVENT_BUS.register(Naive.class);
+        bus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
+                e.registerBlockEntityRenderer(VisStorm.STORM_ENTITY.get(), context -> new Naive()));
+        NeoForge.EVENT_BUS.addListener(Naive::castShadows);
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Pre e) -> bench.frameStart());
         NeoForge.EVENT_BUS.addListener((RenderFrameEvent.Post e) -> {
             bench.frameEnd();
@@ -128,14 +142,29 @@ public final class Driver {
                 done.join();
                 until("reload", () -> mc.getOverlay() == null);
             }
+            // off, or the file name of a pack in shaderpacks/; needs Iris
+            case "shaders" -> {
+                onGame(() -> ShaderPacks.use(args));
+                frames(20);
+            }
             // label seconds
             case "bench" -> {
                 onGame(() -> bench.start(a[0]));
                 Thread.sleep((long) (Double.parseDouble(a[1]) * 1000));
                 onGame(() -> bench.finish(out.resolve("bench.csv")));
             }
+            // x y z item, as /give writes items
+            case "store" -> store(new BlockPos(Integer.parseInt(a[0]), Integer.parseInt(a[1]), Integer.parseInt(a[2])),
+                    args.split(" ", 4)[3]);
             case "set" -> onGame(() -> StormHooks.set(a[0], a[1]));
-            case "note" -> onGame(() -> LOG.info("SCRIPT note {}", StormHooks.describe()));
+            case "note" -> {
+                int asked = Naive.asked;
+                int shadow = Naive.askedForShadow;
+                long from = frames;
+                frames(60);
+                LOG.info("SCRIPT note {}, in {} frames drawn {} times and {} times for shadows", StormHooks.describe(),
+                        frames - from, Naive.asked - asked, Naive.askedForShadow - shadow);
+            }
             default -> throw new IllegalArgumentException("unknown step " + name);
         }
     }
@@ -167,6 +196,23 @@ public final class Driver {
     private void command(String command) throws Exception {
         MinecraftServer server = mc.getSingleplayerServer();
         server.submit(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command)).get();
+        frames(3);
+    }
+
+    private void store(BlockPos pos, String item) throws Exception {
+        MinecraftServer server = mc.getSingleplayerServer();
+        server.submit(() -> {
+            try {
+                var parsed = new ItemParser(server.registryAccess()).parse(new StringReader(item));
+                ItemStack stack = new ItemInput(parsed.item(), parsed.components()).createItemStack(1, false);
+                IItemHandler storm = server.overworld().getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
+                if (!ItemHandlerHelper.insertItem(storm, stack, false).isEmpty()) {
+                    throw new IllegalStateException("storm refused " + item);
+                }
+            } catch (CommandSyntaxException e) {
+                throw new IllegalArgumentException(item, e);
+            }
+        }).get();
         frames(3);
     }
 

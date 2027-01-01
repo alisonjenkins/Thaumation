@@ -1,0 +1,65 @@
+# Which shadows a pack gives: of the storm, of the same items drawn plainly, and of a pillar, a chest and a dropped item.
+# Needs Iris and the packs that shaders.txt needs.
+world shaders
+cmd weather clear
+cmd gamerule doDaylightCycle false
+cmd time set 3000
+cmd kill @e[type=item]
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+cmd setblock 0 -60 0 minecraft:air
+cmd setblock 0 -60 0 visstorm:storm
+cmd visstorm fill 0 -60 0 60
+cmd setblock 4 -59 -3 minecraft:chest
+cmd fill 7 -60 -2 7 -58 -2 minecraft:stone
+cmd summon minecraft:item 5.5 -59 -2.5 {Item:{id:"minecraft:gold_block",count:1},NoGravity:1b,Age:-32768}
+look 9 -52 9 135 38
+sleep 5
+set run false
+shaders cr.zip
+sleep 2
+set draw gpu
+sleep .5
+shot cr-gpu
+set draw twin
+sleep .5
+shot cr-plain
+set draw off
+sleep .5
+shot cr-none
+set draw gpu
+shaders noble.zip
+sleep 2
+set draw gpu
+sleep .5
+shot noble-gpu
+set draw twin
+sleep .5
+shot noble-plain
+set draw off
+sleep .5
+shot noble-none
+set draw gpu
+shaders bsl.zip
+sleep 2
+set draw gpu
+sleep .5
+shot bsl-gpu
+set draw twin
+sleep .5
+shot bsl-plain
+set draw off
+sleep .5
+shot bsl-none
+set draw gpu
+shaders photon.zip
+sleep 2
+set draw gpu
+sleep .5
+shot photon-gpu
+set draw twin
+sleep .5
+shot photon-plain
+set draw off
+sleep .5
+shot photon-none
+set draw gpu

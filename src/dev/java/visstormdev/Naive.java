@@ -1,30 +1,40 @@
 package visstormdev;
 
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.lang.reflect.Field;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.SequencedMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL33C;
 import visstorm.block.StormBlockEntity;
+import visstorm.client.Storms;
 
-/** Draws the storm's items the plain way, one item renderer call each, to compare speed and looks. */
-final class Naive {
+/**
+ * Stands in for the storm's renderer and can draw the items the plain way, one item renderer call each, to compare
+ * speed and looks. Being a renderer itself, it is asked for shadows too, as any other mod's would be.
+ */
+final class Naive implements BlockEntityRenderer<StormBlockEntity> {
     enum Mode {
         /** Nothing is drawn. */
         OFF,
@@ -36,43 +46,107 @@ final class Naive {
         TWIN
     }
 
-    private static final BlockPos STORM = new BlockPos(0, -60, 0);
     private static final float LARGEST = .6F;
 
     static Mode mode = Mode.GPU;
 
+    /** How often the game has asked for a storm, for the picture and for shadows. */
+    static int asked;
+    static int askedForShadow;
+
     private static final Map<Integer, Vector3f[]> BOXES = new HashMap<>();
 
-    private Naive() {
+    private static final MultiBufferSource.BufferSource DIRECT = direct();
+
+    /** A glint is written together with the item it covers, so it needs a buffer of its own. */
+    private static MultiBufferSource.BufferSource direct() {
+        SequencedMap<RenderType, ByteBufferBuilder> own = new LinkedHashMap<>();
+        for (RenderType type : List.of(Sheets.translucentItemSheet(), Sheets.translucentCullBlockSheet(), RenderType.glint(),
+                RenderType.glintTranslucent(), RenderType.entityGlint(), RenderType.entityGlintDirect())) {
+            own.put(type, new ByteBufferBuilder(type.bufferSize()));
+        }
+        return MultiBufferSource.immediateWithBuffers(own, new ByteBufferBuilder(1 << 16));
     }
 
-    @SubscribeEvent
-    static void draw(RenderLevelStageEvent event) throws ReflectiveOperationException {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || mode == Mode.OFF || mode == Mode.GPU) {
+    private final BlockEntityRenderer<StormBlockEntity> real = real();
+
+    @SuppressWarnings("unchecked")
+    private static BlockEntityRenderer<StormBlockEntity> real() {
+        try {
+            var constructor = Class.forName("visstorm.client.StormRenderer").getDeclaredConstructor();
+            constructor.setAccessible(true);
+            return (BlockEntityRenderer<StormBlockEntity>) constructor.newInstance();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Override
+    public void render(StormBlockEntity storm, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        if (ShaderPacks.shadowPass()) {
+            askedForShadow++;
+        } else {
+            asked++;
+        }
+        if (mode == Mode.OFF || mode == Mode.GPU) {
+            real.render(storm, partialTick, pose, buffers, light, overlay);
             return;
         }
-        Level level = Minecraft.getInstance().level;
-        if (level == null || !(level.getBlockEntity(STORM) instanceof StormBlockEntity storm)) {
+        pose.pushPose();
+        pose.translate(.5, 0, .5);
+        if (mode == Mode.TWIN) {
+            // Iris treats what is drawn through "buffers" as part of the block; these should look as dropped items do.
+            twins(storm, storm.getLevel(), pose, DIRECT);
+            DIRECT.endBatch();
+        } else {
+            BOXES.clear();
+            rough(storm, storm.getLevel(), pose, buffers);
+        }
+        pose.popPose();
+    }
+
+    /** The storm casts its shadows from this event, so for a fair picture the plain items do too. */
+    static void castShadows(RenderLevelStageEvent event) {
+        if (mode != Mode.TWIN || event.getStage() != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS
+                || !ShaderPacks.shadowPass() || !ShaderPacks.entityShadows()) {
             return;
         }
         Vec3 camera = event.getCamera().getPosition();
-        PoseStack pose = event.getPoseStack();
-        MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-        pose.pushPose();
-        pose.translate(STORM.getX() + .5 - camera.x, STORM.getY() - camera.y, STORM.getZ() + .5 - camera.z);
-        if (mode == Mode.TWIN) {
-            twins(storm, level, pose, buffers);
-        } else {
-            BOXES.clear();
-            rough(storm, level, pose, buffers);
-        }
-        buffers.endBatch();
-        pose.popPose();
+        ShaderPacks.outsideTerrain(() -> {
+            for (StormBlockEntity storm : List.copyOf(storms().keySet())) {
+                PoseStack pose = new PoseStack();
+                pose.mulPose(event.getModelViewMatrix());
+                Vec3 from = Vec3.atBottomCenterOf(storm.getBlockPos()).subtract(camera);
+                pose.translate(from.x, from.y, from.z);
+                twins(storm, storm.getLevel(), pose, DIRECT);
+                DIRECT.endBatch();
+            }
+        });
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<StormBlockEntity, Object> storms() {
+        return (Map<StormBlockEntity, Object>) read(Storms.class, null, "VIEWS");
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(StormBlockEntity storm) {
+        return real.shouldRenderOffScreen(storm);
+    }
+
+    @Override
+    public int getViewDistance() {
+        return real.getViewDistance();
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(StormBlockEntity storm) {
+        return real.getRenderBoundingBox(storm);
     }
 
     private static void rough(StormBlockEntity storm, Level level, PoseStack pose, MultiBufferSource buffers) {
         double t = System.nanoTime() / 1e9;
-        int light = LevelRenderer.getLightColor(level, STORM.above());
+        int light = LevelRenderer.getLightColor(level, storm.getBlockPos().above());
         storm.shown().forEach((id, stack) -> {
             RandomSource random = RandomSource.create(id * 7919L);
             double h = random.nextDouble();
@@ -86,9 +160,8 @@ final class Naive {
         });
     }
 
-    private static void twins(StormBlockEntity storm, Level level, PoseStack pose, MultiBufferSource buffers)
-            throws ReflectiveOperationException {
-        Object view = ((Map<?, ?>) read(Class.forName("visstorm.client.Storms"), null, "VIEWS")).get(storm);
+    private static void twins(StormBlockEntity storm, Level level, PoseStack pose, MultiBufferSource buffers) {
+        Object view = storms().get(storm);
         float[] motion = new float[(int) read(view.getClass(), view, "kindSlots") * 8];
         Object buffer = read(view.getClass(), view, "motion");
         GL33C.glBindBuffer(GL33C.GL_COPY_READ_BUFFER, (int) read(buffer.getClass(), buffer, "id"));
@@ -108,9 +181,7 @@ final class Naive {
             float scale = motion[at + 3] * fit;
             pose.scale(scale, scale, scale);
             pose.translate(-(box[0].x + box[1].x) / 2, -(box[0].y + box[1].y) / 2, -(box[0].z + box[1].z) / 2);
-            ItemStack plain = stack.copy();
-            plain.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
-            item(plain, (int) motion[at + 6] | (int) motion[at + 7] << 16, pose, buffers, level);
+            item(stack, (int) motion[at + 6] | (int) motion[at + 7] << 16, pose, buffers, level);
             pose.popPose();
         }
     }
@@ -120,10 +191,14 @@ final class Naive {
                 OverlayTexture.NO_OVERLAY, pose, buffers, level, 0);
     }
 
-    private static Object read(Class<?> type, Object from, String name) throws ReflectiveOperationException {
-        Field field = type.getDeclaredField(name);
-        field.setAccessible(true);
-        return field.get(from);
+    private static Object read(Class<?> type, Object from, String name) {
+        try {
+            Field field = type.getDeclaredField(name);
+            field.setAccessible(true);
+            return field.get(from);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static Vector3f[] box(ItemStack stack, Level level) {

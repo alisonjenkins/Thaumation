@@ -1,0 +1,90 @@
+# The twin comparison without and with shader packs, with a chest, a shield and a glowing sword among the items.
+# Needs Iris, and in the game's shaderpacks folder: cr.zip, cr-shadow.zip, noble.zip, bsl.zip and photon.zip.
+# cr-shadow.zip is Complementary again, with ENTITY_SHADOW=2 in cr-shadow.zip.txt, so that blocks cast shadows too.
+world shaders
+cmd gamerule doDaylightCycle false
+cmd time set 3000
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+cmd setblock 0 -60 0 minecraft:air
+cmd setblock 0 -60 0 visstorm:storm
+store 0 -60 0 minecraft:diamond_sword[enchantment_glint_override=true]
+store 0 -60 0 minecraft:chest
+store 0 -60 0 minecraft:shield
+store 0 -60 0 minecraft:glowstone
+store 0 -60 0 minecraft:gold_block
+store 0 -60 0 minecraft:lava_bucket
+store 0 -60 0 minecraft:lime_stained_glass
+store 0 -60 0 minecraft:emerald_ore
+store 0 -60 0 minecraft:sea_lantern
+store 0 -60 0 minecraft:ender_chest[enchantment_glint_override=true]
+store 0 -60 0 minecraft:red_banner
+store 0 -60 0 minecraft:diamond_block
+look 2 -58 3 145 0
+sleep 4
+set run false
+shaders off
+sleep 4
+note
+shot off-gpu
+set draw twin
+sleep 2
+shot off-plain
+set draw off
+sleep 2
+shot off-none
+set draw gpu
+shaders cr.zip
+sleep 4
+note
+shot cr-gpu
+set draw twin
+sleep 2
+shot cr-plain
+set draw off
+sleep 2
+shot cr-none
+set draw gpu
+shaders cr-shadow.zip
+sleep 4
+note
+shot cr-shadow-gpu
+set draw twin
+sleep 2
+shot cr-shadow-plain
+set draw off
+sleep 2
+shot cr-shadow-none
+set draw gpu
+shaders noble.zip
+sleep 4
+note
+shot noble-gpu
+set draw twin
+sleep 2
+shot noble-plain
+set draw off
+sleep 2
+shot noble-none
+set draw gpu
+shaders bsl.zip
+sleep 4
+note
+shot bsl-gpu
+set draw twin
+sleep 2
+shot bsl-plain
+set draw off
+sleep 2
+shot bsl-none
+set draw gpu
+shaders photon.zip
+sleep 4
+note
+shot photon-gpu
+set draw twin
+sleep 2
+shot photon-plain
+set draw off
+sleep 2
+shot photon-none
+set draw gpu
