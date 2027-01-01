@@ -1,0 +1,50 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "vis": 100,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    }
+  ],
+  "pattern": [
+    "BMB",
+    "TJT",
+    "WSW"
+  ],
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "M": {
+      "item": "thaumaturge:mechanism_complex"
+    },
+    "T": {
+      "item": "thaumaturge:tube"
+    },
+    "J": {
+      "item": "thaumaturge:jar_normal"
+    },
+    "W": {
+      "tag": "c:planks/greatwood"
+    },
+    "S": {
+      "item": "thaumaturge:stone_arcane"
+    }
+  },
+  "result": {
+    "id": "thaumation:essentia_engine",
+    "count": 1
+  },
+  "research": {
+    "entry": "thaumation:essentia_engine"
+  }
+}

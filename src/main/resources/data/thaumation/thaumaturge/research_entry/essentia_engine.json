@@ -1,0 +1,76 @@
+{
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.essentia_engine.title",
+  "parents": [
+    "thaumation:base_thaumation",
+    "thaumaturge:tubes"
+  ],
+  "column": 2,
+  "row": 0,
+  "icons": [
+    "thaumation:essentia_engine"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumation.essentia_engine.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        }
+      ],
+      "obtain": [
+        {
+          "items": [
+            "thaumaturge:mechanism_simple"
+          ],
+          "amount": 1
+        },
+        {
+          "items": [
+            "thaumaturge:phial"
+          ],
+          "amount": 1,
+          "components": {
+            "thaumaturge:aspects": [
+              {
+                "aspect": "thaumaturge:machina",
+                "amount": 10
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.essentia_engine.stage_1",
+      "recipes": [
+        "thaumation:arcane_workbench/essentia_engine"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 3
+    }
+  ],
+  "complexity": 2,
+  "meta": [
+    "spiky"
+  ]
+}
