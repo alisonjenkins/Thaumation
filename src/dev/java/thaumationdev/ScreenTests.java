@@ -58,6 +58,14 @@ public final class ScreenTests {
         h.succeed();
     }
 
+    /** Minecraft opens whatever the block offers a spectator without saying where the block is, and that drops the connection. */
+    @GameTest(template = "empty")
+    public static void spectatorsAreOfferedNoScreen(GameTestHelper h) {
+        h.setBlock(POS, Thaumation.EDDY_HEART.get());
+        h.assertTrue(h.getBlockState(POS).getMenuProvider(h.getLevel(), h.absolutePos(POS)) == null, "the Heart offers spectators a screen");
+        h.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void clicksMoveWhatTheyShould(GameTestHelper h) {
         EddyHeartBlockEntity storm = storm(h);

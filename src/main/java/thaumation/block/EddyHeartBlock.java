@@ -10,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -85,14 +84,9 @@ public final class EddyHeartBlock extends TetheredBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide) {
-            player.openMenu(getMenuProvider(state, level, pos), pos);
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new EddyMenu(id, inventory, pos), TITLE), pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    @Override
-    protected MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
-        return new SimpleMenuProvider((id, inventory, player) -> new EddyMenu(id, inventory, pos), TITLE);
     }
 
     /** Covers every way a block can go, including explosions, pistons of other mods and commands. */
