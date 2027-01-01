@@ -1,0 +1,44 @@
+# The storm on a dedicated server: start one on port 37679 that has the player Dev in its ops.json, then play this.
+join 127.0.0.1:37679
+cmd forceload add 0 0
+sleep 2
+cmd gamemode creative
+cmd fill 0 199 0 9 199 9 minecraft:stone
+cmd fill 0 200 0 9 204 9 minecraft:air
+cmd tp @s 5 200 3 0 30
+cmd setblock 5 200 5 thaumation:eddy_heart
+cmd setblock 7 200 5 thaumaturge:jar_normal{Aspect:"thaumaturge:ordo",Amount:250}
+cmd setblock 7 201 5 thaumation:brass_mooring
+cmd gamemode survival
+cmd thaumation fill 5 200 5 60
+cmd clear @s
+cmd item replace entity @s weapon.mainhand with minecraft:emerald 40
+use 5 200 5
+expect has minecraft:emerald 0
+use 5 200 5
+expect screen EddyScreen
+sleep 1
+mouse 140 10 0
+type emerald
+frames 10
+mouse 16 30 1
+frames 10
+shot 1-screen
+slot 0 0 PICKUP
+expect has minecraft:emerald 1
+close
+# long enough for the Mooring to drink its jar
+sleep 40
+cmd data get block 5 200 5 kinds
+cmd data get block 7 201 5
+shot 2-server
+hit 5 200 5
+sleep 2
+expect block 5 200 5 thaumation:eddy_heart
+# and again as if the player had come back
+leave
+join 127.0.0.1:37679
+expect has minecraft:emerald 1
+sleep 3
+shot 3-back
+cmd data get block 5 200 5
