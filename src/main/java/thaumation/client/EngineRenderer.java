@@ -73,7 +73,8 @@ final class EngineRenderer implements BlockEntityRenderer<EssentiaEngineBlockEnt
             items(engine, motion, pose, buffers, above);
         }
         glass(motion, parts, base, buffers.getBuffer(GLASS), above);
-        if (!ShaderPack.shadowPass()) {
+        // Packs make their own glow, and some draw this one as a dark square.
+        if (!ShaderPack.inUse()) {
             glow(motion, pose, buffers.getBuffer(GLOW));
         }
         pose.popPose();

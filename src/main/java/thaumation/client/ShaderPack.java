@@ -12,9 +12,10 @@ import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import thaumation.Thaumation;
 
-/** What storms need to know about Iris. Without Iris there is never a pack. */
+/** What the drawing needs to know about Iris. Without Iris there is never a pack. */
 final class ShaderPack {
     private static final ByteBufferBuilder SCRATCH = new ByteBufferBuilder(1024);
+    private static MethodHandle inUse;
     private static MethodHandle shadowPass;
     private static MethodHandle itemIds;
     private static MethodHandle pipeline;
@@ -28,6 +29,8 @@ final class ShaderPack {
             MethodHandles.Lookup lookup = MethodHandles.publicLookup();
             Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
             Object iris = lookup.findStatic(api, "getInstance", MethodType.methodType(api)).invoke();
+            inUse = lookup.findVirtual(api, "isShaderPackInUse", MethodType.methodType(boolean.class)).bindTo(iris)
+                    .asType(MethodType.methodType(boolean.class));
             shadowPass = lookup.findVirtual(api, "isRenderingShadowPass", MethodType.methodType(boolean.class)).bindTo(iris)
                     .asType(MethodType.methodType(boolean.class));
             Class<?> settings = Class.forName("net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings");
@@ -89,6 +92,14 @@ final class ShaderPack {
             overridePhase.invokeExact((Object) pipeline.invokeExact(), phase);
         } catch (Throwable e) {
             throw new IllegalStateException("telling Iris what is being drawn", e);
+        }
+    }
+
+    static boolean inUse() {
+        try {
+            return inUse != null && (boolean) inUse.invokeExact();
+        } catch (Throwable e) {
+            throw new IllegalStateException("asking Iris for the shader pack", e);
         }
     }
 
