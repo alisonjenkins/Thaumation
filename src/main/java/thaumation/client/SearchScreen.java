@@ -6,10 +6,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.BiFunction;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -21,7 +24,7 @@ import thaumation.menu.SearchActionPayload.Action;
 import thaumation.menu.SearchMenu;
 
 /** A screen that finds a kind by its name: rows of kinds above, with the player's own slots below. */
-abstract class SearchScreen<M extends SearchMenu> extends AbstractContainerScreen<M> {
+public abstract class SearchScreen<M extends SearchMenu> extends AbstractContainerScreen<M> {
     private static final int COLUMNS = 9;
     private static final int CELL = 18;
     static final int GRID_X = 8;
@@ -112,6 +115,17 @@ abstract class SearchScreen<M extends SearchMenu> extends AbstractContainerScree
         int row = Mth.clamp((int) (y - topPos - GRID_Y) / CELL, 0, rows - 1);
         int index = (firstRow + row) * COLUMNS + column;
         return index < kinds.size() ? index : -1;
+    }
+
+    /** The stored kind under the mouse and where its cell lies, for mods that answer keys pressed over an item. */
+    public final <T> Optional<T> underMouse(double x, double y, BiFunction<ItemStack, Rect2i, Optional<T>> use) {
+        int at = kindAt(x, y);
+        if (at < 0) {
+            return Optional.empty();
+        }
+        int place = at - firstRow * COLUMNS;
+        return use.apply(kinds.get(at).stack, new Rect2i(leftPos + GRID_X + place % COLUMNS * CELL,
+                topPos + GRID_Y + place / COLUMNS * CELL, CELL, CELL));
     }
 
     @Override
