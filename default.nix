@@ -13,6 +13,10 @@ let
     "io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar" = "sha256-GX/S1sa0r+Z32elb8uNrSaC8q9/OBYNoP7c/KaP1pAc=";
     "io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar" = "sha256-qKygyOk0esx1yIXsx0kZXZd1NpqlILknby0RKCEKbBc=";
     "org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar" = "sha256-e5a/PuaJSau1vEZVWawnDgVRWW+jRSP934kOxBjd4Tw=";
+    "it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar" = "sha256-tVQ+4I0GLVUc8KXJvA+3BYiwOCB5ApukiUH6nJvopdQ=";
+    "org/joml/joml/1.10.5/joml-1.10.5.jar" = "sha256-ysnyL4OnqjPuvac8Fv9SYePLSRG2uvz0x56khgmdDJo=";
+    "org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar" = "sha256-3Jx7LUjoOW1oiV+JAv+gHkYlPeRN/pJ1M/8JRX6/7sQ=";
+    "org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar" = "sha256-UGLadQ5ffsieJ+i2e31A+oxLFokBWeNfgoEWzmyOyh4=";
   } ++ [
     (magic-vr-memory.neoforgeMaven "net/neoforged/bus/8.0.5/bus-8.0.5.jar"
       "sha256-cF4k83dSgJSZpc0MfdMeqr89kzxdOyBgFo6U6e9iWTo=")

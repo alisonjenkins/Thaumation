@@ -1,0 +1,11 @@
+package net.minecraft.client;
+
+public class Minecraft extends net.minecraft.util.thread.ReentrantBlockableEventLoop<java.lang.Runnable> implements com.mojang.blaze3d.platform.WindowEventHandler, net.neoforged.neoforge.client.extensions.IMinecraftExtension {
+    public boolean isPaused() { throw new AssertionError(); }
+    public com.mojang.blaze3d.platform.Window getWindow() { throw new AssertionError(); }
+    public net.minecraft.client.multiplayer.ClientLevel level;
+    public net.minecraft.client.renderer.GameRenderer gameRenderer;
+    public net.minecraft.client.renderer.entity.ItemRenderer getItemRenderer() { throw new AssertionError(); }
+    public static net.minecraft.client.Minecraft getInstance() { throw new AssertionError(); }
+    public void close() { throw new AssertionError(); }
+}
