@@ -43,6 +43,7 @@ public final class ResearchTests {
     private static final ResourceLocation BASE = id("base_thaumation");
     private static final ResourceLocation HEART = id("eddy_heart");
     private static final ResourceLocation MOORING = id("brass_mooring");
+    private static final ResourceLocation ENGINE = id("essentia_engine");
 
     private ResearchTests() {
     }
@@ -50,7 +51,7 @@ public final class ResearchTests {
     @GameTest(template = "empty")
     public static void everyEntryNamesRecipesThatExist(GameTestHelper h) {
         var entries = h.getLevel().registryAccess().registryOrThrow(IResearchEntry.REGISTRY_KEY);
-        for (ResourceLocation id : List.of(UNLOCK, BASE, HEART, MOORING)) {
+        for (ResourceLocation id : List.of(UNLOCK, BASE, HEART, MOORING, ENGINE)) {
             IResearchEntry entry = entries.get(id);
             h.assertTrue(entry != null, id + " did not load");
             for (var stage : entry.stages()) {
