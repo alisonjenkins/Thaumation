@@ -178,6 +178,8 @@ final class Hands {
             case "block" -> BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos(a, 1)).getBlock()).toString();
             // item count
             case "has" -> String.valueOf(player.getInventory().countItem(BuiltInRegistries.ITEM.get(ResourceLocation.parse(a[1]))));
+            // x y z true|false
+            case "same" -> String.valueOf(Breezes.same(level, pos(a, 1)));
             // x y z item
             case "pedestal" -> {
                 var item = ItemStack.parseOptional(level.registryAccess(), level.getBlockEntity(pos(a, 1)).saveWithoutMetadata(level.registryAccess()).getCompound("Item"));
@@ -194,7 +196,7 @@ final class Hands {
             default -> throw new IllegalArgumentException("unknown expectation " + a[0]);
         };
         int described = switch (a[0]) {
-            case "storm", "limits", "block", "pedestal" -> 4;
+            case "storm", "limits", "block", "pedestal", "same" -> 4;
             case "has", "research" -> 2;
             default -> 1;
         };

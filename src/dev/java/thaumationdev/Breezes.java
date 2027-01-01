@@ -2,6 +2,8 @@ package thaumationdev;
 
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -11,6 +13,10 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import thaumation.zephyr.Breeze;
 
 /** Puts a Zephyr to work with no screen in the way of looking at it. */
@@ -54,6 +60,28 @@ final class Breezes {
             kinds = new Breeze(player, dish).tally().size();
         }
         LogUtils.getLogger().info("SCRIPT one look over {} kinds takes {} ms", kinds, (System.nanoTime() - start) / 1e6 / LOOKS);
+    }
+
+    static void stock(ServerLevel level, BlockPos pos, String item, int count) {
+        IItemHandler chest = level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
+        ItemStack left = ItemHandlerHelper.insertItem(chest, new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(item)), count), false);
+        if (!left.isEmpty()) {
+            throw new IllegalStateException(left + " does not fit at " + pos);
+        }
+    }
+
+    private static final Map<BlockPos, String> REMEMBERED = new HashMap<>();
+
+    static void remember(ServerLevel level, BlockPos pos) {
+        REMEMBERED.put(pos, describe(level, pos));
+    }
+
+    static boolean same(Level level, BlockPos pos) {
+        return describe(level, pos).equals(REMEMBERED.get(pos));
+    }
+
+    private static String describe(Level level, BlockPos pos) {
+        return level.getBlockState(pos) + " " + level.getBlockEntity(pos).saveWithoutMetadata(level.registryAccess());
     }
 
     static void claim(ServerLevel level, String x, String z) throws ReflectiveOperationException {

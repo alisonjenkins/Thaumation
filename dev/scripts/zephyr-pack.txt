@@ -12,9 +12,9 @@ cmd item replace block 11 -60 8 container.0 with minecraft:diamond 12
 cmd item replace block 11 -60 8 container.1 with minecraft:oak_planks 64
 cmd item replace block 11 -60 8 container.2 with minecraft:crafting_table 1
 cmd setblock 11 -60 11 sophisticatedstorage:chest
-cmd item replace block 11 -60 11 container.0 with minecraft:lapis_lazuli 9
+stock 11 -60 11 minecraft:lapis_lazuli 9
 cmd setblock 14 -60 12 sophisticatedstorage:barrel
-cmd item replace block 14 -60 12 container.0 with minecraft:quartz 7
+stock 14 -60 12 minecraft:quartz 7
 # loot that nobody has opened
 cmd setblock 11 -60 5 lootr:lootr_chest{LootTable:"minecraft:chests/simple_dungeon"}
 cmd setblock 14 -60 4 minecraft:barrel{LootTable:"minecraft:chests/simple_dungeon"}
@@ -31,6 +31,12 @@ expect screen none
 use 11 -60 8
 expect screen ContainerScreen
 close
+remember 11 -60 8
+remember 11 -60 11
+remember 14 -60 12
+remember 11 -60 5
+remember 14 -60 4
+remember 17 -60 8
 # both hands full, of things that do something to a chest when it is clicked
 cmd item replace entity @a weapon.mainhand with sophisticatedstorage:basic_to_iron_tier_upgrade 1
 cmd item replace entity @a weapon.offhand with sophisticatedstorage:packing_tape 1
@@ -42,15 +48,28 @@ shot 1-all
 close
 expect has sophisticatedstorage:basic_to_iron_tier_upgrade 1
 expect has sophisticatedstorage:packing_tape 1
-expect block 11 -60 8 minecraft:chest
-expect block 11 -60 11 sophisticatedstorage:chest
-expect block 14 -60 12 sophisticatedstorage:barrel
+expect same 11 -60 8 true
+expect same 11 -60 11 true
+expect same 14 -60 12 true
+expect same 11 -60 5 true
+expect same 14 -60 4 true
+expect same 17 -60 8 true
 cmd clear @a
-# each of these gives a stick when the loot is still unrolled
-cmd execute if block 11 -60 5 lootr:lootr_chest{LootTable:"minecraft:chests/simple_dungeon"} run give @a minecraft:stick
-cmd execute if block 14 -60 4 minecraft:barrel{LootTable:"minecraft:chests/simple_dungeon"} run give @a minecraft:stick
-expect has minecraft:stick 2
-cmd clear @a
+# sneaking, with nothing in hand
+sneak true
+sleep 1
+use 14 -59 8
+expect screen ZephyrScreen
+sleep 2
+close
+sneak false
+sleep 1
+expect same 11 -60 8 true
+expect same 11 -60 11 true
+expect same 14 -60 12 true
+expect same 11 -60 5 true
+expect same 14 -60 4 true
+expect same 17 -60 8 true
 use 14 -59 8
 expect screen ZephyrScreen
 sleep 1
@@ -76,13 +95,50 @@ mouse 16 30 0
 frames 10
 slot 1 0 PICKUP
 expect has minecraft:quartz 7
-# R over a stored kind shows how to make it
-mouse 140 10 1
+# R over a stored kind shows how to make it, and JEI's plus lays that out from the chests
+slot 2 0 PICKUP
+close
+use 14 -59 8
+expect screen ZephyrScreen
+sleep 1
+mouse 140 10 0
 type crafting
-frames 5
-mouse 185 130 0
+sleep 1
+mouse 20 120 0
 mouse 16 30
 frames 5
+shot 3-hover
 key 82
+expect screen RecipesGui
 sleep 1
-shot 3-jei
+shot 4-recipe
+mouse 550 212
+frames 5
+shot 5-plus
+mouse 550 212 0
+sleep 1
+expect screen ZephyrScreen
+shot 6-laid
+slot 45 0 QUICK_MOVE
+sleep 1
+expect has minecraft:crafting_table 16
+expect has minecraft:oak_planks 0
+close
+# the land changes hands while the screen is open
+cmd clear @a
+use 14 -59 8
+expect screen ZephyrScreen
+sleep 1
+mouse 140 10 1
+type diamond
+sleep 1
+shot 7-before
+claim 11 8
+mouse 16 30 0
+frames 10
+slot 0 0 PICKUP
+expect has minecraft:diamond 0
+sleep 2
+shot 8-after
+close
+scan 14 -59 8

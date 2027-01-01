@@ -190,6 +190,10 @@ public final class Driver {
             // x y z place-in-the-list-of-all-items
             case "fill" -> onServer(level -> Breezes.fill(level, Hands.pos(a, 0), Integer.parseInt(a[3])));
             case "scan" -> onServer(level -> Breezes.time(level, Hands.pos(a, 0)));
+            // x y z item count, through the way in that other mods use
+            case "stock" -> onServer(level -> Breezes.stock(level, Hands.pos(a, 0), a[3], Integer.parseInt(a[4])));
+            // x y z; "expect same x y z true" then tells whether anything about that block has changed
+            case "remember" -> onServer(level -> Breezes.remember(level, Hands.pos(a, 0)));
             // x z; gives the chunk there to a team of nobody, in a game with FTB Chunks
             case "claim" -> {
                 command("ftbteams server create strangers");
@@ -206,6 +210,7 @@ public final class Driver {
             }
             // x y z
             case "use" -> hands(h -> h.use(Hands.pos(a, 0)));
+            case "sneak" -> hands(h -> mc.options.keyShift.setDown(Boolean.parseBoolean(a[0])));
             case "hit" -> hands(h -> h.hit(Hands.pos(a, 0)));
             // slot button PICKUP|QUICK_MOVE|THROW...
             case "slot" -> hands(h -> h.slot(Integer.parseInt(a[0]), Integer.parseInt(a[1]), ClickType.valueOf(a[2])));
