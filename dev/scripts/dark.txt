@@ -1,0 +1,32 @@
+# The same comparison at night with a torch beside the storm, then in thick underwater fog.
+world dark
+cmd gamerule doDaylightCycle false
+cmd gamerule doWeatherCycle false
+cmd time set midnight
+cmd fill -12 -61 -12 12 -61 12 minecraft:smooth_stone
+cmd setblock 0 -60 0 visstorm:storm
+cmd setblock 3 -60 0 minecraft:torch
+cmd visstorm fill 0 -60 0 1000
+look 7 -56 7 135 5
+sleep 5
+set run false
+frames 5
+note
+shot night-gpu
+set draw twin
+frames 5
+shot night-plain
+set draw off
+frames 5
+shot night-none
+set draw gpu
+cmd fill -12 -60 -12 12 -48 12 minecraft:water replace minecraft:air
+sleep 3
+frames 5
+shot water-gpu
+set draw twin
+frames 5
+shot water-plain
+set draw off
+frames 5
+shot water-none
