@@ -1,7 +1,9 @@
 package thaumation;
 
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
+import com.leclowndu93150.thaumaturge.api.recipe.RegisterWorkbenchAuraSourcesEvent;
 import java.util.function.Supplier;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -22,6 +24,8 @@ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.IBlockCapabilityProvider;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import org.slf4j.Logger;
@@ -32,8 +36,13 @@ import thaumation.block.Drunk;
 import thaumation.block.EddyHeartBlock;
 import thaumation.block.EddyHeartBlockEntity;
 import thaumation.block.EddyHeartItem;
+import thaumation.block.EssentiaEngineBlock;
 import thaumation.block.StormSync;
 import thaumation.block.TetheredBlock;
+import thaumation.engine.EngineHandler;
+import thaumation.engine.EngineMenu;
+import thaumation.engine.EngineSocket;
+import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.menu.EddyMenu;
 import thaumation.storage.Packed;
 
@@ -59,12 +68,19 @@ public final class Thaumation {
             BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3, BLAST_PROOF).pushReaction(PushReaction.BLOCK).sound(SoundType.COPPER).noOcclusion()
                     .lightLevel(state -> 2 * state.getValue(BrassMooringBlock.LEVEL)));
     public static final DeferredItem<BlockItem> BRASS_MOORING_ITEM = ITEMS.registerSimpleBlockItem(BRASS_MOORING);
+    public static final DeferredBlock<EssentiaEngineBlock> ESSENTIA_ENGINE = BLOCKS.registerBlock("essentia_engine", EssentiaEngineBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3, BLAST_PROOF).pushReaction(PushReaction.BLOCK).sound(SoundType.COPPER).noOcclusion().randomTicks());
+    public static final DeferredItem<BlockItem> ESSENTIA_ENGINE_ITEM = ITEMS.registerSimpleBlockItem(ESSENTIA_ENGINE);
     public static final Supplier<BlockEntityType<EddyHeartBlockEntity>> EDDY_HEART_ENTITY = ENTITIES.register("eddy_heart",
             () -> BlockEntityType.Builder.of(EddyHeartBlockEntity::new, EDDY_HEART.get()).build(null));
     public static final Supplier<BlockEntityType<BrassMooringBlockEntity>> BRASS_MOORING_ENTITY = ENTITIES.register("brass_mooring",
             () -> BlockEntityType.Builder.of(BrassMooringBlockEntity::new, BRASS_MOORING.get()).build(null));
+    public static final Supplier<BlockEntityType<EssentiaEngineBlockEntity>> ESSENTIA_ENGINE_ENTITY = ENTITIES.register("essentia_engine",
+            () -> BlockEntityType.Builder.of(EssentiaEngineBlockEntity::new, ESSENTIA_ENGINE.get()).build(null));
     public static final Supplier<MenuType<EddyMenu>> EDDY_MENU = MENUS.register("eddy_heart",
             () -> IMenuTypeExtension.create((id, inventory, data) -> new EddyMenu(id, inventory, data.readBlockPos())));
+    public static final Supplier<MenuType<EngineMenu>> ENGINE_MENU = MENUS.register("essentia_engine",
+            () -> IMenuTypeExtension.create((id, inventory, data) -> new EngineMenu(id, inventory, data.readBlockPos())));
     public static final Supplier<DataComponentType<Drunk>> DRUNK = COMPONENTS.registerComponentType("drunk",
             b -> b.persistent(Drunk.CODEC).networkSynchronized(Drunk.STREAM_CODEC));
     public static final Supplier<DataComponentType<Packed>> PACKED = COMPONENTS.registerComponentType("packed",
@@ -80,6 +96,7 @@ public final class Thaumation {
         bus.addListener(StormSync::registerPayloads);
         bus.addListener(Thaumation::registerCapabilities);
         bus.addListener(Thaumation::fillCreativeTabs);
+        bus.addListener((RegisterWorkbenchAuraSourcesEvent event) -> event.register(EssentiaEngineBlockEntity::supplyVis));
         NeoForge.EVENT_BUS.addListener(StormSync::chunkSent);
         NeoForge.EVENT_BUS.addListener(StormCommand::register);
         NeoForge.EVENT_BUS.addListener(TetheredBlock::breaking);
@@ -89,12 +106,17 @@ public final class Thaumation {
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         EssentiaCapabilities.registerConduit(event, BRASS_MOORING_ENTITY.get(), (mooring, side) -> mooring);
         event.registerBlockEntity(EssentiaCapabilities.ASPECT_QUERY, BRASS_MOORING_ENTITY.get(), (mooring, side) -> mooring);
+        event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, entity, side) -> EngineHandler.at(level, pos, state), ESSENTIA_ENGINE.get());
+        IBlockCapabilityProvider<EngineSocket, Direction> socket = (level, pos, state, entity, side) -> EngineSocket.at(level, pos, state);
+        EssentiaCapabilities.registerConduitBlock(event, socket::getCapability, ESSENTIA_ENGINE.get());
+        event.registerBlock(EssentiaCapabilities.ASPECT_QUERY, socket::getCapability, ESSENTIA_ENGINE.get());
     }
 
     private static void fillCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(EDDY_HEART_ITEM);
             event.accept(BRASS_MOORING_ITEM);
+            event.accept(ESSENTIA_ENGINE_ITEM);
         }
     }
 }
