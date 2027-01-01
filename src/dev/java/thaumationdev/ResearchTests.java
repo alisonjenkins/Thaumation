@@ -134,12 +134,12 @@ public final class ResearchTests {
                 List.of(brass, nitor, brass, quicksilver, brass, nitor, brass, quicksilver)));
     }
 
-    private static ItemStack tagged(String tag) {
+    static ItemStack tagged(String tag) {
         return new ItemStack(BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, ResourceLocation.parse(tag)))
                 .orElseThrow(() -> new IllegalStateException("nothing is tagged " + tag)).get(0));
     }
 
-    private static ItemStack phial(GameTestHelper h, ResourceKey<IAspect> aspect) {
+    static ItemStack phial(GameTestHelper h, ResourceKey<IAspect> aspect) {
         ItemStack phial = new ItemStack(TTItems.PHIAL.get()).getCapability(EssentiaCapabilities.ITEM_STORAGE)
                 .insert(Aspects.resolve(h.getLevel(), aspect), 10).resultingStack();
         h.assertTrue(!phial.isEmpty(), "the phial would not fill");

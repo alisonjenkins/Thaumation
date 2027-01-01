@@ -224,7 +224,7 @@ public final class MooringTests {
     }
 
     /** Replaces the block entity by what would be read from disk. */
-    private static void reload(GameTestHelper h, BlockPos pos) {
+    static void reload(GameTestHelper h, BlockPos pos) {
         var old = h.getBlockEntity(pos);
         CompoundTag saved = old.saveWithFullMetadata(h.getLevel().registryAccess());
         var fresh = BlockEntity.loadStatic(
@@ -232,13 +232,13 @@ public final class MooringTests {
         h.getLevel().setBlockEntity(fresh);
     }
 
-    private static boolean breaks(GameTestHelper h, BlockPos pos, GameType mode) {
+    static boolean breaks(GameTestHelper h, BlockPos pos, GameType mode) {
         ServerPlayer player = StorageTests.player(h, mode);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
         return player.gameMode.destroyBlock(h.absolutePos(pos));
     }
 
-    private static void use(GameTestHelper h, ServerPlayer player, BlockPos pos) {
+    static void use(GameTestHelper h, ServerPlayer player, BlockPos pos) {
         BlockPos at = h.absolutePos(pos);
         player.gameMode.useItemOn(player, h.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(at), Direction.NORTH, at, false));
@@ -258,14 +258,14 @@ public final class MooringTests {
         return mooring;
     }
 
-    private static IEssentiaConduit jar(GameTestHelper h, BlockPos pos, ResourceKey<IAspect> aspect) {
+    static IEssentiaConduit jar(GameTestHelper h, BlockPos pos, ResourceKey<IAspect> aspect) {
         h.setBlock(pos, TTBlocks.JAR_NORMAL.get());
         IEssentiaConduit jar = EssentiaAccess.conduit(h.getLevel(), h.absolutePos(pos), Direction.UP);
         StorageTests.equal(h, 250, jar.insert(aspect(h, aspect), 250, Direction.UP, false));
         return jar;
     }
 
-    private static Holder<IAspect> aspect(GameTestHelper h, ResourceKey<IAspect> key) {
+    static Holder<IAspect> aspect(GameTestHelper h, ResourceKey<IAspect> key) {
         return Aspects.resolve(h.getLevel(), key);
     }
 }

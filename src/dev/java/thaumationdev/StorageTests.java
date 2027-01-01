@@ -261,11 +261,11 @@ public final class StorageTests {
         h.succeed();
     }
 
-    /** Moving either block would part the Heart from the Moorings that hold its room open. */
+    /** Moving one would part a Heart from its Moorings, or an Engine from its other parts. */
     @GameTest(template = "empty")
     public static void blockMoversLeaveItAlone(GameTestHelper h) {
         for (String tag : List.of("c:relocation_not_supported", "thaumaturgictinkerer:dislocator_immovable", "buildinggadgets2:deny")) {
-            for (Block block : List.of(Thaumation.EDDY_HEART.get(), Thaumation.BRASS_MOORING.get())) {
+            for (Block block : List.of(Thaumation.EDDY_HEART.get(), Thaumation.BRASS_MOORING.get(), Thaumation.ESSENTIA_ENGINE.get())) {
                 h.assertTrue(block.defaultBlockState().is(BlockTags.create(ResourceLocation.parse(tag))), block + " is not in " + tag);
             }
         }
