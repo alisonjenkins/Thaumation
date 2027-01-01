@@ -4,7 +4,7 @@ license = "All Rights Reserved (see LICENSE)"
 
 [[mods]]
 modId = "thaumation"
-version = "0.4.0"
+version="0.5.0"
 displayName = "Thaumation"
 authors = "Alison Jenkins"
 description = "An addon for Thaumaturge. Catch a little of what is left of the Eldritch maelstrom, and let it keep your things."
