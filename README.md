@@ -47,11 +47,11 @@ act in your name: they can do what you have researched, with what is yours. Ordi
 
 | `require(...)` | What it can do |
 |---|---|
-| `thaumation.aura` | `vis()`, `flux()`, `pollution()` from 0 to 1, `moon()`. Needs no introduction |
+| `thaumation.aura` | `vis()`, `flux()`, `pollution()` from 0 to 1, `moon()`, all where the mind stands. Needs no introduction |
 | `thaumation.storm` | `count(item)`, `total()`, `limits()`, `find{name=, aspect=}`, `make(item, amount)`, `send(item, amount, spout)` |
 | `thaumation.engines` | `list()`, `find(name)`, and of what you find `work()`, `rest()`, `status()` |
 | `thaumation.spouts` | `list()`, `find(name)`, and of what you find `keep(item, amount)`, `welcome(filter)`, `draw(filter)`, `status()` |
-| `golem` (no `require`) | `call(item, amount)` and `sendHome()`, besides walking and working as a turtle does |
+| `golem` (no `require`) | `call(item, amount)` and `sendHome()`, once the Heart has a Ring, besides walking and working as a turtle does |
 
 `make` answers with a job that has `status()`, `wait()` and `cancel()`. Name an Engine or a Spout with a name tag. The moon
 is `full`, `waning gibbous`, `third quarter`, `waning crescent`, `new`, `waxing crescent`, `first quarter` or `waxing gibbous`.
@@ -73,7 +73,8 @@ while true do
 end
 ```
 
-Let the Engine named Smith rest while the air is foul, before its Governor has to:
+Let the Engine named Smith rest while the air is foul, before its Governor has to. The mind judges the air where it
+stands itself, so keep it in the same chunk as the Engine:
 
 ```lua
 local aura = require("thaumation.aura")
