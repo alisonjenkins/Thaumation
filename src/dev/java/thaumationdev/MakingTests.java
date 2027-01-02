@@ -761,6 +761,12 @@ public final class MakingTests {
                 far.leave();
                 shop.when(() -> !far.there(), () -> {
                     meanwhile.accept(far, job);
+                    boolean[] woken = {false};
+                    long until = h.getTick() + ticks;
+                    shop.when(() -> {
+                        woken[0] |= h.getTick() < until && far.there();
+                        return h.getTick() >= until;
+                    }, () -> h.assertTrue(!woken[0], "the storm wakes land that is put away"));
                     shop.after(ticks, () -> {
                         h.assertTrue(!shop.making().jobs().isEmpty(), "the job was given up");
                         far.load(far.engine, true);

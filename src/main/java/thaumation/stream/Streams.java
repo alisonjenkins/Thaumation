@@ -266,7 +266,7 @@ public final class Streams {
         nextLine = (nextLine + 1) % joins.size();
         BlockPos a = joins.get(nextLine).getKey();
         BlockPos b = joins.get(nextLine).getValue();
-        if (level.hasChunksAt(a, b) && web.setOpen(a, b, Sightline.clear(level, a, b))) {
+        if (Sightline.loaded(level, a, b) && web.setOpen(a, b, Sightline.clear(level, a, b))) {
             if (!web.open(a, b)) {
                 traffic.cut(a, b, clock);
             }

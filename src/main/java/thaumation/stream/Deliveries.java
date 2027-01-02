@@ -104,7 +104,7 @@ final class Deliveries {
             return null;
         }
         return web.places().stream().filter(place -> !web.isEnd(place) && web.way(place) != null && !place.equals(to)
-                        && Streams.distance(place, to) <= Config.STREAM_LINK.get() && level.isLoaded(place))
+                        && Streams.distance(place, to) <= Config.STREAM_LINK.get() && Sightline.loaded(level, place, to))
                 .sorted(Comparator.comparingDouble(place -> web.way(place).length() + Streams.distance(place, to)))
                 .filter(place -> Sightline.clear(level, place, to)).findFirst().map(place -> {
                     List<BlockPos> path = new ArrayList<>(web.way(place).path());

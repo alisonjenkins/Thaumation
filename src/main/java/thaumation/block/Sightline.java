@@ -19,6 +19,11 @@ public final class Sightline {
         return clear(level, eye, BlockPos.containing(eye), end);
     }
 
+    /** Whether looking along the line wakes no land that is put away. {@code hasChunksAt} says yes to corners in the wrong order. */
+    public static boolean loaded(Level level, BlockPos a, BlockPos b) {
+        return level.hasChunksAt(BlockPos.min(a, b), BlockPos.max(a, b));
+    }
+
     private static boolean clear(Level level, Vec3 from, BlockPos start, BlockPos end) {
         Vec3 to = Vec3.atCenterOf(end);
         return BlockGetter.traverseBlocks(from, to, level, (l, pos) -> {
