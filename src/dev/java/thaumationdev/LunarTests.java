@@ -447,8 +447,8 @@ public final class LunarTests {
                 .thenWaitUntil(() -> h.assertTrue(task.isClaimed(), "the task is not taken"))
                 .thenExecute(() -> Minds.write(scene.server, scene.id, "go", ""))
                 .thenWaitUntil(() -> h.assertTrue(scene.commands(), "the program does not have the golem"))
-                .thenIdle(3)
-                .thenExecute(() -> h.assertFalse(task.isClaimed() || task.isCompleted(), "the task is stuck with the golem"))
+                .thenWaitUntil(() -> h.assertFalse(task.isClaimed() || task.isCompleted(), "the task is stuck with the golem"))
+                .thenExecute(() -> h.assertTrue(scene.commands(), "the program was over before the golem let go"))
                 .thenWaitUntil(() -> scene.saidAll("end"))
                 .thenWaitUntil(() -> h.assertTrue(task.isCompleted(), "the task is not done"))
                 .thenSucceed();
