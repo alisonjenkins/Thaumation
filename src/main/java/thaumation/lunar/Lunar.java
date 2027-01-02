@@ -46,6 +46,7 @@ public final class Lunar {
         NeoForge.EVENT_BUS.addListener(Lunar::tick);
         NeoForge.EVENT_BUS.addListener(Lunar::leave);
         NeoForge.EVENT_BUS.addListener(Lunar::touch);
+        NeoForge.EVENT_BUS.addListener(Introducing::golem);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Giving::touch);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, GolemWork::dropped);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Lunar::die);

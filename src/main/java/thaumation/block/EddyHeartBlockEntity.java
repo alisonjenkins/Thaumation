@@ -7,6 +7,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -55,6 +56,9 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     private final Flow flow = new Flow();
     private StormState state = StormState.DEFAULT;
     private final CallingSight sight = new CallingSight();
+    /** Made when somebody first asks for it. */
+    @Nullable
+    private UUID identity;
     @Nullable
     private Calling calling;
     private boolean callingBroken;
@@ -411,6 +415,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
             NbtUtils.readBlockPos(mooring, "pos").ifPresent(pos ->
                     moorings.put(pos, new Line(Essence.CODEC.byName(mooring.getString("essence"), Essence.NONE), mooring.getBoolean("runed"))));
         }
+        identity = tag.hasUUID("identity") ? tag.getUUID("identity") : null;
         sendAll = true;
     }
 
@@ -436,6 +441,22 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
             lines.add(mooring);
         });
         tag.put("moorings", lines);
+        if (identity != null) {
+            tag.putUUID("identity", identity);
+        }
+    }
+
+    /** Tells this Heart from any other that will ever stand here. It does not go with the storm into an item. */
+    public UUID identity() {
+        if (identity == null) {
+            identity = UUID.randomUUID();
+            setChanged();
+        }
+        return identity;
+    }
+
+    public boolean is(UUID other) {
+        return other.equals(identity);
     }
 
     @Override

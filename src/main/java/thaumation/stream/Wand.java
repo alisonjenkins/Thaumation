@@ -66,6 +66,34 @@ public final class Wand {
         }
     }
 
+    /**
+     * The storm whose light this player's wand holds, for something at {@code to} that is no part of a stream. Null, and the
+     * player is told why, if there is none or it does not answer to them.
+     */
+    @Nullable
+    public static EddyHeartBlockEntity offered(ServerPlayer player, BlockPos to) {
+        ServerLevel level = player.serverLevel();
+        Hold hold = HOLDS.get(player.getUUID());
+        if (hold == null || hold.place.dimension() != level.dimension() || !level.isLoaded(hold.place.pos()) || !isPlace(level, hold.place.pos())) {
+            say(player, "storm_first");
+            return null;
+        }
+        Streams streams = streamsAt(level, hold.place.pos());
+        if (streams == null) {
+            say(player, asleep(level, hold.place.pos()) ? "asleep" : "no_heart");
+            return null;
+        }
+        if (tooFar(streams, to)) {
+            say(player, "too_far");
+            return null;
+        }
+        return mayChange(player, streams) ? streams.heart() : null;
+    }
+
+    public static void letGo(ServerPlayer player) {
+        HOLDS.remove(player.getUUID());
+    }
+
     private static void join(ServerPlayer player, ServerLevel level, BlockPos from, BlockPos to) {
         Streams a = streamsAt(level, from);
         Streams b = streamsAt(level, to);

@@ -1,5 +1,6 @@
 package thaumation.lunar;
 
+import com.leclowndu93150.thaumaturge.api.casters.IInteractWithCaster;
 import dan200.computercraft.api.ComputerCraftAPI;
 import dan200.computercraft.api.turtle.ITurtleAccess;
 import dan200.computercraft.shared.ModRegistry;
@@ -19,11 +20,13 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -115,7 +118,7 @@ final class GolemComputer {
     }
 
     /** A Lunar Mind that stands by itself: one of ComputerCraft's advanced computers in all but looks. */
-    static final class DeskBlock extends ComputerBlock<Desk> {
+    static final class DeskBlock extends ComputerBlock<Desk> implements IInteractWithCaster {
         private static final VoxelShape SHAPE = Shapes.or(Block.box(1, 0, 1, 15, 3, 15), Block.box(3, 3, 3, 13, 15, 13));
 
         DeskBlock(Properties properties, DeferredHolder<BlockEntityType<?>, BlockEntityType<Desk>> type) {
@@ -125,6 +128,14 @@ final class GolemComputer {
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             return SHAPE;
+        }
+
+        @Override
+        public boolean onCasterRightClick(Level level, ItemStack caster, Player player, BlockPos pos, Direction side, InteractionHand hand) {
+            if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof Desk desk) {
+                Introducing.desk(server, pos, desk.number());
+            }
+            return true;
         }
 
         @Override
@@ -158,6 +169,11 @@ final class GolemComputer {
                 setComputerID(number);
             }
             return super.createComputer(number);
+        }
+
+        /** Gives it one if it has none yet, or if another has the one on its item. */
+        int number() {
+            return createServerComputer().getID();
         }
 
         void turnOn() {

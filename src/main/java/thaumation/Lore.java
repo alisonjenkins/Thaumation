@@ -8,7 +8,10 @@ import net.minecraft.world.entity.player.Player;
 /** What a player has read in the Thaumonomicon. */
 public enum Lore {
     THE_CALLING("the_calling"),
-    GYRE("gyre");
+    GYRE("gyre"),
+    STREAMS("streams"),
+    SPOUTS("spouts"),
+    GREATER_SIGILS("greater_sigils");
 
     /** The page that says how it is done. The one before only wonders about it. */
     private static final int TOLD = 1;
