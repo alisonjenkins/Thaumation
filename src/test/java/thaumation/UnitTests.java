@@ -11,7 +11,8 @@ import thaumation.stream.WebTest;
 
 /** Runs every public static method of the test classes. Needs no game and no test library. */
 public final class UnitTests {
-    private static final List<Class<?>> TESTS = List.of(VaultTest.class, WebTest.class, TrafficTest.class, PullsTest.class);
+    private static final List<Class<?>> TESTS = List.of(VaultTest.class, WebTest.class, TrafficTest.class, PullsTest.class,
+            ComputerCraftVersionTest.class);
 
     public static void main(String[] args) throws IllegalAccessException {
         int ran = 0;

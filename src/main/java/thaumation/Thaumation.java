@@ -19,7 +19,6 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
@@ -49,6 +48,7 @@ import thaumation.engine.EngineMenu;
 import thaumation.engine.EngineSocket;
 import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.golem.LunarHead;
+import thaumation.lunar.ComputerCraftVersion;
 import thaumation.lunar.Lunar;
 import thaumation.menu.EddyMenu;
 import thaumation.menu.ZephyrMenu;
@@ -161,8 +161,11 @@ public final class Thaumation {
         NeoForge.EVENT_BUS.addListener(Calling::pointed);
         LOG.info("Thaumation loaded");
         LunarHead.register(bus);
-        if (ModList.get().isLoaded("computercraft")) {
+        String computers = ComputerCraftVersion.loaded();
+        if (computers != null && ComputerCraftVersion.fits(computers)) {
             Lunar.start(bus);
+        } else if (computers != null) {
+            LOG.warn("Lunar Mind golems do not know ComputerCraft {}. They will be ordinary golems", computers);
         }
     }
 
