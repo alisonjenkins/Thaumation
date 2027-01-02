@@ -658,6 +658,7 @@ public final class MakingTests {
 
     /** A workshop so far from its storm that either can be unloaded while the other goes on. */
     private static final class FarShop {
+        /** To the south, where no test has been yet whose chunks would stay. */
         private static final int AWAY = 112;
 
         final Shop shop;
@@ -665,7 +666,7 @@ public final class MakingTests {
 
         FarShop(GameTestHelper h) {
             shop = new Shop(h, 60);
-            engine = shop.net.heart.offset(-AWAY, 0, 0);
+            engine = shop.net.heart.offset(0, 0, AWAY);
             load(engine, true);
             EssentiaEngineBlockEntity there = EngineTests.ready(h, engine, TTAspects.FABRICO);
             EngineTests.show(h, there, new ItemStack(Items.SUGAR_CANE));
@@ -673,9 +674,9 @@ public final class MakingTests {
             shop.places.add(engine);
             shop.net.afresh();
             BlockPos before = shop.net.heart;
-            for (int x = 14; x < AWAY; x += 14) {
-                load(shop.net.heart.offset(-x, 0, 0), true);
-                BlockPos ring = shop.net.ring(-x, 0, -1);
+            for (int z = 14; z < AWAY; z += 14) {
+                load(shop.net.heart.offset(0, 0, z), true);
+                BlockPos ring = shop.net.ring(-1, 0, z);
                 shop.net.touch(before, ring);
                 before = ring;
             }
@@ -693,8 +694,8 @@ public final class MakingTests {
 
         /** The Engine's chunk, and those around it that would keep it awake. */
         void leave() {
-            for (int x = -32; x <= 32; x += 16) {
-                load(engine.offset(x, 0, 0), false);
+            for (int z = -32; z <= 32; z += 16) {
+                load(engine.offset(0, 0, z), false);
             }
         }
 
