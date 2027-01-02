@@ -8,6 +8,7 @@ public class SoundEvents {
     public static net.minecraft.sounds.SoundEvent BEACON_AMBIENT;
     public static net.minecraft.sounds.SoundEvent BEACON_DEACTIVATE;
     public static net.minecraft.sounds.SoundEvent BOTTLE_FILL;
+    public static net.minecraft.sounds.SoundEvent CAMPFIRE_CRACKLE;
     public static net.minecraft.sounds.SoundEvent COPPER_PLACE;
     public static net.minecraft.sounds.SoundEvent DECORATED_POT_HIT;
     public static net.minecraft.sounds.SoundEvent DECORATED_POT_INSERT;

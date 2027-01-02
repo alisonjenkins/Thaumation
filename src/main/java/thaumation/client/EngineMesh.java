@@ -79,6 +79,7 @@ final class EngineMesh {
         private float u0 = 0;
         private float v0 = 0;
         private float width = TILE;
+        private float height = TILE;
 
         EngineMesh make() {
             return new EngineMesh(this);
@@ -94,6 +95,16 @@ final class EngineMesh {
             u0 = x * TILE;
             v0 = y * TILE;
             width = wide * TILE;
+            height = TILE;
+            return this;
+        }
+
+        /** A piece of the texture, measured in tiles. */
+        Maker patch(float x, float y, float wide, float high) {
+            u0 = x * TILE;
+            v0 = y * TILE;
+            width = wide * TILE;
+            height = high * TILE;
             return this;
         }
 
@@ -118,7 +129,7 @@ final class EngineMesh {
                 int i = flip ? 3 - k : k;
                 Vector3f n = new Vector3f(normal[i]).normalize();
                 for (float value : new float[] {corner[i].x, corner[i].y, corner[i].z, n.x, n.y, n.z,
-                        u0 + us[i] * width, v0 + vs[i] * TILE}) {
+                        u0 + us[i] * width, v0 + vs[i] * height}) {
                     data.add(value);
                 }
             }
@@ -130,6 +141,16 @@ final class EngineMesh {
             corner(1, b, out, 1, 0);
             corner(2, c, out, 1, 1);
             corner(3, d, out, 0, 1);
+            quad();
+            return this;
+        }
+
+        /** With a way out of its own for each corner, so that it looks bent. */
+        Maker round(Vector3f[] at, Vector3f[] out) {
+            corner(0, at[0], out[0], 0, 0);
+            corner(1, at[1], out[1], 1, 0);
+            corner(2, at[2], out[2], 1, 1);
+            corner(3, at[3], out[3], 0, 1);
             quad();
             return this;
         }

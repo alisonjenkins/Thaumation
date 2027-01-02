@@ -11,4 +11,5 @@ public final class ResourceLocation implements java.lang.Comparable<net.minecraf
     public static net.minecraft.resources.ResourceLocation fromNamespaceAndPath(java.lang.String a0, java.lang.String a1) { throw new AssertionError(); }
     public static net.minecraft.resources.ResourceLocation tryBuild(java.lang.String a0, java.lang.String a1) { throw new AssertionError(); }
     public static net.minecraft.resources.ResourceLocation tryParse(java.lang.String a0) { throw new AssertionError(); }
+    public static net.minecraft.resources.ResourceLocation withDefaultNamespace(java.lang.String a0) { throw new AssertionError(); }
 }

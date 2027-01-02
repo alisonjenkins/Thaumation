@@ -25,6 +25,7 @@ public abstract class Level extends net.neoforged.neoforge.attachment.Attachment
     public void addParticle(net.minecraft.core.particles.ParticleOptions a0, double a1, double a2, double a3, double a4, double a5, double a6) { throw new AssertionError(); }
     public void close() throws java.io.IOException { throw new AssertionError(); }
     public void playLocalSound(double a0, double a1, double a2, net.minecraft.sounds.SoundEvent a3, net.minecraft.sounds.SoundSource a4, float a5, float a6, boolean a7) { throw new AssertionError(); }
+    public void playLocalSound(net.minecraft.core.BlockPos a0, net.minecraft.sounds.SoundEvent a1, net.minecraft.sounds.SoundSource a2, float a3, float a4, boolean a5) { throw new AssertionError(); }
     public void playSound(net.minecraft.world.entity.player.Player a0, double a1, double a2, double a3, net.minecraft.sounds.SoundEvent a4, net.minecraft.sounds.SoundSource a5, float a6, float a7) { throw new AssertionError(); }
     public void playSound(net.minecraft.world.entity.player.Player a0, net.minecraft.core.BlockPos a1, net.minecraft.sounds.SoundEvent a2, net.minecraft.sounds.SoundSource a3, float a4, float a5) { throw new AssertionError(); }
 }

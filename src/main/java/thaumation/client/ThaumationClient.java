@@ -25,6 +25,7 @@ public final class ThaumationClient {
             event.registerBlockEntityRenderer(Thaumation.EDDY_HEART_ENTITY.get(), context -> new StormRenderer());
             event.registerBlockEntityRenderer(Thaumation.BRASS_MOORING_ENTITY.get(), context -> new RunedMooringRenderer());
             event.registerBlockEntityRenderer(Thaumation.ESSENTIA_ENGINE_ENTITY.get(), context -> new EngineRenderer());
+            event.registerBlockEntityRenderer(Thaumation.OVEN_ENTITY.get(), context -> new OvenRenderer());
             event.registerBlockEntityRenderer(Thaumation.STREAM_RING_ENTITY.get(), context -> new RingRenderer());
             event.registerBlockEntityRenderer(Thaumation.SPOUT_ENTITY.get(), context -> new SpoutRenderer());
             event.registerBlockEntityRenderer(Thaumation.ZEPHYR_ENTITY.get(), context -> new ZephyrRenderer());

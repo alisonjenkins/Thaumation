@@ -89,7 +89,7 @@ public final class OvenBlock extends BaseEntityBlock {
     @Override
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, Thaumation.OVEN_ENTITY.get(), OvenBlockEntity::serverTick);
+        return createTickerHelper(type, Thaumation.OVEN_ENTITY.get(), level.isClientSide ? OvenBlockEntity::clientTick : OvenBlockEntity::serverTick);
     }
 
     @Override

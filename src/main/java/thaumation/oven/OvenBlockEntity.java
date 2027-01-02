@@ -11,6 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -23,6 +25,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -51,6 +55,13 @@ public final class OvenBlockEntity extends BlockEntity implements IGogglesReadou
     private static final int BEAT_TICKS = 10;
     private static final int SHOW_TICKS = 4;
     private static final int WHOLE_TICKS = 20;
+    private static final float WARM = 0.4F;
+    private static final float HEATS = 0.025F;
+    private static final float COOLS = 0.01F;
+    private static final int SMOKE_EVERY = 3;
+    private static final int CRACKLE_EVERY = 50;
+    private static final int PUFF = 7;
+    private static final double CHIMNEY_TOP = 1.95;
     private static final Vec3 ABOVE = new Vec3(0.5, 2.6, 0.5);
 
     private final NonNullList<ItemStack> inside = NonNullList.withSize(Dish.PLACES, ItemStack.EMPTY);
@@ -70,6 +81,11 @@ public final class OvenBlockEntity extends BlockEntity implements IGogglesReadou
     private boolean paid;
     private boolean resting;
     private int batches;
+
+    /** How much the fire glows, from 0 to 1, now and a tick ago. Only seen, and only kept by who sees it. */
+    private float heat;
+    private float cooler;
+    private int seen = -1;
 
     private List<Dish> ways = List.of();
     @Nullable
@@ -466,6 +482,39 @@ public final class OvenBlockEntity extends BlockEntity implements IGogglesReadou
     /** Goes up by one with each finished batch. */
     public int batches() {
         return batches;
+    }
+
+    // ---- what is seen of it ----
+
+    public static void clientTick(Level level, BlockPos pos, BlockState blockState, OvenBlockEntity oven) {
+        float wanted = oven.state.baking() ? 1 : oven.dish.isEmpty() || oven.state == OvenState.WAKING ? 0 : WARM;
+        oven.cooler = oven.heat;
+        oven.heat += Mth.clamp(wanted - oven.heat, -COOLS, HEATS);
+        RandomSource random = level.random;
+        if (oven.state.baking()) {
+            if (random.nextInt(SMOKE_EVERY) == 0) {
+                oven.smoke(ParticleTypes.SMOKE, 0.02);
+            }
+            if (random.nextInt(CRACKLE_EVERY) == 0) {
+                level.playLocalSound(pos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.4F + 0.3F * random.nextFloat(), 0.7F + 0.4F * random.nextFloat(), false);
+            }
+        }
+        if (oven.seen >= 0 && oven.batches > oven.seen) {
+            for (int i = 0; i < PUFF; i++) {
+                oven.smoke(ParticleTypes.WHITE_SMOKE, 0.06);
+            }
+        }
+        oven.seen = oven.batches;
+    }
+
+    private void smoke(ParticleOptions kind, double up) {
+        RandomSource random = level.random;
+        level.addParticle(kind, worldPosition.getX() + 0.35 + 0.3 * random.nextDouble(), worldPosition.getY() + CHIMNEY_TOP, worldPosition.getZ() + 0.35 + 0.3 * random.nextDouble(),
+                0, up * (0.7 + 0.6 * random.nextDouble()), 0);
+    }
+
+    public float heat(float partialTick) {
+        return Mth.lerp(partialTick, cooler, heat);
     }
 
     // ---- what lies inside ----

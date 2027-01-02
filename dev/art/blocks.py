@@ -513,22 +513,99 @@ def spout():
     write_json("blockstates/spout", {"variants": variants})
 
 
+def bricks(one, other, mortar):
+    """Two bricks to a course and four courses, each half a brick further along."""
+    def paint(x, y):
+        course, along = y // 4, (x + 4 * (y // 4 % 2)) % 16
+        if y % 4 == 3 or along % 8 == 7:
+            return shade(mortar, random.uniform(0.94, 1.04))
+        colour = one if (course * 5 + along // 8 * 3) % 4 < 2 else other
+        return shade(colour, (1.1 if y % 4 == 0 else 1) * random.uniform(0.95, 1.04))
+
+    return paint
+
+
+oven_clay = bricks((201, 138, 92), (185, 119, 76), (138, 86, 56))
+oven_stone = bricks((143, 138, 128), (127, 122, 114), (91, 86, 80))
+
+
+def chimney_clay(x, y):
+    """Turned on a wheel, so its marks run around it."""
+    return shade((169, 104, 63), 0.97 + 0.06 * math.sin(y * 1.9) + random.uniform(-0.03, 0.03))
+
+
+def throat(x, y):
+    """From bright at the back of the mouth to dark at its front."""
+    k = (1 - (y + 0.5) / 16) ** 1.5
+    return shade((255, 255, 255), 0.07 + 0.75 * k + random.uniform(-0.03, 0.03) * k)
+
+
+def fire_bed(x, y):
+    """Coals along the foot, and their light fading up the back of the vault."""
+    if y >= 12 - (x * 7 % 5 == 0):
+        return shade((255, 255, 255), random.choice((0.35, 0.7, 0.95, 1)))
+    return shade((255, 255, 255), 0.2 + 0.5 * (y / 12) ** 2 * (1 - abs(x - 7.5) / 12))
+
+
+def shaft(x, y):
+    return shade((255, 255, 255), max(0.15, 0.95 - math.hypot(x - 7.5, y - 7.5) / 9))
+
+
+OVEN_TILES = {(0, 0): grain(0.6), (1, 0): oven_clay, (2, 0): oven_stone, (3, 0): chimney_clay, (0, 1): throat, (1, 1): fire_bed, (2, 1): shaft}
+
+
+def oven_parts(x, y):
+    tile = OVEN_TILES.get((x // 16, y // 16))
+    return tile(x % 16, y % 16) if tile else (0, 0, 0, 0)
+
+
+def oven_embers(x, y):
+    return shade((255, 154, 60), 0.45 + 0.5 * fire_bed(x, y)[0] / 255)
+
+
+def oven():
+    """The item, three blocks made to fit two. The one in the world is drawn by OvenRenderer."""
+    parts = quartered(16, 0, 9.5, "stone") + quartered(16, 9.5, 10.3, "brass")
+    for half, y0, y1 in ((14.4, 10.3, 14.2), (13.2, 14.2, 17.8), (10.9, 17.8, 21.2), (7.4, 21.2, 24.2)):
+        parts += octagon(half, y0, y1, "clay")
+    parts += octagon(14.5, 12, 13, "brass") + octagon(3.9, 24.2, 30.6, "chimney") + octagon(4.3, 30.2, 31.2, "brass")
+    parts.append(box([14, 31.3, 14], [18, 31.4, 18], "embers", "up", uv=[4, 10, 12, 16], shade_=False, cull=False))
+    parts.append(box([11, 10.3, 0.9], [21, 18.4, 3.4], "embers", "north", uv=[0, 0, 16, 16], shade_=False, cull=False))
+    for x in (8.6, 21):
+        parts.append(box([x, 10.3, 0.3], [x + 2.4, 16, 4], "stone", cull=False))
+    for x, y, angle in ((9.8, 16.6, 22.5), (20, 16.6, -22.5)):
+        parts.append(box([x - 0.4, y - 0.8, 0.3], [x + 2.6, y + 2.6, 4], "stone", turn=([x + 1.1, y + 0.9, 2], "z", -angle), cull=False))
+    parts.append(box([12, 18, 0.3], [20, 20.4, 4.4], "stone", cull=False))
+    textures = {"particle": "oven_clay", "stone": "oven_stone", "clay": "oven_clay", "chimney": "oven_chimney", "brass": "brass", "embers": "oven_embers"}
+    hand = {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.19, 0.19, 0.19]}
+    first = {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.2, 0.2, 0.2]}
+    model("oven_item", textures, [moved(part, 8) for part in parts],
+          display={"gui": {"rotation": [30, 225, 0], "translation": [0, 0.5, 0], "scale": [0.31, 0.31, 0.31]},
+                   "ground": {"translation": [0, 3, 0], "scale": [0.13, 0.13, 0.13]}, "fixed": {"scale": [0.25, 0.25, 0.25]},
+                   "thirdperson_righthand": hand, "firstperson_righthand": first, "firstperson_lefthand": first})
+    write_json("models/block/oven", {"textures": {"particle": "thaumation:block/oven_clay"}})
+    write_json("models/item/oven", {"parent": "thaumation:block/oven_item"})
+
+
 def write_json(name, data):
     (ASSETS / f"{name}.json").write_text(json.dumps(data, indent=2) + "\n")
 
 
 for texture, paint in {"brass": brass, "runed_brass": runed_brass, "arcane_wood": wood, "crystal": crystal, "mooring_glass": glass,
                        "eddy_heart_top": heart, "old_brass": old_brass, "engine_stone": engine_stone, "engine_window": engine_window,
+                       "oven_clay": oven_clay, "oven_stone": oven_stone, "oven_chimney": chimney_clay, "oven_embers": oven_embers,
                        "essence_ordo": essence((214, 212, 236)),
                        "essence_vacuos": essence((92, 84, 112))}.items():
     write_png(texture, paint)
 write_png("essentia_engine", engine_parts, 64, "entity")
+write_png("oven", oven_parts, 64, "entity")
 write_png("engine_glow", glow, 32, "entity")
 write_png("breath", breath, 32)
 write_png("zephyr", air, 64, "entity")
 write_png("stream", stream, 64, "entity")
 eddy_heart()
 essentia_engine()
+oven()
 zephyr()
 stream_ring()
 spout()

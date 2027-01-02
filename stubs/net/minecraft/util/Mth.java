@@ -2,6 +2,7 @@ package net.minecraft.util;
 
 public class Mth {
     public static double clamp(double a0, double a1, double a2) { throw new AssertionError(); }
+    public static double length(double a0, double a1) { throw new AssertionError(); }
     public static final float DEG_TO_RAD = (float) 0.017453292;
     public static final float HALF_PI = (float) 1.5707964;
     public static final float PI = (float) 3.1415927;
