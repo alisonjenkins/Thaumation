@@ -17,7 +17,11 @@ import org.lwjgl.opengl.GL33C;
 /** Finished vertices on the graphics card, drawn with the game's own shaders, so light, fog and shader packs apply. */
 final class Drawn {
     /** A run of finished vertices that one draw call handles. */
-    record Batch(RenderType layer, int firstQuad, int quads) {
+    /** A sheer one never hides what is drawn after it, whatever its layer says. */
+    record Batch(RenderType layer, int firstQuad, int quads, boolean sheer) {
+        Batch(RenderType layer, int firstQuad, int quads) {
+            this(layer, firstQuad, quads, false);
+        }
     }
 
     private final GpuBuffer buffer = new GpuBuffer(GL33C.GL_DYNAMIC_COPY);
@@ -75,8 +79,15 @@ final class Drawn {
                 bind(shader.getVertexFormat());
                 indices.bind(quads * 6);
                 VertexFormat.IndexType type = indices.type();
+                boolean sheer = blends && batch.sheer();
+                if (sheer) {
+                    RenderSystem.depthMask(false);
+                }
                 GlStateManager._drawElements(VertexFormat.Mode.QUADS.asGLMode, batch.quads() * 6, type.asGLType,
                         (long) batch.firstQuad() * 6 * type.bytes);
+                if (sheer) {
+                    RenderSystem.depthMask(true);
+                }
                 shader.clear();
             }
             batch.layer().clearRenderState();

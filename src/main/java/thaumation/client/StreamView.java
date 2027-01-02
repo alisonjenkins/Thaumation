@@ -76,12 +76,9 @@ final class StreamView {
         }
         int lines = streams.lines().size();
         upload(streams, shown, heart, level, partialTick);
-        plan(wakes, shown.size() * WAKE_SPECKS);
+        int sparks = shown.size() * WAKE_SPECKS;
+        wakes.plan(sparks == 0 ? List.of() : List.of(new Drawn.Batch(layer, 0, sparks, true)), sparks);
         run(gpu, lines, shown.size(), heart, time, camera);
-    }
-
-    private void plan(Drawn drawn, int quads) {
-        drawn.plan(quads == 0 ? List.of() : List.of(new Drawn.Batch(layer, 0, quads)), quads);
     }
 
     private List<StreamShape.Item> sorted(Arena arena, StreamShape streams, Level level, long captureUntil) {
@@ -161,13 +158,13 @@ final class StreamView {
     private void wind(StreamShape streams) {
         List<float[]> out = new ArrayList<>();
         for (int n = 0; n < streams.lines().size(); n++) {
+            strand(streams.lines().get(n).curve, n, TUBE, out);
+        }
+        int veil = out.size() / 4;
+        for (int n = 0; n < streams.lines().size(); n++) {
             StreamCurve curve = streams.lines().get(n).curve;
-            for (int strand = TUBE; strand <= STRANDS; strand++) {
-                for (int i = 0; i < curve.at.length - 1; i++) {
-                    for (float[] corner : CORNERS) {
-                        out.add(vertex(curve, corner[0] < 0 ? i : i + 1, n, strand, corner[1], 0, 0, 0));
-                    }
-                }
+            for (int strand = TUBE + 1; strand <= STRANDS; strand++) {
+                strand(curve, n, strand, out);
             }
             int specks = (int) (curve.length() * SPECKS);
             for (int i = 0; i < specks; i++) {
@@ -198,7 +195,19 @@ final class StreamView {
             Gpu.releaseArray();
         }
         shape.write(0, all);
-        plan(ribbons, vertices / 4);
+        int quads = vertices / 4;
+        // Only the ribbons leave depth: a veil that did would cut away glass and signs behind it, and with no depth
+        // at all Complementary paints its clouds over the stream.
+        ribbons.plan(quads == 0 ? List.of()
+                : List.of(new Drawn.Batch(layer, 0, veil, true), new Drawn.Batch(layer, veil, quads - veil)), quads);
+    }
+
+    private static void strand(StreamCurve curve, int line, int strand, List<float[]> out) {
+        for (int i = 0; i < curve.at.length - 1; i++) {
+            for (float[] corner : CORNERS) {
+                out.add(vertex(curve, corner[0] < 0 ? i : i + 1, line, strand, corner[1], 0, 0, 0));
+            }
+        }
     }
 
     private static float[] vertex(StreamCurve curve, int i, int line, int kind, float side, float up, float seed, float way) {
