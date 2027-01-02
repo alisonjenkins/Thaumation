@@ -7,6 +7,7 @@ import com.leclowndu93150.thaumaturge.api.research.IResearchStage;
 import com.leclowndu93150.thaumaturge.client.screen.research.EntryDetailScreen;
 import com.leclowndu93150.thaumaturge.client.screen.research.ThaumonomiconBrowserScreen;
 import com.leclowndu93150.thaumaturge.content.research.note.ResearchNoteData;
+import java.util.Comparator;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
@@ -99,16 +100,15 @@ final class Hands {
     }
 
     void press(String name) throws ReflectiveOperationException {
-        for (var child : mc.screen.children()) {
-            if (child instanceof AbstractWidget button && button.visible && button.active && button.getMessage().getString().contains(name)) {
-                double scale = mc.getWindow().getGuiScale();
-                mouse("xpos", (button.getX() + button.getWidth() / 2.0) * scale);
-                mouse("ypos", (button.getY() + button.getHeight() / 2.0) * scale);
-                click(0);
-                return;
-            }
-        }
-        throw new IllegalStateException("no button " + name + " on " + mc.screen);
+        // "-1" is also part of "-10", so the shortest name that fits is the one that is meant.
+        AbstractWidget button = mc.screen.children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
+                .filter(b -> b.visible && b.active && b.getMessage().getString().contains(name))
+                .min(Comparator.comparingInt(b -> b.getMessage().getString().length()))
+                .orElseThrow(() -> new IllegalStateException("no button " + name + " on " + mc.screen));
+        double scale = mc.getWindow().getGuiScale();
+        mouse("xpos", (button.getX() + button.getWidth() / 2.0) * scale);
+        mouse("ypos", (button.getY() + button.getHeight() / 2.0) * scale);
+        click(0);
     }
 
     void key(int key) {
