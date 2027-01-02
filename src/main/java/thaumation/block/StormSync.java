@@ -2,6 +2,8 @@ package thaumation.block;
 
 import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import thaumation.calling.CallingEventPayload;
+import thaumation.calling.CallingPayload;
 import thaumation.engine.CutPayload;
 import thaumation.menu.EddyAmountsPayload;
 import thaumation.menu.LayOutPayload;
@@ -18,6 +20,8 @@ public final class StormSync {
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         event.registrar("1")
                 .playToClient(StormItemsPayload.TYPE, StormItemsPayload.STREAM_CODEC, StormItemsPayload::handle)
+                .playToClient(CallingPayload.TYPE, CallingPayload.STREAM_CODEC, CallingPayload::handle)
+                .playToClient(CallingEventPayload.TYPE, CallingEventPayload.STREAM_CODEC, CallingEventPayload::handle)
                 .playToClient(StormStatePayload.TYPE, StormStatePayload.STREAM_CODEC, StormStatePayload::handle)
                 .playToClient(EddyAmountsPayload.TYPE, EddyAmountsPayload.STREAM_CODEC, EddyAmountsPayload::handle)
                 .playToServer(SearchActionPayload.TYPE, SearchActionPayload.STREAM_CODEC, SearchActionPayload::handle)

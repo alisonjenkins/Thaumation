@@ -1,6 +1,7 @@
 package thaumation.block;
 
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
+import com.leclowndu93150.thaumaturge.api.casters.IInteractWithCaster;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaTransferFeedback;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaItemStorage;
 import com.leclowndu93150.thaumaturge.api.essentia.ItemEssentiaTransferResult;
@@ -9,6 +10,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -34,10 +36,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import thaumation.calling.Calling;
 import thaumation.Thaumation;
 import thaumation.essentia.Essentia;
 
-public final class BrassMooringBlock extends TetheredBlock {
+public final class BrassMooringBlock extends TetheredBlock implements IInteractWithCaster {
     public static final EnumProperty<Essence> ESSENCE = EnumProperty.create("essence", Essence.class);
     public static final int FULL = 4;
     /** How high the essentia stands in the glass. */
@@ -124,6 +127,11 @@ public final class BrassMooringBlock extends TetheredBlock {
         }
         player.displayClientMessage(problem, true);
         return ItemInteractionResult.CONSUME;
+    }
+
+    @Override
+    public boolean onCasterRightClick(Level level, ItemStack caster, Player player, BlockPos pos, Direction side, InteractionHand hand) {
+        return Calling.touchMooring(player, pos);
     }
 
     @Override

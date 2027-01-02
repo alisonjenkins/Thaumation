@@ -41,7 +41,7 @@ import thaumation.storage.Vault;
 @GameTestHolder(Thaumation.ID)
 @PrefixGameTestTemplate(false)
 public final class MooringTests {
-    private static final Drunk ORDO = new Drunk(Essence.ORDO, 250);
+    static final Drunk ORDO = new Drunk(Essence.ORDO, 250);
     private static final Drunk VACUOS = new Drunk(Essence.VACUOS, 250);
 
     private MooringTests() {
@@ -245,7 +245,7 @@ public final class MooringTests {
     }
 
     /** Placed as a player would, so it looks for a Heart at once. */
-    private static BrassMooringBlockEntity mooring(GameTestHelper h, BlockPos pos, Drunk drunk) {
+    static BrassMooringBlockEntity mooring(GameTestHelper h, BlockPos pos, Drunk drunk) {
         ItemStack item = new ItemStack(Thaumation.BRASS_MOORING_ITEM.get());
         if (drunk != null) {
             item.set(Thaumation.DRUNK.get(), drunk);

@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -94,12 +93,17 @@ public final class BrassMooringBlockEntity extends BlockEntity implements IEssen
         if (Math.floorMod(time, MOOR_TICKS) == 0) {
             mooring.moor();
         }
-        if (mooring.heart != null && !mooring.full()) {
+        if (mooring.heart != null && !mooring.full() && !mooring.calledFor()) {
             Essentia.draw(level, pos, mooring, mooring::drinks);
         }
         if (mooring.changed && Math.floorMod(time, SHOW_TICKS) == 0) {
             mooring.show();
         }
+    }
+
+    /** A Calling counts on what the jars hold. */
+    private boolean calledFor() {
+        return level.isLoaded(heart) && level.getBlockEntity(heart) instanceof EddyHeartBlockEntity storm && storm.calling() != null;
     }
 
     /** Tubes and jars never push, so whoever wants essentia has to draw it. */
@@ -141,17 +145,10 @@ public final class BrassMooringBlockEntity extends BlockEntity implements IEssen
     }
 
     private List<EddyHeartBlockEntity> heartsInReach() {
-        int reach = Config.MOORING_REACH.get();
         List<EddyHeartBlockEntity> found = new ArrayList<>();
-        for (int x = SectionPos.blockToSectionCoord(worldPosition.getX() - reach); x <= SectionPos.blockToSectionCoord(worldPosition.getX() + reach); x++) {
-            for (int z = SectionPos.blockToSectionCoord(worldPosition.getZ() - reach); z <= SectionPos.blockToSectionCoord(worldPosition.getZ() + reach); z++) {
-                if (level.hasChunk(x, z)) {
-                    for (BlockEntity entity : level.getChunk(x, z).getBlockEntities().values()) {
-                        if (entity instanceof EddyHeartBlockEntity storm && storm.getBlockPos().closerThan(worldPosition, reach + 0.01)) {
-                            found.add(storm);
-                        }
-                    }
-                }
+        for (BlockEntity entity : Nearby.blockEntities(level, worldPosition, Config.MOORING_REACH.get())) {
+            if (entity instanceof EddyHeartBlockEntity storm) {
+                found.add(storm);
             }
         }
         found.sort(Comparator.comparingDouble(storm -> storm.getBlockPos().distSqr(worldPosition)));

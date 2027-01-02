@@ -34,7 +34,7 @@ public final class Seed {
 
     /** True if the storm gave its seed back, and is an Eddy again. */
     static boolean giveBack(Player player, EddyHeartBlockEntity storm) {
-        if (!storm.state().gyre() || storm.awake()) {
+        if (!storm.state().gyre() || storm.awake() || storm.calling() != null) {
             return false;
         }
         storm.become(StormState.DEFAULT);

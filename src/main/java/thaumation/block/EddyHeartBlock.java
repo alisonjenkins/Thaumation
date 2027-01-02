@@ -29,6 +29,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import thaumation.calling.Calling;
 import thaumation.Config;
 import thaumation.Thaumation;
 import thaumation.menu.EddyMenu;
@@ -113,7 +114,11 @@ public final class EddyHeartBlock extends TetheredBlock implements IInteractWith
     @Override
     public boolean onCasterRightClick(Level level, ItemStack caster, Player player, BlockPos pos, Direction side, InteractionHand hand) {
         if (player instanceof ServerPlayer toucher) {
-            Wand.touch(toucher, pos);
+            if (level.getBlockEntity(pos) instanceof EddyHeartBlockEntity storm && !storm.awake()) {
+                Calling.touchHeart(toucher, storm);
+            } else {
+                Wand.touch(toucher, pos);
+            }
         }
         return true;
     }
@@ -142,6 +147,9 @@ public final class EddyHeartBlock extends TetheredBlock implements IInteractWith
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
         if (!moving && !state.is(newState.getBlock()) && level instanceof ServerLevel
                 && level.getBlockEntity(pos) instanceof EddyHeartBlockEntity storm) {
+            if (storm.calling() != null) {
+                storm.calling().fail();
+            }
             storm.streams().letGo((ServerLevel) level);
             if (storm.holdsAnything()) {
                 ItemStack item = itemOf(storm);

@@ -24,6 +24,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
+import thaumation.calling.Calling;
+import thaumation.calling.CallingPayload;
+import thaumation.calling.CallingSight;
 import thaumation.Config;
 import thaumation.Thaumation;
 import thaumation.storage.ItemKey;
@@ -45,6 +48,10 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     private final Streams streams = new Streams(this);
     private final Flow flow = new Flow();
     private StormState state = StormState.DEFAULT;
+    private final CallingSight sight = new CallingSight();
+    @Nullable
+    private Calling calling;
+    private boolean callingBroken;
     private boolean joined;
     private boolean packed;
     private boolean sendAll = true;
@@ -88,6 +95,9 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
 
     /** Says why a storm that is not awake does nothing. */
     public Component quiet() {
+        if (calling != null) {
+            return Component.translatable("message.thaumation.calling.under_way");
+        }
         return Component.translatable("message.thaumation.eddy." + (state.phase() == StormState.Phase.WAITING ? "waiting" : "asleep"));
     }
 
@@ -101,6 +111,52 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         if (level instanceof ServerLevel server) {
             PacketDistributor.sendToPlayersTrackingChunk(server, new ChunkPos(worldPosition), new StormStatePayload(worldPosition, state));
         }
+    }
+
+    /** Null while nobody calls. */
+    @Nullable
+    public Calling calling() {
+        return calling;
+    }
+
+    public void call(Calling begun) {
+        calling = begun;
+        setChanged();
+        showCalling();
+    }
+
+    /** The Calling is over. */
+    public void called(boolean won) {
+        calling = null;
+        setChanged();
+        showCalling();
+        if (won) {
+            become(state.as(StormState.Phase.WAITING));
+        }
+    }
+
+    public void showCalling() {
+        PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) level, new ChunkPos(worldPosition), callingNow());
+    }
+
+    private CallingPayload callingNow() {
+        return calling == null ? CallingPayload.over(worldPosition) : calling.shown();
+    }
+
+    /** Client only. */
+    public CallingSight sight() {
+        return sight;
+    }
+
+    /** The Moorings that a storm pulls at while it is called. */
+    public List<BlockPos> pulled() {
+        return level != null && level.isClientSide ? sight.pulled() : calling == null ? List.of() : calling.pulled();
+    }
+
+    /** Those that are there, and have drunk their fill. */
+    public List<BlockPos> filledMoorings() {
+        return moorings.keySet().stream().filter(pos -> level.isLoaded(pos) && level.getBlockEntity(pos) instanceof BrassMooringBlockEntity mooring
+                && mooring.full() && worldPosition.equals(mooring.heart())).toList();
     }
 
     void receive(StormState told) {
@@ -255,6 +311,14 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         if (storm.age % MOORING_CHECK_TICKS == 0) {
             storm.dropLostMoorings();
         }
+        if (storm.callingBroken) {
+            storm.callingBroken = false;
+            storm.setChanged();
+            Calling.spoil((ServerLevel) level, pos);
+        }
+        if (storm.calling != null) {
+            storm.calling.tick((ServerLevel) level);
+        }
         storm.streams.tick((ServerLevel) level);
         storm.streams.showNews((ServerLevel) level);
         Vault.Changes<ItemKey> changes = storm.contents.vault().drainChanges();
@@ -273,6 +337,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
 
     void sendAllTo(ServerPlayer player) {
         PacketDistributor.sendToPlayer(player, new StormStatePayload(worldPosition, state));
+        PacketDistributor.sendToPlayer(player, callingNow());
         for (StormItemsPayload p : StormItemsPayload.encode(worldPosition, true, everything(), level.registryAccess())) {
             PacketDistributor.sendToPlayer(player, p);
         }
@@ -304,6 +369,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         contents.load(tag, registries);
         streams.load(tag, registries);
         state = tag.contains("state") ? StormState.CODEC.parse(NbtOps.INSTANCE, tag.get("state")).result().orElse(StormState.DEFAULT) : StormState.DEFAULT;
+        callingBroken = tag.getBoolean("calling");
         joined = streams.web().size() > 0;
         moorings.clear();
         for (Tag line : tag.getList("moorings", Tag.TAG_COMPOUND)) {
@@ -321,6 +387,9 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         streams.save(tag, registries);
         if (!state.equals(StormState.DEFAULT)) {
             tag.put("state", StormState.CODEC.encodeStart(NbtOps.INSTANCE, state).getOrThrow());
+        }
+        if (calling != null || callingBroken) {
+            tag.putBoolean("calling", true);
         }
         ListTag lines = new ListTag();
         moorings.forEach((pos, essence) -> {

@@ -11,7 +11,15 @@ public final class Sightline {
 
     /** True if nothing solid lies on the straight line between the two blocks. What they are themselves does not matter. */
     public static boolean clear(Level level, BlockPos start, BlockPos end) {
-        Vec3 from = Vec3.atCenterOf(start);
+        return clear(level, Vec3.atCenterOf(start), start, end);
+    }
+
+    /** From an eye to a block. */
+    public static boolean clear(Level level, Vec3 eye, BlockPos end) {
+        return clear(level, eye, BlockPos.containing(eye), end);
+    }
+
+    private static boolean clear(Level level, Vec3 from, BlockPos start, BlockPos end) {
         Vec3 to = Vec3.atCenterOf(end);
         return BlockGetter.traverseBlocks(from, to, level, (l, pos) -> {
             boolean ignored = pos.equals(start) || pos.equals(end);

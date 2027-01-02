@@ -4,6 +4,8 @@ public class Vec3 implements net.minecraft.core.Position {
     public Vec3(double a0, double a1, double a2) { }
     public double distanceTo(net.minecraft.world.phys.Vec3 a0) { throw new AssertionError(); }
     public double distanceToSqr(net.minecraft.world.phys.Vec3 a0) { throw new AssertionError(); }
+    public double dot(net.minecraft.world.phys.Vec3 a0) { throw new AssertionError(); }
+    public double lengthSqr() { throw new AssertionError(); }
     public double x;
     public double y;
     public double z;

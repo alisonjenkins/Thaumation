@@ -32,6 +32,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import thaumation.calling.Calling;
 import thaumation.block.BrassMooringBlock;
 import thaumation.block.BrassMooringBlockEntity;
 import thaumation.block.Drunk;
@@ -153,6 +154,7 @@ public final class Thaumation {
         NeoForge.EVENT_BUS.addListener(TetheredBlock::breaking);
         NeoForge.EVENT_BUS.addListener(Wand::loggedOut);
         NeoForge.EVENT_BUS.addListener(Seed::crouching);
+        NeoForge.EVENT_BUS.addListener(Calling::pointed);
         LOG.info("Thaumation loaded");
     }
 

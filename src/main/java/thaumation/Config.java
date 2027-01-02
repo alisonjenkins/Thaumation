@@ -18,6 +18,15 @@ public final class Config {
     public static final ModConfigSpec.IntValue GYRE_REACH;
     public static final ModConfigSpec.IntValue GYRE_RATE;
 
+    public static final ModConfigSpec.IntValue CALLING_MOORINGS;
+    public static final ModConfigSpec.IntValue CALLING_REACH;
+    public static final ModConfigSpec.IntValue CALLING_ESSENTIA;
+    public static final ModConfigSpec.IntValue CALLING_PULLS;
+    public static final ModConfigSpec.IntValue CALLING_WINDOW;
+    public static final ModConfigSpec.IntValue CALLING_LENGTH;
+    public static final ModConfigSpec.IntValue CALLING_SLIPS;
+    public static final ModConfigSpec.IntValue CALLING_LEAVE;
+    public static final ModConfigSpec.IntValue CALLING_FLUX;
     public static final ModConfigSpec.IntValue MOORING_KINDS;
     public static final ModConfigSpec.LongValue MOORING_ITEMS;
     public static final ModConfigSpec.IntValue MOORING_ESSENTIA;
@@ -67,6 +76,25 @@ public final class Config {
                 .defineInRange("reach", 128, 1, 256);
         GYRE_RATE = b.comment("Items a second that all the streams of one Gyre move together")
                 .defineInRange("rate", 256, 1, 1_000_000);
+        b.pop().push("calling");
+        CALLING_MOORINGS = b.comment("Full Moorings that a Calling needs")
+                .defineInRange("moorings", 2, 1, 64);
+        CALLING_REACH = b.comment("How many blocks from the Heart the jars for a Calling can stand")
+                .defineInRange("reach", 8, 1, 32);
+        CALLING_ESSENTIA = b.comment("Essentia that one pull of the storm takes, all from one jar")
+                .defineInRange("essentia", 8, 1, 1_000_000);
+        CALLING_PULLS = b.comment("How many times the storm pulls at a Mooring")
+                .defineInRange("pulls", 7, 1, 1000);
+        CALLING_WINDOW = b.comment("Ticks that a player has to touch a Mooring before it slips")
+                .defineInRange("window", 140, 1, 72_000);
+        CALLING_LENGTH = b.comment("Ticks that a Calling takes. It takes longer if more than two pulls would come at once")
+                .defineInRange("length", 1200, 1, 1_000_000);
+        CALLING_SLIPS = b.comment("Slips that are forgiven")
+                .defineInRange("slips", 2, 0, 1000);
+        CALLING_LEAVE = b.comment("How many blocks from the Heart whoever began the Calling can go. Further away, it fails")
+                .defineInRange("leave", 32, 1, 256);
+        CALLING_FLUX = b.comment("Flux that a Calling releases when it fails")
+                .defineInRange("flux", 10, 0, 1000);
         b.pop().push("mooring");
         MOORING_KINDS = b.comment("Kinds of item that a Mooring full of Ordo adds")
                 .defineInRange("kinds", 48, 0, StormContents.MAX_KINDS);
