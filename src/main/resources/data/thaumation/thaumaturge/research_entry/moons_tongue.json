@@ -1,0 +1,63 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "thaumation:minds_awake"
+    }
+  ],
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.moons_tongue.title",
+  "parents": [
+    "thaumation:base_thaumation"
+  ],
+  "column": -2,
+  "row": 0,
+  "icons": [
+    "computercraft:computer_advanced"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumation.moons_tongue.stage_0",
+      "obtain": [
+        {
+          "items": [
+            "thaumaturge:celestial_notes"
+          ],
+          "amount": 1,
+          "components": {
+            "thaumaturge:celestial_body": "moon_1"
+          }
+        },
+        {
+          "items": [
+            "thaumaturge:celestial_notes"
+          ],
+          "amount": 1,
+          "components": {
+            "thaumaturge:celestial_body": "moon_5"
+          }
+        }
+      ],
+      "required_research": [
+        "thaumation:scanned/computer"
+      ]
+    },
+    {
+      "text": "research.thaumation.moons_tongue.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 3
+    }
+  ],
+  "complexity": 1
+}

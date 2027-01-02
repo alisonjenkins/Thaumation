@@ -1,0 +1,12 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "thaumation:minds_awake"
+    }
+  ],
+  "key": "thaumation:scanned/computer",
+  "blocks": [
+    "computercraft:computer_normal",
+    "computercraft:computer_advanced"
+  ]
+}
