@@ -9,7 +9,7 @@ failed=0
 
 play() { # play SOURCE SCRIPT OUTPUT
   (cd "$1" && gradle -q prepareClientRun devClasses classes && dev/script.sh "$here/dev/scripts/upgrade/$2.txt")
-  sed -nE 's/^\[[^]]*\] \[[^]]*\] \[[^]]*\]: //; /^\[(Not Secure\] \[)?Server\] (KEPT|PACKED|CALLED)$/,/^\[(Not Secure\] \[)?Server\] END$/p' \
+  sed -nE 's/^\[[^]]*\] \[[^]]*\] \[[^]]*\]: //; /^\[(Not Secure\] \[)?Server\] (KEPT|PACKED|CALLED|SWAPPED)$/,/^\[(Not Secure\] \[)?Server\] END$/p' \
     "$THAUMATION_WORK/out/client-$2/game.log" > "$work/$3.txt"
 }
 # Without the script's own lines, and without how many entries the book has, which grows with every version.
