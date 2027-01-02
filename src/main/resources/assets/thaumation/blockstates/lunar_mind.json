@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "thaumation:block/lunar_mind",
+   "y": 0
+  },
+  "facing=east": {
+   "model": "thaumation:block/lunar_mind",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "thaumation:block/lunar_mind",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "thaumation:block/lunar_mind",
+   "y": 270
+  }
+ }
+}

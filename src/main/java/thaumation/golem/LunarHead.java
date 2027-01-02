@@ -44,7 +44,10 @@ public final class LunarHead {
             List.of(), golem -> mind.tick(golem), List.of()));
     public static final Supplier<AttachmentType<LunarMemory>> MEMORY = ATTACHMENTS.register("lunar_memory",
             () -> AttachmentType.builder(() -> LunarMemory.NONE).serialize(LunarMemory.CODEC).build());
-    /** The same on the item of a golem that was picked up. */
+    /** For those who see the golem. It is not saved: a mind sets it again as soon as it wakes. */
+    public static final Supplier<AttachmentType<Pace>> PACE = ATTACHMENTS.register("lunar_pace",
+            () -> AttachmentType.builder(() -> Pace.SLOW).sync(Pace.STREAM_CODEC).build());
+    /** The memory on the item of a golem that was picked up. */
     public static final Supplier<DataComponentType<LunarMemory>> CARRIED = COMPONENTS.registerComponentType("lunar_memory",
             b -> b.persistent(LunarMemory.CODEC).networkSynchronized(LunarMemory.STREAM_CODEC));
 

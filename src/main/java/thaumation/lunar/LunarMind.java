@@ -14,6 +14,7 @@ import thaumation.Thaumation;
 import thaumation.golem.LunarHead;
 import thaumation.golem.LunarHolders;
 import thaumation.golem.LunarMemory;
+import thaumation.golem.Pace;
 
 /** The mind of one golem while it is in the world: its computer, what that has asked for, and whether it has the golem in hand. */
 public final class LunarMind {
@@ -100,6 +101,7 @@ public final class LunarMind {
         remember();
         lookAround();
         takeOrLeave();
+        showPace();
         keepGoal();
         if (acted || current == null) {
             heldFast = 0;
@@ -180,6 +182,13 @@ public final class LunarMind {
             atPrompt = 0;
         } else if (++atPrompt > PROMPT_TICKS) {
             commands = false;
+        }
+    }
+
+    private void showPace() {
+        Pace pace = !computer.isOn() ? Pace.STILL : atPrompt > PROMPT_TICKS ? Pace.SLOW : Pace.FAST;
+        if (body.getData(LunarHead.PACE.get()) != pace) {
+            body.setData(LunarHead.PACE.get(), pace);
         }
     }
 

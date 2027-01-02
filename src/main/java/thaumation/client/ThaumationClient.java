@@ -44,5 +44,6 @@ public final class ThaumationClient {
             EngineMotion.forget();
             ZephyrRenderer.forget();
         });
+        LunarLook.register(bus);
     }
 }
