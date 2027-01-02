@@ -15,10 +15,14 @@ dependencies {
 }
 tasks.matching { it.name == 'runGametest' }.configureEach {
     doFirst {
-        copy {
-            from System.getenv('THAUMATION_MODS')
-            into "$gameDir/gametest/mods"
-            filePermissions { unix('644') }
+        // sync, so that a mod left out of this run is not still there from the last one
+        project.sync { spec ->
+            spec.from System.getenv('THAUMATION_MODS')
+            if (System.getenv('THAUMATION_OPTIONAL_MODS')) {
+                spec.from System.getenv('THAUMATION_OPTIONAL_MODS')
+            }
+            spec.into "$gameDir/gametest/mods"
+            spec.filePermissions { unix('644') }
         }
     }
 }

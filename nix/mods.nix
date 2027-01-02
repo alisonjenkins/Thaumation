@@ -26,10 +26,15 @@ let
   inventoryProfilesNext = modrinth "O7RBXm3n/versions/vjuNnHLv/InventoryProfilesNext-neoforge-1.21.1-2.2.5.jar"
     "sha512:521296cc7e4fa48e06eb0c00d430968c7b879946db5b02e632cc724672759ac152e11bd9d320bd09f7418edd6fe4ece521a1a2cac49d7f5687519c69a0bcbf12";
 
+  # Lunar Mind golems run its computers. Without it they are ordinary golems.
+  computercraft = modrinth "gu7yAYhd/versions/1fBwB1Up/cc-tweaked-1.21.1-forge-1.123.0.jar"
+    "sha512:518f199d80c51f6c9832e1358b4db58bf72854d8af8d7bafb62b3c12d93443f61b9c3774aac0154996ee5f12fb6c5a2e32d7fa28e77c1e8ce3436f9697cbe7b3";
+
   folder = name: mods: linkFarm name (lib.mapAttrs' (mod: lib.nameValuePair "${mod}.jar") mods);
 in
 {
   # The ones that the code is compiled against.
-  compile = [ required.thaumaturge jei inventoryProfilesNext ];
+  compile = [ required.thaumaturge jei inventoryProfilesNext computercraft ];
   requiredFolder = folder "thaumation-required-mods" required;
+  optionalFolder = folder "thaumation-optional-mods" { inherit computercraft; };
 }
