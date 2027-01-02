@@ -1,0 +1,47 @@
+# What the book says of programs that talk to the storm, before streams are known and after. For reading.
+world lunar-pages new
+cmd gamerule sendCommandFeedback false
+cmd thaumaturge research @a grant thaumation:golems_that_read
+sleep 1
+entry thaumation:lunar_mind
+sleep 1
+key 262
+sleep 0.5
+shot 1-mind-before
+close
+cmd thaumaturge research @a grant thaumation:streams
+cmd thaumaturge research @a grant thaumation:spouts
+cmd thaumaturge research @a grant thaumation:greater_sigils
+sleep 8
+entry thaumation:lunar_mind
+sleep 1
+shot 2-mind
+key 262
+sleep 0.5
+shot 3-mind
+key 262
+sleep 0.5
+shot 4-mind
+key 262
+sleep 0.5
+shot 5-mind
+key 262
+sleep 0.5
+shot 6-mind
+key 262
+sleep 0.5
+shot 7-mind
+close
+entry thaumation:golems_that_read
+sleep 1
+key 262
+key 262
+sleep 0.5
+shot 8-golem
+key 262
+sleep 0.5
+shot 9-golem
+key 262
+sleep 0.5
+shot 10-golem
+close
