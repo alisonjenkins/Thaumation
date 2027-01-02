@@ -31,6 +31,7 @@ final class StormRenderer implements BlockEntityRenderer<EddyHeartBlockEntity> {
             PlainStorm.draw(storm, Mood.of(storm), pose, buffers);
             PlainStreams.draw(storm, (float) (Storms.clock() % 4096), partialTick, pose, buffers);
         }
+        CallingView.draw(storm, partialTick, pose, buffers);
     }
 
     /**
@@ -91,6 +92,6 @@ final class StormRenderer implements BlockEntityRenderer<EddyHeartBlockEntity> {
     public AABB getRenderBoundingBox(EddyHeartBlockEntity storm) {
         StormView view = Storms.view(storm);
         AABB box = view == null ? new AABB(storm.getBlockPos()).inflate(8) : view.bounds();
-        return box.minmax(Storms.streams(storm).bounds());
+        return CallingView.around(storm, box.minmax(Storms.streams(storm).bounds()));
     }
 }

@@ -40,7 +40,7 @@ public record CallingPayload(BlockPos heart, boolean underWay, float progress, i
 
     public static void handle(CallingPayload payload, IPayloadContext context) {
         if (context.player().level().getBlockEntity(payload.heart) instanceof EddyHeartBlockEntity storm) {
-            storm.sight().receive(payload, storm.getLevel().getGameTime());
+            CallingSight.receive(storm, payload);
         }
     }
 

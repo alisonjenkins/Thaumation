@@ -15,6 +15,7 @@ public class Vec3 implements net.minecraft.core.Position {
     public net.minecraft.world.phys.Vec3 multiply(double a0, double a1, double a2) { throw new AssertionError(); }
     public net.minecraft.world.phys.Vec3 normalize() { throw new AssertionError(); }
     public net.minecraft.world.phys.Vec3 scale(double a0) { throw new AssertionError(); }
+    public net.minecraft.world.phys.Vec3 subtract(double a0, double a1, double a2) { throw new AssertionError(); }
     public net.minecraft.world.phys.Vec3 subtract(net.minecraft.world.phys.Vec3 a0) { throw new AssertionError(); }
     public org.joml.Vector3f toVector3f() { throw new AssertionError(); }
     public static net.minecraft.world.phys.Vec3 ZERO;

@@ -381,6 +381,25 @@ def rune_ring(x, y):
     return (255, 255, 255, 255 * max(line, 0.9 * letter))
 
 
+def rune(x, y):
+    """Eight letters in a row, each alone on its tile."""
+    return (255, 255, 255, 255 * ((x, y) in LETTERS))
+
+
+def closing_ring(x, y):
+    """A thin bright circle with a soft edge inwards."""
+    r = math.hypot(x - 63.5, y - 63.5) / 64
+    return (255, 255, 255, 255 * max(0, 1 - abs(r - 0.93) / 0.045, 0.4 * (1 - (0.93 - r) / 0.25) if r < 0.93 else 0))
+
+
+def void(x, y):
+    """A black ball, a thin rim of violet around it and a shadow that thins out."""
+    r = math.hypot(x - 63.5, y - 63.5) / 64
+    rim = max(0, 1 - abs(r - 0.56) / 0.05) ** 2
+    dark = 1 if r < 0.52 else max(0, 0.75 * (1 - (r - 0.52) / 0.46)) ** 1.5
+    return (150 * rim, 105 * rim, 215 * rim, 255 * max(dark, 0.8 * rim))
+
+
 SIGILS = {
     "draw": ((95, 224, 214), [(64, 92, 64, 36), (44, 56, 64, 34), (64, 34, 84, 56), (42, 94, 86, 94)], []),
     "keep": ((255, 194, 74), [(40, 42, 40, 90), (40, 90, 88, 90), (88, 90, 88, 42)], [(40, 64, 88, 64), (52, 76, 76, 76)]),
@@ -505,6 +524,9 @@ write_json("blockstates/stream_ring", {"variants": {"": {"model": "thaumation:bl
 write_json("models/item/stream_ring", {"parent": "thaumation:block/stream_ring_item"})
 write_json("models/item/spout", {"parent": "thaumation:block/spout_above"})
 write_png("rune_ring", rune_ring, 128, "entity")
+write_png("void", void, 128, "entity")
+write_png("runes", rune, 64, "entity")
+write_png("closing_ring", closing_ring, 128, "entity")
 for kind in SIGILS:
     write_png(f"sigil_{kind}", sigil_item(kind), 32, "item")
     write_png(f"sigil_{kind}", sigil_light(kind), 64, "entity")

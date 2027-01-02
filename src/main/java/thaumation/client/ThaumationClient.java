@@ -5,6 +5,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -35,6 +36,7 @@ public final class ThaumationClient {
             Storms.frameStarts();
             Frames.next();
         });
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> CallingView.tick());
         NeoForge.EVENT_BUS.addListener(StormRenderer::castShadows);
         NeoForge.EVENT_BUS.addListener(StormRenderer::shine);
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> {

@@ -21,5 +21,6 @@ public abstract class Level extends net.neoforged.neoforge.attachment.Attachment
     public net.minecraft.world.level.chunk.LevelChunk getChunk(int a0, int a1) { throw new AssertionError(); }
     public void addParticle(net.minecraft.core.particles.ParticleOptions a0, double a1, double a2, double a3, double a4, double a5, double a6) { throw new AssertionError(); }
     public void close() throws java.io.IOException { throw new AssertionError(); }
+    public void playLocalSound(double a0, double a1, double a2, net.minecraft.sounds.SoundEvent a3, net.minecraft.sounds.SoundSource a4, float a5, float a6, boolean a7) { throw new AssertionError(); }
     public void playSound(net.minecraft.world.entity.player.Player a0, double a1, double a2, double a3, net.minecraft.sounds.SoundEvent a4, net.minecraft.sounds.SoundSource a5, float a6, float a7) { throw new AssertionError(); }
 }

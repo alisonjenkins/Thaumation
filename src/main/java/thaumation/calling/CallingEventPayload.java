@@ -28,7 +28,7 @@ public record CallingEventPayload(BlockPos heart, Kind kind, BlockPos at, BlockP
 
     public static void handle(CallingEventPayload payload, IPayloadContext context) {
         if (context.player().level().getBlockEntity(payload.heart) instanceof EddyHeartBlockEntity storm) {
-            storm.sight().receive(payload);
+            CallingSight.receive(storm, payload);
         }
     }
 

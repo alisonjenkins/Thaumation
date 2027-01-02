@@ -9,6 +9,7 @@ public class Mth {
     public static float clamp(float a0, float a1, float a2) { throw new AssertionError(); }
     public static float cos(float a0) { throw new AssertionError(); }
     public static float frac(float a0) { throw new AssertionError(); }
+    public static float lerp(float a0, float a1, float a2) { throw new AssertionError(); }
     public static float sin(float a0) { throw new AssertionError(); }
     public static float sqrt(float a0) { throw new AssertionError(); }
     public static int ceil(float a0) { throw new AssertionError(); }
