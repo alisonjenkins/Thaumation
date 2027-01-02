@@ -8,6 +8,7 @@ import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
 import com.leclowndu93150.thaumaturge.api.research.scan.ScannedBlock;
 import com.leclowndu93150.thaumaturge.api.research.scan.ScannedStack;
 import com.leclowndu93150.thaumaturge.api.research.scan.ScanningManager;
+import com.leclowndu93150.thaumaturge.content.golem.GolemProperties;
 import com.leclowndu93150.thaumaturge.content.item.CelestialBody;
 import com.leclowndu93150.thaumaturge.content.item.CelestialNotesItem;
 import com.leclowndu93150.thaumaturge.content.research.ResearchManager;
@@ -57,6 +58,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import thaumation.Thaumation;
 import thaumation.golem.LunarHead;
+import thaumation.storage.ItemKey;
 
 /** Salis Mundus on turtles. */
 @PrefixGameTestTemplate(false)
@@ -203,6 +205,8 @@ public final class TurtleTests {
                     equal(h, 2L, scene.hands().stream().filter(s -> !s.isEmpty()).count());
                     equal(h, before, scene.things());
                     equal(h, scene.id, LunarHead.memory(golem).number());
+                    h.assertTrue(!GolemProperties.of(((IGolemAPI) golem).properties()).isKnownBy(PlayerResearchAccess.of(scene.player)),
+                            "a Golem Press would make one too");
                 })
                 .thenWaitUntil(() -> {
                     equal(h, "true false Mona\ntrue true Mona\n", Minds.said(scene.server, scene.id));
@@ -326,6 +330,24 @@ public final class TurtleTests {
 
     private static ItemStack moon(CelestialBody body) {
         return CelestialNotesItem.stackOf(body);
+    }
+
+    /** A storm opens to nothing but streams and hands. If it ever does, whether computers may look inside is a choice to make. */
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = BATCH, timeoutTicks = PATIENCE)
+    public static void anOrdinaryComputerSeesAChestButNotAStorm(GameTestHelper h) {
+        StreamTests.Net net = new StreamTests.Net(h, AT);
+        net.storm().contents().vault().insert(ItemKey.of(new ItemStack(Items.DIAMOND)), 64, false);
+        MinecraftServer server = h.getLevel().getServer();
+        int id = ComputerCraftAPI.createUniqueNumberedSaveDir(server, "computer");
+        Minds.write(server, id, "startup.lua", Minds.SAY
+                + "sleep(1) for _, side in ipairs(peripheral.getNames()) do say(peripheral.getType(side)) end say('end')");
+        h.setBlock(AT.east(2), Blocks.CHEST);
+        h.setBlock(AT.east(), block("computer_advanced"));
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("ComputerId", id);
+        tag.putBoolean("On", true);
+        h.getBlockEntity(AT.east()).loadWithComponents(tag, h.getLevel().registryAccess());
+        h.succeedWhen(() -> equal(h, "minecraft:chest inventory\nend\n", Minds.said(server, id)));
     }
 
     private static <E extends Event> void during(Consumer<E> listener, Class<E> type, Runnable run) {
