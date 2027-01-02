@@ -4,7 +4,7 @@ An addon for [Thaumaturge](https://www.curseforge.com/projects/1628024), for Min
 It is in early development, and 0.1 is the first version to play.
 
 It adds a Thaumation tab to the Thaumonomicon. It appears once you have unlocked Thaumaturge's artifice and
-warded jars, and finished the entry that leads to it. In 0.6 it holds these things:
+warded jars, and finished the entry that leads to it. In 0.7 it holds these things:
 
 - **Eddy Heart**: a storm that carries what you give it, 64 kinds and 8,192 items. Everything you see flying is
   really in there. Use an item on it to store it, or an empty hand to call something back.
@@ -21,6 +21,13 @@ warded jars, and finished the entry that leads to it. In 0.6 it holds these thin
 - **Gyre**: an Eddy folded around a Void Seed. It holds 128 kinds and 32,768 items, bears eight Moorings, and its
   streams reach 128 blocks. It sleeps, and keeps what it has safe, until it is called. Crouch and touch it with an
   empty hand to take the seed back.
+- **Runed Mooring**: for a Gyre only. Ordo gives it 96 more kinds, Vacuos 32,768 more items. Touch a standing Brass
+  Mooring with one to swap them. Put full Moorings on opposite sides of the Heart, or the Gyre wobbles and gives off a
+  little flux.
+- **Sigils of Offering and Making**: for the Spouts of a Gyre. An offered chest keeps its things, but the Heart's
+  screen shows them and the storm fetches them when asked. A Make Spout learns what an Engine makes, or is shown what
+  another device makes. Then you can ask the storm for a thing that it does not have: it shows the whole plan, and
+  begins once you agree.
 - **The Calling**: wakes a sleeping storm. Touch it with a wand, near two filled Moorings and jars of Ordo, Vacuos and
   Motus. Then answer each Mooring that the storm pulls at. Two slips are forgiven. The client config has
   `reduced_effects` for less wind and fewer runes.
@@ -60,7 +67,8 @@ The jar is in `result/`. The build also runs the unit tests.
 | `dev/script.sh dev/scripts/zephyr-looks.txt` | The Zephyr with no shader pack, Complementary and Noble, by day and night. Needs those packs, or the full modpack |
 | `dev/scripts/zephyr-pack.txt` | Only in the full modpack: claimed land, modded chests, loot chests and JEI |
 | `dev/scripts/sort-buttons.txt` | Only with Inventory Profiles Next: its sorting buttons stay by the player's own items |
-| `dev/upgrade.sh` | Plays worlds with 0.1 to 0.5, opens them with this version, and compares every item, count and entry. The storm in each then becomes a Gyre |
+| `dev/script.sh dev/scripts/making.txt` | A Gyre with Runed Moorings makes cakes in three steps. `making-pages.txt` shows the book, `making-bench.txt` the cost |
+| `dev/upgrade.sh` | Plays worlds with 0.1 to 0.6, opens them with this version, and compares every item, count and entry. The storm in each then becomes a Gyre. The Gyre from 0.6 also gets its Brass Moorings swapped for Runed ones |
 
 Worlds, downloads and pictures go to `~/.cache/thaumation`. Set `THAUMATION_WORK` to use another folder.
 
