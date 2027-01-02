@@ -1,0 +1,45 @@
+{
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.the_calling.title",
+  "parents": [
+    "thaumation:brass_mooring"
+  ],
+  "column": 0,
+  "row": 5,
+  "icons": [
+    "thaumation:the_calling"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumation.the_calling.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.the_calling.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:spiritus",
+      "amount": 3
+    }
+  ],
+  "complexity": 2,
+  "meta": [
+    "round"
+  ]
+}

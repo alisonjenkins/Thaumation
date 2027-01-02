@@ -1,0 +1,52 @@
+{
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.gyre.title",
+  "parents": [
+    "thaumation:the_calling",
+    "thaumaturge:base_eldritch"
+  ],
+  "column": 0,
+  "row": 7,
+  "icons": [
+    "thaumation:gyre"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumation.gyre.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.gyre.stage_1",
+      "warp": 1
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 6
+    },
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 5
+    }
+  ],
+  "complexity": 3,
+  "meta": [
+    "spiky"
+  ]
+}
