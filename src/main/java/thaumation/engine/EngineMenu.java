@@ -26,6 +26,8 @@ public final class EngineMenu extends AbstractContainerMenu {
     public static final int[] STEPS = {-10, -1, 1, 10};
     public static final int FIRST_STEP = EssentiaEngineBlockEntity.CELLS;
 
+    public static final int ROUSE = FIRST_STEP + STEPS.length;
+
     private static final int WHOLE = 1000;
     private static final int COLUMNS = 9;
 
@@ -76,11 +78,13 @@ public final class EngineMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int button) {
-        if (engine == null || player.level().isClientSide || button < 0 || button >= FIRST_STEP + STEPS.length) {
+        if (engine == null || player.level().isClientSide || button < 0 || button > ROUSE) {
             return false;
         }
         if (button < FIRST_STEP) {
             engine.show(button, getCarried(), player);
+        } else if (button == ROUSE) {
+            engine.rouse();
         } else {
             engine.keep(engine.kept() + STEPS[button - FIRST_STEP]);
         }

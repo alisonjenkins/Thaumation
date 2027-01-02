@@ -219,5 +219,8 @@
   "research.thaumation.lunar_mind.stage_1": "It woke in brass. It has forgotten nothing: every note I ever left in it is still there, though it had lost its train of thought and had to begin again.<BR>I find I do not mind the company.<PAGE>Crouch and use §5Salis Mundus§0 on a §5Computer§0, plain or advanced. It becomes a §5Lunar Mind§0, with the same pages, name and number, and from then on it writes in colour.<BR>Touch it to read and write. It feels redstone and speaks to whatever stands beside it, as the Computer did.<BR>Break it to take it elsewhere. It remembers everything on the way.",
   "message.thaumation.lunar.introduced": "They regard one another, and begin to talk",
   "message.thaumation.lunar.unlearned": "I would have to understand streams myself before I can introduce anybody to one",
-  "message.thaumation.lunar.forbidden": "This mind does not answer to you"
+  "message.thaumation.lunar.forbidden": "This mind does not answer to you",
+  "message.thaumation.engine.resting": "The Engine rests, as a Lunar Mind asked it to",
+  "screen.thaumation.engine.rouse": "Rouse it",
+  "screen.thaumation.engine.rouse.hint": "Let the Engine work again. For a while it will not rest for any Lunar Mind"
 }

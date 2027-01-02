@@ -77,6 +77,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity implements IGog
     private static final int WHOLE_TICKS = 100;
     private static final int HUM_TICKS = 80;
     private static final int SHOW_TICKS = 4;
+    private static final int HEEDLESS_TICKS = 6000;
     /** From the middle of its first part to the air over the whole. */
     private static final Vec3 ABOVE = new Vec3(0.5, 2.75, 0.5);
 
@@ -109,6 +110,10 @@ public final class EssentiaEngineBlockEntity extends BlockEntity implements IGog
     private int inputCell;
     private int progress;
     private boolean resting;
+    /** A program told it to rest. What it has begun it still finishes. */
+    private boolean stilled;
+    /** Until then no program may tell it to rest again, as a player has just lifted that. */
+    private long heedless;
     private EngineState state = EngineState.EMPTY;
     private int done;
 
@@ -156,6 +161,10 @@ public final class EssentiaEngineBlockEntity extends BlockEntity implements IGog
             if (before == null && progress == 0) {
                 before = Governor.rest(level, worldPosition, resting, visNeeded());
                 resting = before != null;
+                // The Governor comes first, and never learns of the order.
+                if (before == null && stilled) {
+                    before = EngineState.STILLED;
+                }
             }
             become(before);
         }
@@ -781,6 +790,43 @@ public final class EssentiaEngineBlockEntity extends BlockEntity implements IGog
         }
     }
 
+    /** Tells it to rest once it has finished what it has begun. False if a player has just lifted such an order. */
+    public boolean still() {
+        if (!stilled && level.getGameTime() < heedless) {
+            return false;
+        }
+        setStilled(true);
+        return true;
+    }
+
+    public void unstill() {
+        setStilled(false);
+    }
+
+    /** By hand, which counts for more than a program. */
+    void rouse() {
+        if (stilled) {
+            heedless = level.getGameTime() + HEEDLESS_TICKS;
+            setStilled(false);
+        }
+    }
+
+    private void setStilled(boolean now) {
+        if (stilled != now) {
+            stilled = now;
+            touch();
+        }
+    }
+
+    public boolean stilled() {
+        return stilled;
+    }
+
+    /** What to say about it: an order to rest counts for more than what it lacks, but never for more than the Governor. */
+    public EngineState shownState() {
+        return stilled && !state.resting() && state != EngineState.WORKING ? EngineState.STILLED : state;
+    }
+
     /** What goggles show above it. */
     @Override
     public List<Component> readout() {
@@ -788,7 +834,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity implements IGog
         if (name() != null) {
             lines.add(name());
         }
-        lines.add(state.message());
+        lines.add(shownState().message());
         return lines;
     }
 
@@ -925,6 +971,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity implements IGog
         save(tag, "results", results, registries);
         tag.putInt("progress", progress);
         tag.putBoolean("resting", resting);
+        tag.putLong("heedless", heedless);
         if (owner != null) {
             tag.putUUID("owner", owner);
         }
@@ -949,6 +996,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity implements IGog
         tag.put("input", input.saveOptional(registries));
         tag.put("output", output.saveOptional(registries));
         tag.putInt("state", state.ordinal());
+        tag.putBoolean("stilled", stilled);
         tag.putInt("done", done);
         nameTag.save(tag, registries);
     }
@@ -983,6 +1031,8 @@ public final class EssentiaEngineBlockEntity extends BlockEntity implements IGog
         limit = Mth.clamp(tag.getInt("limit"), 0, MOST_KEPT);
         progress = tag.getInt("progress");
         resting = tag.getBoolean("resting");
+        stilled = tag.getBoolean("stilled");
+        heedless = tag.getLong("heedless");
         owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
         known = tag.contains("known") ? ResourceLocation.tryParse(tag.getString("known")) : null;
         state = EngineState.of(tag.getInt("state"));

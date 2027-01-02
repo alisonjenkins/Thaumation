@@ -17,16 +17,25 @@ public enum EngineState {
     FLUX("governor_flux"),
     VIS("governor_vis"),
     WORKING("working"),
-    UNFIT("unfit");
+    UNFIT("unfit"),
+    /** Told to by a program, and only until somebody lifts that. */
+    STILLED("resting");
 
     private final String key;
+    private final String word;
 
     EngineState(String key) {
         this.key = "message.thaumation.engine." + key;
+        word = key.replace('_', ' ');
     }
 
     public Component message() {
         return Component.translatable(key);
+    }
+
+    /** For programs. */
+    public String word() {
+        return word;
     }
 
     boolean resting() {

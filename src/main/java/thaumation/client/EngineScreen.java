@@ -4,6 +4,7 @@ import com.leclowndu93150.thaumaturge.api.aspect.AspectComponents;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.locale.Language;
@@ -49,8 +50,10 @@ public final class EngineScreen extends AbstractContainerScreen<EngineMenu> {
     private static final int RESULT_X = 34;
     private static final int COUNT_X = 120;
     private static final int STATE_Y = 125;
+    private static final int ROUSE_WIDTH = 50;
     /** The first row of shapes in sight. */
     private int firstRow;
+    private Button rouse;
 
     public EngineScreen(EngineMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -67,6 +70,20 @@ public final class EngineScreen extends AbstractContainerScreen<EngineMenu> {
             addRenderableWidget(Button.builder(Component.literal(step > 0 ? "+" + step : "\u2212" + -step), pressed -> press(button))
                     .bounds(leftPos + STEP_X[i], topPos + KEEP_Y, STEP_WIDTH, STEP_HEIGHT).build());
         }
+        rouse = addRenderableWidget(Button.builder(Component.translatable("screen.thaumation.engine.rouse"), pressed -> press(EngineMenu.ROUSE))
+                .bounds(leftPos + imageWidth - 8 - ROUSE_WIDTH, topPos + 3, ROUSE_WIDTH, STEP_HEIGHT)
+                .tooltip(Tooltip.create(Component.translatable("screen.thaumation.engine.rouse.hint"))).build());
+        rouse.visible = stilled();
+    }
+
+    private boolean stilled() {
+        return menu.engine() != null && menu.engine().stilled();
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        rouse.visible = stilled();
     }
 
     private EngineWork work() {
@@ -225,7 +242,7 @@ public final class EngineScreen extends AbstractContainerScreen<EngineMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, Language.getInstance().getVisualOrder(font.substrByWidth(title, imageWidth - 16)), 8, 7, TEXT, false);
+        graphics.drawString(font, Language.getInstance().getVisualOrder(font.substrByWidth(title, imageWidth - 16 - (rouse.visible ? ROUSE_WIDTH + 4 : 0))), 8, 7, TEXT, false);
         EngineWork work = work();
         String choose = work == EngineWork.FABRICO ? "show" : work == EngineWork.INSTRUMENTUM ? "shape" : "nothing";
         graphics.drawString(font, Component.translatable("screen.thaumation.engine." + choose), EngineMenu.PATTERN_X, 18, TEXT, false);
@@ -236,8 +253,9 @@ public final class EngineScreen extends AbstractContainerScreen<EngineMenu> {
         graphics.drawString(font, kept, COUNT_X - font.width(kept) / 2, KEEP_Y + 4, TEXT, false);
         EssentiaEngineBlockEntity engine = menu.engine();
         if (engine != null) {
-            boolean well = engine.state() == EngineState.WORKING || engine.state() == EngineState.ENOUGH;
-            graphics.drawWordWrap(font, engine.state().message(), 8, STATE_Y, 179, well ? TEXT : TEXT_TROUBLE);
+            boolean well = engine.shownState() == EngineState.WORKING || engine.shownState() == EngineState.ENOUGH
+                    || engine.shownState() == EngineState.STILLED;
+            graphics.drawWordWrap(font, engine.shownState().message(), 8, STATE_Y, 179, well ? TEXT : TEXT_TROUBLE);
         }
     }
 }
