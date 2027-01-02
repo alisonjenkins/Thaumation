@@ -31,7 +31,7 @@ public final class EddyMenu extends SearchMenu {
 
     @Override
     protected boolean ready() {
-        return storm != null;
+        return storm != null && storm.awake();
     }
 
     @Override
@@ -50,7 +50,7 @@ public final class EddyMenu extends SearchMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return storm != null && Container.stillValidBlockEntity(storm, player);
+        return ready() && Container.stillValidBlockEntity(storm, player);
     }
 
     @Override

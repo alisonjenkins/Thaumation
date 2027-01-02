@@ -157,8 +157,10 @@ public final class Streams {
         for (var j = traffic.arrived(clock); j != null; j = traffic.arrived(clock)) {
             land(level, j);
         }
-        drinkFromNext(level);
-        double rate = Config.STREAM_RATE.get();
+        if (heart.awake()) {
+            drinkFromNext(level);
+        }
+        double rate = heart.streamRate();
         allowance = Math.min(rate, allowance + rate / SECOND / slowness());
         for (int i = 0; i < POLLS_PER_TICK && allowance > 0 && traffic.size() < Config.STREAM_JOURNEYS.get(); i++) {
             if (!serveNext(level)) {
@@ -243,7 +245,7 @@ public final class Streams {
     }
 
     int thirst() {
-        return web.size() == 0 ? 0 : Math.max(0, Config.STREAM_MOTUS.get() - motus);
+        return web.size() == 0 || !heart.awake() ? 0 : Math.max(0, Config.STREAM_MOTUS.get() - motus);
     }
 
     public boolean thirsty() {
@@ -378,7 +380,7 @@ public final class Streams {
     }
 
     /** Lets every Spout look again soon. */
-    void wake() {
+    public void wake() {
         due.clear();
     }
 

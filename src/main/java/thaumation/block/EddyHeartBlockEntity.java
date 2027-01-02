@@ -12,6 +12,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +30,7 @@ import thaumation.storage.ItemKey;
 import thaumation.storage.Packed;
 import thaumation.storage.PackedStorm;
 import thaumation.storage.StormContents;
+import thaumation.storage.StormState;
 import thaumation.storage.Vault;
 import thaumation.stream.Flow;
 import thaumation.stream.Streams;
@@ -42,6 +44,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     private final Map<BlockPos, Essence> moorings = new LinkedHashMap<>();
     private final Streams streams = new Streams(this);
     private final Flow flow = new Flow();
+    private StormState state = StormState.DEFAULT;
     private boolean joined;
     private boolean packed;
     private boolean sendAll = true;
@@ -67,7 +70,51 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     /** What goggles show here. Only the client knows its streams in this way. */
     @Override
     public List<Component> readout() {
-        return flow.readout();
+        return state.awake() ? flow.readout() : List.of(quiet());
+    }
+
+    /** What it is, and whether it is awake. */
+    public StormState state() {
+        return state;
+    }
+
+    public boolean awake() {
+        return state.awake();
+    }
+
+    private boolean gyre() {
+        return state.gyre() && awake();
+    }
+
+    /** Says why a storm that is not awake does nothing. */
+    public Component quiet() {
+        return Component.translatable("message.thaumation.eddy." + (state.phase() == StormState.Phase.WAITING ? "waiting" : "asleep"));
+    }
+
+    public void become(StormState next) {
+        if (state.equals(next)) {
+            return;
+        }
+        state = next;
+        streams.wake();
+        setChanged();
+        if (level instanceof ServerLevel server) {
+            PacketDistributor.sendToPlayersTrackingChunk(server, new ChunkPos(worldPosition), new StormStatePayload(worldPosition, state));
+        }
+    }
+
+    void receive(StormState told) {
+        state = told;
+    }
+
+    /** How many blocks from here a stream can go. */
+    public int streamReach() {
+        return gyre() ? Config.GYRE_REACH.get() : Config.STREAM_REACH.get();
+    }
+
+    /** Items a second that the streams move together. */
+    public int streamRate() {
+        return gyre() ? Config.GYRE_RATE.get() : Config.STREAM_RATE.get();
     }
 
     /** For when what is joined has changed, or the streams have begun or ceased to thirst. */
@@ -88,8 +135,8 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     }
 
     private Vault.Limits limitsWithout(@Nullable BlockPos mooring) {
-        long kinds = Config.HEART_KINDS.get();
-        long items = Config.HEART_ITEMS.get();
+        long kinds = gyre() ? Config.GYRE_KINDS.get() : Config.HEART_KINDS.get();
+        long items = gyre() ? Config.GYRE_ITEMS.get() : Config.HEART_ITEMS.get();
         for (Map.Entry<BlockPos, Essence> line : moorings.entrySet()) {
             if (line.getKey().equals(mooring)) {
                 continue;
@@ -105,7 +152,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
 
     /** False if it has no line to spare. */
     boolean tie(BlockPos mooring, Essence gives) {
-        if (!moorings.containsKey(mooring) && moorings.size() >= Config.MOORINGS.get()) {
+        if (!moorings.containsKey(mooring) && moorings.size() >= (gyre() ? Config.GYRE_MOORINGS : Config.MOORINGS).get()) {
             return false;
         }
         moorings.put(mooring.immutable(), gives);
@@ -144,6 +191,9 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
 
     /** Returns what did not fit. */
     public ItemStack insert(ItemStack stack) {
+        if (!awake()) {
+            return stack;
+        }
         ItemStack rest = contents.insert(stack, false, level.registryAccess());
         if (rest.getCount() != stack.getCount()) {
             setChanged();
@@ -153,6 +203,9 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
 
     /** Why {@link #insert} left this over. */
     public Component whyFull(ItemStack rest) {
+        if (!awake()) {
+            return quiet();
+        }
         Vault<ItemKey> vault = contents.vault();
         boolean roomForKind = vault.roomForKind(ItemKey.of(rest));
         return Component.translatable("message.thaumation.eddy." + (roomForKind ? "full_amount" : "full_kinds"));
@@ -160,6 +213,9 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
 
     /** Takes at most one full stack of the kind with that id. */
     public ItemStack extract(int id, int amount) {
+        if (!awake()) {
+            return ItemStack.EMPTY;
+        }
         ItemStack taken = contents.extract(id, amount, false);
         if (!taken.isEmpty()) {
             setChanged();
@@ -205,6 +261,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         boolean full = storm.sendAll;
         if (full) {
             storm.sendAll = false;
+            PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) level, new ChunkPos(pos), new StormStatePayload(pos, storm.state));
             changes = storm.everything();
         } else if (changes.isEmpty()) {
             return;
@@ -215,6 +272,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     }
 
     void sendAllTo(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new StormStatePayload(worldPosition, state));
         for (StormItemsPayload p : StormItemsPayload.encode(worldPosition, true, everything(), level.registryAccess())) {
             PacketDistributor.sendToPlayer(player, p);
         }
@@ -245,6 +303,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         super.loadAdditional(tag, registries);
         contents.load(tag, registries);
         streams.load(tag, registries);
+        state = tag.contains("state") ? StormState.CODEC.parse(NbtOps.INSTANCE, tag.get("state")).result().orElse(StormState.DEFAULT) : StormState.DEFAULT;
         joined = streams.web().size() > 0;
         moorings.clear();
         for (Tag line : tag.getList("moorings", Tag.TAG_COMPOUND)) {
@@ -260,6 +319,9 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         super.saveAdditional(tag, registries);
         contents.save(tag, registries);
         streams.save(tag, registries);
+        if (!state.equals(StormState.DEFAULT)) {
+            tag.put("state", StormState.CODEC.encodeStart(NbtOps.INSTANCE, state).getOrThrow());
+        }
         ListTag lines = new ListTag();
         moorings.forEach((pos, essence) -> {
             CompoundTag mooring = new CompoundTag();
@@ -273,6 +335,10 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     @Override
     protected void applyImplicitComponents(DataComponentInput input) {
         super.applyImplicitComponents(input);
+        StormState was = input.get(Thaumation.STORM.get());
+        if (was != null) {
+            become(was);
+        }
         Packed from = input.get(Thaumation.PACKED.get());
         if (from != null && level instanceof ServerLevel server) {
             CompoundTag saved = PackedStorm.take(server.getServer(), from.id());

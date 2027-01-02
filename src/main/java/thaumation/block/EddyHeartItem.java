@@ -11,6 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import thaumation.Thaumation;
 import thaumation.storage.Packed;
+import thaumation.storage.StormState;
 
 /** A packed storm never despawns and can't be burnt or blown up, as it may hold everything a player owns. */
 public final class EddyHeartItem extends BlockItem {
@@ -20,12 +21,16 @@ public final class EddyHeartItem extends BlockItem {
 
     @Override
     public boolean canBeHurtBy(ItemStack stack, DamageSource source) {
-        return !stack.has(Thaumation.PACKED.get()) && super.canBeHurtBy(stack, source);
+        return !precious(stack) && super.canBeHurtBy(stack, source);
     }
 
     @Override
     public int getEntityLifespan(ItemStack stack, Level level) {
-        return stack.has(Thaumation.PACKED.get()) ? Integer.MAX_VALUE : super.getEntityLifespan(stack, level);
+        return precious(stack) ? Integer.MAX_VALUE : super.getEntityLifespan(stack, level);
+    }
+
+    private static boolean precious(ItemStack stack) {
+        return stack.has(Thaumation.PACKED.get()) || stack.has(Thaumation.STORM.get());
     }
 
     @Override
@@ -36,6 +41,13 @@ public final class EddyHeartItem extends BlockItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("tooltip.thaumation.eddy_heart").withStyle(ChatFormatting.GRAY));
+        StormState state = stack.getOrDefault(Thaumation.STORM.get(), StormState.DEFAULT);
+        if (state.gyre()) {
+            lines.add(Component.translatable("item.thaumation.eddy_heart.gyre").withStyle(ChatFormatting.DARK_PURPLE));
+        }
+        if (!state.awake()) {
+            lines.add(Component.translatable("item.thaumation.eddy_heart.asleep").withStyle(ChatFormatting.GRAY));
+        }
         Packed packed = stack.get(Thaumation.PACKED.get());
         if (packed != null) {
             lines.add(Component.translatable("item.thaumation.eddy_heart.packed", packed.items(), packed.kinds()).withStyle(ChatFormatting.GRAY));

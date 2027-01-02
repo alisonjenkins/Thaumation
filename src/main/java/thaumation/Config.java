@@ -10,6 +10,13 @@ public final class Config {
 
     public static final ModConfigSpec.IntValue HEART_KINDS;
     public static final ModConfigSpec.LongValue HEART_ITEMS;
+    public static final ModConfigSpec.BooleanValue EDDY_SLEEPS;
+
+    public static final ModConfigSpec.IntValue GYRE_KINDS;
+    public static final ModConfigSpec.LongValue GYRE_ITEMS;
+    public static final ModConfigSpec.IntValue GYRE_MOORINGS;
+    public static final ModConfigSpec.IntValue GYRE_REACH;
+    public static final ModConfigSpec.IntValue GYRE_RATE;
 
     public static final ModConfigSpec.IntValue MOORING_KINDS;
     public static final ModConfigSpec.LongValue MOORING_ITEMS;
@@ -47,6 +54,19 @@ public final class Config {
                 .defineInRange("kinds", 64, 1, StormContents.MAX_KINDS);
         HEART_ITEMS = b.comment("Items of all kinds together that an Eddy holds with no Moorings")
                 .defineInRange("items", 8192L, 1L, Long.MAX_VALUE);
+        EDDY_SLEEPS = b.comment("Whether a new Eddy is asleep when it is placed, and must be called. Those that are awake stay awake")
+                .define("eddy_sleeps", false);
+        b.pop().push("gyre");
+        GYRE_KINDS = b.comment("Kinds of item a Gyre holds with no Moorings")
+                .defineInRange("kinds", 128, 1, StormContents.MAX_KINDS);
+        GYRE_ITEMS = b.comment("Items of all kinds together that a Gyre holds with no Moorings")
+                .defineInRange("items", 32_768L, 1L, Long.MAX_VALUE);
+        GYRE_MOORINGS = b.comment("Moorings that one Gyre accepts")
+                .defineInRange("moorings", 8, 0, 64);
+        GYRE_REACH = b.comment("How many blocks from the Heart of a Gyre a Ring or a Spout can stand")
+                .defineInRange("reach", 128, 1, 256);
+        GYRE_RATE = b.comment("Items a second that all the streams of one Gyre move together")
+                .defineInRange("rate", 256, 1, 1_000_000);
         b.pop().push("mooring");
         MOORING_KINDS = b.comment("Kinds of item that a Mooring full of Ordo adds")
                 .defineInRange("kinds", 48, 0, StormContents.MAX_KINDS);

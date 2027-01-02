@@ -103,6 +103,10 @@ public final class Wand {
     }
 
     private static boolean mayChange(ServerPlayer player, Streams streams) {
+        if (!streams.heart().awake()) {
+            player.displayClientMessage(streams.heart().quiet(), true);
+            return false;
+        }
         boolean may = Permission.mayOpen(player, streams.heart().getBlockPos());
         if (!may) {
             say(player, "forbidden");
@@ -137,7 +141,7 @@ public final class Wand {
     }
 
     private static boolean tooFar(Streams streams, BlockPos pos) {
-        return Streams.distance(streams.heart().getBlockPos(), pos) > Config.STREAM_REACH.get();
+        return Streams.distance(streams.heart().getBlockPos(), pos) > streams.heart().streamReach();
     }
 
     private static boolean full(Streams streams, BlockPos from, BlockPos to) {

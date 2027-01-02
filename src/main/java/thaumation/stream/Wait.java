@@ -20,7 +20,8 @@ public enum Wait {
     CLASH("spout.clash"),
     /** The storm holds nothing that it was told to send. That may be just as it should be. */
     NONE("spout.none"),
-    BURNS("spout.burns");
+    BURNS("spout.burns"),
+    ASLEEP("eddy.asleep");
 
     private final String key;
 

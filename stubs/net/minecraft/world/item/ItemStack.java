@@ -11,6 +11,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public int getCount() { throw new AssertionError(); }
     public int getMaxStackSize() { throw new AssertionError(); }
     public java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> getTooltipImage() { throw new AssertionError(); }
+    public net.minecraft.core.Holder<net.minecraft.world.item.Item> getItemHolder() { throw new AssertionError(); }
     public net.minecraft.core.component.DataComponentMap getComponents() { throw new AssertionError(); }
     public net.minecraft.nbt.Tag saveOptional(net.minecraft.core.HolderLookup.Provider a0) { throw new AssertionError(); }
     public net.minecraft.network.chat.Component getHoverName() { throw new AssertionError(); }

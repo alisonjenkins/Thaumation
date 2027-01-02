@@ -49,6 +49,7 @@ import thaumation.menu.EddyMenu;
 import thaumation.menu.ZephyrMenu;
 import thaumation.recipe.UnmakingRecipe;
 import thaumation.storage.Packed;
+import thaumation.storage.StormState;
 import thaumation.stream.MotusMouth;
 import thaumation.stream.Sigil;
 import thaumation.stream.SigilItem;
@@ -130,6 +131,8 @@ public final class Thaumation {
             b -> b.persistent(Drunk.CODEC).networkSynchronized(Drunk.STREAM_CODEC));
     public static final Supplier<DataComponentType<Packed>> PACKED = COMPONENTS.registerComponentType("packed",
             b -> b.persistent(Packed.CODEC).networkSynchronized(Packed.STREAM_CODEC));
+    public static final Supplier<DataComponentType<StormState>> STORM = COMPONENTS.registerComponentType("storm",
+            b -> b.persistent(StormState.CODEC).networkSynchronized(StormState.STREAM_CODEC));
 
     public Thaumation(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);

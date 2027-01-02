@@ -66,6 +66,9 @@ final class SpoutWork {
         if (sigil == null) {
             return Wait.NO_SIGIL;
         }
+        if (!streams.heart().awake()) {
+            return Wait.ASLEEP;
+        }
         if (sigil != Sigil.DRAW && spout.choices().isEmpty()) {
             return Wait.UNNAMED;
         }
