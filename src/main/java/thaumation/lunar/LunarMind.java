@@ -133,7 +133,8 @@ public final class LunarMind {
         LunarMemory memory = LunarHead.memory(body);
         LunarHolders holders = LunarHolders.of(level.getServer());
         if (memory.isNone() || !holders.take(memory.number(), body)) {
-            memory = LunarMemory.of(ComputerCraftAPI.createUniqueNumberedSaveDir(level.getServer(), "computer"));
+            memory = new LunarMemory(ComputerCraftAPI.createUniqueNumberedSaveDir(level.getServer(), "computer"),
+                    memory.label(), false);
             holders.take(memory.number(), body);
             body.setData(LunarHead.MEMORY.get(), memory);
         }
