@@ -492,14 +492,22 @@ public final class EngineTests {
     }
 
     static void calm(GameTestHelper h, float vis) {
-        BlockPos at = h.absolutePos(AT);
+        calm(h, AT, vis);
+    }
+
+    static void calm(GameTestHelper h, BlockPos pos, float vis) {
+        BlockPos at = h.absolutePos(pos);
         AuraHelper.drainFlux(h.getLevel(), at, AuraHelper.getFlux(h.getLevel(), at), false);
         AuraHelper.addVis(h.getLevel(), at, Math.max(0, vis - AuraHelper.getVis(h.getLevel(), at)));
     }
 
     private static void flux(GameTestHelper h, double saturation) {
-        BlockPos at = h.absolutePos(AT);
-        calm(h, 400);
+        flux(h, AT, saturation);
+    }
+
+    static void flux(GameTestHelper h, BlockPos pos, double saturation) {
+        BlockPos at = h.absolutePos(pos);
+        calm(h, pos, 400);
         for (int i = 0; i < 100000 && AuraHelper.getFluxSaturation(h.getLevel(), at) < saturation; i++) {
             AuraHelper.addFlux(h.getLevel(), at, .25F);
         }
@@ -545,7 +553,7 @@ public final class EngineTests {
 
     /** Test players have no connection, so the server has to be told that one is here. */
     @SuppressWarnings("unchecked")
-    private static void present(GameTestHelper h, ServerPlayer player, boolean here) {
+    static void present(GameTestHelper h, ServerPlayer player, boolean here) {
         Map<UUID, ServerPlayer> players = (Map<UUID, ServerPlayer>) read(h.getLevel().getServer().getPlayerList(), "playersByUUID");
         if (here) {
             players.put(player.getUUID(), player);

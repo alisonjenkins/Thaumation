@@ -4,7 +4,13 @@ import static thaumationdev.StorageTests.equal;
 
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
+import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
+import com.leclowndu93150.thaumaturge.api.capability.PlayerResearchAccess;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaAccess;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCrystalAccess;
+import com.leclowndu93150.thaumaturge.content.research.ResearchManager;
+import com.leclowndu93150.thaumaturge.registry.TTBlocks;
+import com.leclowndu93150.thaumaturge.registry.TTItems;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,17 +23,24 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
 import thaumation.Config;
 import thaumation.Thaumation;
+import thaumation.engine.EngineState;
 import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.making.Job;
 import thaumation.making.Plan;
@@ -41,6 +54,7 @@ import thaumation.storage.ItemKey;
 import thaumation.stream.Making;
 import thaumation.stream.Portion;
 import thaumation.stream.Sigil;
+import thaumation.stream.SigilItem;
 import thaumation.stream.SpoutMenu;
 import thaumation.stream.Wait;
 import thaumationdev.StreamTests.Net;
@@ -426,6 +440,129 @@ public final class MakingTests {
                 h.assertTrue(shop.quiet(), shop.told());
                 equal(h, 5L, shop.net.stored(Items.SAND));
                 equal(h, 15L, shop.net.stored(Items.COBBLESTONE));
+            });
+        }));
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 30_000)
+    public static void theDevicesOpenedAnewAtEveryStage(GameTestHelper h) {
+        Shop shop = bakery(h, 190);
+        shop.knows(3, () -> atEveryStage(shop, 0, s -> {
+            s.places.forEach(place -> MooringTests.reload(h, place));
+            s.spouts.forEach(spout -> MooringTests.reload(h, spout));
+        }));
+    }
+
+    /** The job waits for a Spout that is gone, and ends with nothing lost when it is called off. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 30_000)
+    public static void theSpoutsBrokenAtEveryStage(GameTestHelper h) {
+        Shop shop = bakery(h, 206);
+        shop.knows(3, () -> atEveryStage(shop, 0, s -> {
+            List<BlockPos> spouts = List.copyOf(s.spouts);
+            spouts.forEach(h::destroyBlock);
+            h.getEntities(EntityType.ITEM, s.net.heart, 12).stream().filter(drop -> drop.getItem().getItem() instanceof SigilItem).forEach(Entity::discard);
+            List.copyOf(s.making().jobs().all()).forEach(job -> {
+                job.tasks().forEach(task -> equal(h, "message.thaumation.making.gone", said(s.making().why(h.getLevel(), job, task))));
+                s.making().cancel(h.getLevel(), job);
+            });
+            for (BlockPos spout : spouts) {
+                s.net.afresh();
+                s.net.reach(spout, Direction.SOUTH, Sigil.MAKE);
+            }
+        }));
+    }
+
+    private static String said(Component text) {
+        return ((TranslatableContents) text.getContents()).getKey();
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 400)
+    public static void nothingIsMadeWhereThePlayerMayNot(GameTestHelper h) {
+        Shop shop = new Shop(h, 222);
+        BlockPos chest = shop.net.chest(6, 0, 0);
+        ZephyrTests.refusing(Set.of(h.absolutePos(chest)), new ArrayList<>(),
+                () -> shop.device(chest, List.of(some(Items.RAW_IRON, 1)), List.of(some(Items.IRON_INGOT, 1))));
+        shop.net.store(Items.RAW_IRON, 5);
+        shop.after(100, () -> {
+            equal(h, Wait.FORBIDDEN, shop.net.spoutAt(shop.spouts.getFirst()).waitsFor());
+            equal(h, Map.of(), shop.making().makeable());
+            equal(h, 0, shop.net.in(chest, Items.RAW_IRON));
+            h.succeed();
+        });
+    }
+
+    /** Crystals come from the storm, vis from the air, and what the owner knows from the owner. */
+    @GameTest(template = "empty", batch = "making_arcane", timeoutTicks = 2400)
+    public static void arcaneWorkInAJob(GameTestHelper h) {
+        Shop shop = new Shop(h, 230);
+        ItemStack brass = ResearchTests.tagged("c:plates/brass"), tube = new ItemStack(TTBlocks.TUBE.get());
+        ItemStack wood = ResearchTests.tagged("c:planks/greatwood");
+        ItemStack[] recipe = {brass, new ItemStack(TTItems.MECHANISM_COMPLEX.get()), brass, tube, new ItemStack(TTBlocks.JAR_NORMAL.get()), tube,
+                wood, new ItemStack(TTBlocks.STONE_ARCANE.get()), wood};
+        BlockPos at = shop.net.heart.offset(8, 0, 0);
+        ServerPlayer owner = StorageTests.player(h, GameType.SURVIVAL);
+        EssentiaEngineBlockEntity engine = EngineTests.place(h, at, owner);
+        EngineTests.fill(h, engine, TTAspects.FABRICO);
+        EngineTests.show(h, engine, recipe);
+        BlockPos spout = shop.net.reach(at.north(), Direction.SOUTH, Sigil.MAKE);
+        EngineTests.calm(h, at, 400);
+        for (ItemStack part : recipe) {
+            shop.net.storm().insert(part.copyWithCount(2));
+        }
+        for (var aspect : List.of(TTAspects.IGNIS, TTAspects.AER, TTAspects.ORDO)) {
+            shop.net.storm().insert(EssentiaCrystalAccess.create(MooringTests.aspect(h, aspect), 4));
+        }
+        Item wanted = Thaumation.ESSENTIA_ENGINE_ITEM.get();
+        // The air recovers meanwhile, so only what it loses counts.
+        float[] vis = {AuraHelper.getVis(h.getLevel(), h.absolutePos(at)), 0};
+        shop.when(() -> {
+            float now = AuraHelper.getVis(h.getLevel(), h.absolutePos(at));
+            vis[1] += Math.max(0, vis[0] - now);
+            vis[0] = now;
+            return false;
+        }, () -> {
+        });
+        shop.after(40, () -> {
+            equal(h, Map.of(), shop.making().makeable());
+            EngineTests.present(h, owner, true);
+            ResourceLocation entry = ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "essentia_engine");
+            PlayerResearchAccess.of(owner).learn(entry);
+            ResearchManager.complete(owner, entry);
+            shop.knows(1, () -> shop.ask(wanted, 2, job -> {
+                h.assertTrue(job != null, "no job");
+                // The Engine remembers what its owner knew.
+                EngineTests.present(h, owner, false);
+                shop.soon(1600, () -> {
+                    h.assertTrue(shop.quiet(), shop.told());
+                    equal(h, 2L, shop.net.stored(wanted));
+                    equal(h, 4, shop.net.storm().contents().vault().entries().size());
+                    h.assertTrue(vis[1] > 240 && vis[1] < 280, "it paid " + vis[1] + " vis");
+                });
+            }));
+        });
+    }
+
+    @GameTest(template = "empty", batch = "making_air", timeoutTicks = 2400)
+    public static void aJobWaitsForTheGovernor(GameTestHelper h) {
+        Shop shop = new Shop(h, 240);
+        EssentiaEngineBlockEntity engine = shop.engine(8, 0, 0, TTAspects.FABRICO, new ItemStack(Items.SUGAR_CANE));
+        BlockPos at = shop.places.getFirst();
+        shop.net.store(Items.SUGAR_CANE, 20);
+        EngineTests.flux(h, at, Config.ENGINE_FLUX_STOP.get() + .05);
+        long worth = shop.worth();
+        shop.knows(1, () -> shop.ask(Items.SUGAR, 20, job -> {
+            h.assertTrue(job != null, "no job");
+            shop.when(() -> said(shop.making().why(h.getLevel(), job, job.tasks().getFirst())).equals(said(EngineState.FLUX.message())), () -> {
+                long made = job.made();
+                shop.after(100, () -> {
+                    equal(h, made, job.made());
+                    equal(h, worth, shop.worth());
+                    EngineTests.calm(h, at, 400);
+                    shop.soon(1600, () -> {
+                        h.assertTrue(shop.quiet(), shop.told());
+                        equal(h, 20L, shop.net.stored(Items.SUGAR));
+                    });
+                });
             });
         }));
     }
