@@ -1,0 +1,67 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "thaumation:minds_awake"
+    }
+  ],
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.golems_that_read.title",
+  "parents": [
+    "thaumation:moons_tongue",
+    "thaumaturge:mind_clockwork"
+  ],
+  "column": -4,
+  "row": 0,
+  "icons": [
+    "thaumation:textures/golem/head_lunar.png"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumation.golems_that_read.stage_0",
+      "obtain": [
+        {
+          "items": [
+            "thaumaturge:phial"
+          ],
+          "amount": 1,
+          "components": {
+            "thaumaturge:aspects": [
+              {
+                "aspect": "thaumaturge:motus",
+                "amount": 10
+              }
+            ]
+          }
+        }
+      ],
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.golems_that_read.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 3
+    }
+  ],
+  "complexity": 2,
+  "meta": [
+    "round"
+  ]
+}
