@@ -5,13 +5,19 @@ import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
 import com.leclowndu93150.thaumaturge.api.golems.seals.SealPos;
 import com.mojang.brigadier.StringReader;
 import com.mojang.logging.LogUtils;
+import dan200.computercraft.api.ComputerCraftAPI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
@@ -19,13 +25,35 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import thaumation.Thaumation;
 import thaumation.golem.LunarHead;
 
 /** Golems for scripts, owned by whoever plays. */
 final class Golems {
     private static final Path PROGRAMS = Path.of(System.getProperty("thaumation.script", ".")).resolveSibling("lua");
 
+    private static final List<Integer> DESKS = new ArrayList<>();
+
     private Golems() {
+    }
+
+    static void desk(ServerLevel level, BlockPos pos, String program) throws Exception {
+        int id = ComputerCraftAPI.createUniqueNumberedSaveDir(level.getServer(), "computer");
+        Minds.write(level.getServer(), id, "startup.lua", Files.readString(PROGRAMS.resolve(program + ".lua")));
+        level.setBlockAndUpdate(pos, BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "lunar_mind")).defaultBlockState());
+        CompoundTag tag = new CompoundTag();
+        tag.putInt("ComputerId", id);
+        tag.putBoolean("On", true);
+        level.getBlockEntity(pos).loadWithComponents(tag, level.registryAccess());
+        DESKS.add(id);
+    }
+
+    static void mode(ServerLevel level, String word) {
+        DESKS.forEach(id -> Minds.write(level.getServer(), id, "mode", word));
+    }
+
+    static void asked(ServerLevel level, String name) {
+        LogUtils.getLogger().info("SCRIPT asked {}: {}", name, DESKS.stream().map(id -> Minds.read(level.getServer(), id, "asked")).toList());
     }
 
     /** x y z lunar|lunar-plain-arms|ordinary|thaumium-flyer program|- [item count]... */

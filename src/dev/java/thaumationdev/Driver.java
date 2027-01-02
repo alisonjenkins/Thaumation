@@ -317,6 +317,12 @@ public final class Driver {
             case "ground" -> onServer(level -> Golems.ground(level, Hands.pos(a, 0)));
             // number: how many computers with it are there now
             case "computers" -> onServer(level -> LOG.info("SCRIPT computer {}: {} running", a[0], Minds.running(level.getServer(), Integer.parseInt(a[0]))));
+            // x y z program: a Lunar Mind on a desk that is already on
+            case "desk" -> onServer(level -> Golems.desk(level, Hands.pos(a, 0), a[3]));
+            // word: writes it to the file "mode" of every such desk
+            case "mode" -> onServer(level -> Golems.mode(level, a[0]));
+            // name: what every such desk has written to its file "asked"
+            case "asked" -> onServer(level -> Golems.asked(level, a[0]));
             case "pat" -> hands(h -> Golems.touch(Hands.pos(a, 0)));
             default -> throw new IllegalArgumentException("unknown step " + name);
         }
