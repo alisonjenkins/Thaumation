@@ -52,6 +52,11 @@ public abstract class SearchMenu extends AbstractContainerMenu {
     /** Changes whenever {@link #shown} or {@link #amounts} does. */
     public abstract int shownRevision();
 
+    /** One of each kind that can be made on request, by an id of its own. */
+    public Map<Integer, ItemStack> makeable() {
+        return Map.of();
+    }
+
     /** Whether it lies somewhere else and has to be sent for. */
     public final boolean elsewhere(int id) {
         return id < SearchActionPayload.NO_KIND;

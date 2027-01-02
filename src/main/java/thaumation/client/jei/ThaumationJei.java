@@ -1,5 +1,6 @@
 package thaumation.client.jei;
 
+import java.util.List;
 import java.util.Optional;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -14,9 +15,11 @@ import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.runtime.IClickableIngredient;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeManager;
 import thaumation.Thaumation;
+import thaumation.client.EddyScreen;
 import thaumation.client.SearchScreen;
 import thaumation.engine.EngineWork;
 
@@ -55,6 +58,11 @@ public final class ThaumationJei implements IModPlugin {
             public Optional<? extends IClickableIngredient<?>> getClickableIngredientUnderMouse(
                     IClickableIngredientFactory factory, SearchScreen<?> screen, double x, double y) {
                 return screen.underMouse(x, y, (stack, cell) -> factory.createBuilder(stack).buildWithArea(cell));
+            }
+
+            @Override
+            public List<Rect2i> getGuiExtraAreas(SearchScreen<?> screen) {
+                return screen instanceof EddyScreen eddy ? eddy.beside() : List.of();
             }
         });
     }

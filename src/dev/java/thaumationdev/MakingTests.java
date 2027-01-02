@@ -8,8 +8,10 @@ import com.leclowndu93150.thaumaturge.api.essentia.EssentiaAccess;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -29,10 +31,17 @@ import thaumation.Thaumation;
 import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.making.Job;
 import thaumation.making.Plan;
+import thaumation.menu.EddyMenu;
+import thaumation.menu.MakingActionPayload;
+import thaumation.menu.MakingActionPayload.Action;
+import thaumation.menu.PlanPayload;
+import thaumation.menu.PlanPayload.Answer;
+import thaumation.menu.PlanPayload.Part;
 import thaumation.storage.ItemKey;
 import thaumation.stream.Making;
 import thaumation.stream.Portion;
 import thaumation.stream.Sigil;
+import thaumation.stream.SpoutMenu;
 import thaumation.stream.Wait;
 import thaumationdev.StreamTests.Net;
 
@@ -419,5 +428,82 @@ public final class MakingTests {
                 equal(h, 15L, shop.net.stored(Items.COBBLESTONE));
             });
         }));
+    }
+
+    private static EddyMenu look(Shop shop) {
+        Net net = shop.net;
+        net.afresh();
+        BlockPos at = shop.h.absolutePos(net.heart);
+        net.player.moveTo(at.getX(), at.getY() + 1, at.getZ());
+        EddyMenu menu = new EddyMenu(1, net.player.getInventory(), at);
+        net.player.containerMenu = menu;
+        menu.broadcastChanges();
+        return menu;
+    }
+
+    /** What the screen does: pick one and a number, see the plan, agree, watch, and call off. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2000)
+    public static void nothingBeginsBeforeThePlayerAgrees(GameTestHelper h) {
+        Shop shop = bakery(h, 160);
+        shop.knows(3, () -> {
+            EddyMenu menu = look(shop);
+            equal(h, 3, menu.makeable().size());
+            int cake = menu.makeable().entrySet().stream().filter(e -> e.getValue().is(Items.CAKE)).findFirst().orElseThrow().getKey();
+            new MakingActionPayload(1, Action.PLAN, cake, 9).run(shop.net.player);
+            new MakingActionPayload(1, Action.PLAN, cake, 1).run(shop.net.player);
+            new MakingActionPayload(1, Action.PLAN, cake, 2).run(shop.net.player);
+            new MakingActionPayload(1, Action.BEGIN, cake, 9).run(shop.net.player);
+            shop.when(() -> menu.making().shown() != null, () -> {
+                PlanPayload plan = menu.making().shown();
+                equal(h, 2, plan.amount());
+                equal(h, Answer.READY, plan.answer());
+                equal(h, Set.of("4 Sugar", "9 Wheat", "2 Cake"), plan.lines().stream().filter(line -> line.part() == Part.MAKES)
+                        .map(line -> line.count() + " " + line.stack().getHoverName().getString()).collect(Collectors.toSet()));
+                equal(h, 4L, plan.lines().stream().filter(line -> line.part() == Part.TAKES).count());
+                h.assertTrue(shop.making().jobs().isEmpty(), "began by itself");
+                new MakingActionPayload(1, Action.BEGIN, cake, 3).run(shop.net.player);
+                h.assertTrue(shop.making().jobs().isEmpty(), "began something else");
+                new MakingActionPayload(1, Action.BEGIN, cake, 2).run(shop.net.player);
+                equal(h, Answer.BEGUN, menu.making().shown().answer());
+                equal(h, 1, menu.making().jobs().size());
+                shop.after(40, () -> {
+                    menu.broadcastChanges();
+                    new MakingActionPayload(1, Action.CALL_OFF, menu.making().jobs().getFirst().id(), 0).run(shop.net.player);
+                    h.assertTrue(shop.making().jobs().all().stream().allMatch(Job::ending), "goes on");
+                    shop.soon(1200, () -> h.assertTrue(shop.quiet(), shop.told()));
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)
+    public static void aSpoutIsShownWhatGoesInAndWhatComesOut(GameTestHelper h) {
+        Shop shop = new Shop(h, 176);
+        BlockPos chest = shop.net.chest(6, 0, 0);
+        BlockPos at = shop.device(chest, List.of(), List.of());
+        SpoutMenu menu = new SpoutMenu(1, shop.net.player.getInventory(), h.absolutePos(at));
+        touch(shop, menu, new ItemStack(Items.COBBLESTONE, 4), 3);
+        touch(shop, menu, new ItemStack(Items.STICK, 1), 1);
+        touch(shop, menu, new ItemStack(Items.DIAMOND, 2), SpoutMenu.FIRST_GIVES);
+        touch(shop, menu, new ItemStack(Items.BUCKET, 1), SpoutMenu.FIRST_GIVES + 2);
+        int plusOne = 3;
+        touch(shop, menu, ItemStack.EMPTY, SpoutMenu.FIRST_NUMBER + plusOne);
+        touch(shop, menu, ItemStack.EMPTY, SpoutMenu.FIRST_NUMBER + SpoutMenu.STEPS.length + plusOne - 1);
+        touch(shop, menu, ItemStack.EMPTY, SpoutMenu.FIRST_NUMBER + SpoutMenu.STOCK * SpoutMenu.STEPS.length + plusOne + 1);
+        var spout = shop.net.spoutAt(at);
+        equal(h, List.of(some(Items.COBBLESTONE, 5)), spout.takes());
+        equal(h, List.of(some(Items.DIAMOND, 2), some(Items.BUCKET, 1)), spout.gives());
+        equal(h, 10, spout.stock());
+        var registries = h.getLevel().registryAccess();
+        spout.loadWithComponents(spout.saveWithFullMetadata(registries), registries);
+        equal(h, List.of(some(Items.COBBLESTONE, 5)), spout.takes());
+        equal(h, List.of(some(Items.DIAMOND, 2), some(Items.BUCKET, 1)), spout.gives());
+        equal(h, 10, spout.stock());
+        h.succeed();
+    }
+
+    private static void touch(Shop shop, SpoutMenu menu, ItemStack carried, int button) {
+        menu.setCarried(carried);
+        shop.h.assertTrue(menu.clickMenuButton(shop.net.player, button), "no button " + button);
     }
 }

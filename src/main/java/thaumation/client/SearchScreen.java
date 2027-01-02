@@ -3,6 +3,7 @@ package thaumation.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -23,6 +24,7 @@ import thaumation.Thaumation;
 import thaumation.menu.SearchActionPayload;
 import thaumation.menu.SearchActionPayload.Action;
 import thaumation.menu.SearchMenu;
+import thaumation.storage.ItemKey;
 import thaumation.stream.Sigil;
 
 /** A screen that finds a kind by its name: rows of kinds above, with the player's own slots below. */
@@ -42,7 +44,11 @@ public abstract class SearchScreen<M extends SearchMenu> extends AbstractContain
     private static final int MARK = 8;
     private static final int MARK_SOURCE = 64;
 
-    private record Kind(int id, ItemStack stack, String name) {
+    private static final ResourceLocation MAKE = ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "textures/entity/sigil_make.png");
+    private static final int NOT_HELD = Integer.MIN_VALUE;
+
+    /** @param makes the id by which it can be asked for, or 0 */
+    private record Kind(int id, ItemStack stack, String name, int makes) {
     }
 
     private final ResourceLocation texture;
@@ -55,6 +61,7 @@ public abstract class SearchScreen<M extends SearchMenu> extends AbstractContain
     private int seen = -1;
     private String seenQuery = "";
     private int firstRow;
+    private boolean onlyMakeable;
     private boolean scrolling;
     private boolean pressedInGrid;
 
@@ -91,16 +98,44 @@ public abstract class SearchScreen<M extends SearchMenu> extends AbstractContain
         }
         seen = menu.shownRevision();
         seenQuery = query;
+        Map<ItemKey, Integer> makeable = new LinkedHashMap<>();
+        menu.makeable().forEach((id, stack) -> makeable.put(ItemKey.of(stack), id));
         List<Kind> found = new ArrayList<>();
         for (Map.Entry<Integer, ItemStack> e : menu.shown().entrySet()) {
             String name = e.getValue().getHoverName().getString().toLowerCase(Locale.ROOT);
-            if (menu.amounts().containsKey(e.getKey()) && name.contains(query)) {
-                found.add(new Kind(e.getKey(), e.getValue(), name));
+            if (!menu.amounts().containsKey(e.getKey())) {
+                continue;
+            }
+            Integer makes = makeable.remove(ItemKey.of(e.getValue()));
+            if (name.contains(query) && (makes != null || !onlyMakeable)) {
+                found.add(new Kind(e.getKey(), e.getValue(), name, makes == null ? 0 : makes));
             }
         }
+        makeable.forEach((key, id) -> {
+            ItemStack stack = key.toStack(1);
+            String name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
+            if (name.contains(query)) {
+                found.add(new Kind(NOT_HELD, stack, name, id));
+            }
+        });
         found.sort(Comparator.comparing(Kind::name).thenComparing(Kind::id));
         kinds = found;
         firstRow = Math.min(firstRow, lastFirstRow());
+    }
+
+    /** Shows only what can be made, and a touch then asks for it. */
+    final void onlyMakeable(boolean only) {
+        onlyMakeable = only;
+        firstRow = 0;
+        seen = -1;
+    }
+
+    final boolean onlyMakeable() {
+        return onlyMakeable;
+    }
+
+    /** The player wants this made. */
+    protected void askFor(int id, ItemStack stack) {
     }
 
     private int lastFirstRow() {
@@ -142,8 +177,13 @@ public abstract class SearchScreen<M extends SearchMenu> extends AbstractContain
         if (at >= 0 && menu.getCarried().isEmpty()) {
             Kind kind = kinds.get(at);
             List<Component> lines = new ArrayList<>(getTooltipFromContainerItem(kind.stack));
-            lines.add(Component.translatable(menu.elsewhere(kind.id) ? "screen.thaumation.elsewhere" : amountKey, whole(menu.amounts().getOrDefault(kind.id, 0L)))
-                    .withStyle(ChatFormatting.GRAY));
+            if (kind.id != NOT_HELD) {
+                lines.add(Component.translatable(menu.elsewhere(kind.id) ? "screen.thaumation.elsewhere" : amountKey, whole(menu.amounts().getOrDefault(kind.id, 0L)))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+            if (kind.makes != 0) {
+                lines.add(Component.translatable("screen.thaumation.makeable").withColor(Sigil.MAKE.colour()));
+            }
             graphics.renderTooltip(font, lines, kind.stack.getTooltipImage(), kind.stack, mouseX, mouseY);
         }
     }
@@ -161,9 +201,14 @@ public abstract class SearchScreen<M extends SearchMenu> extends AbstractContain
             int y = topPos + GRID_Y + (i - first) / COLUMNS * CELL;
             graphics.renderItem(kind.stack, x, y);
             graphics.renderItemDecorations(font, kind.stack, x, y, "");
-            drawAmount(graphics, menu.amounts().getOrDefault(kind.id, 0L), x, y);
-            if (menu.elsewhere(kind.id)) {
-                markElsewhere(graphics, x, y);
+            if (kind.id != NOT_HELD) {
+                drawAmount(graphics, menu.amounts().getOrDefault(kind.id, 0L), x, y);
+                if (menu.elsewhere(kind.id)) {
+                    mark(graphics, OFFER, Sigil.OFFER, x, y);
+                }
+            }
+            if (kind.makes != 0) {
+                mark(graphics, MAKE, Sigil.MAKE, x + CELL - 2 - MARK, y);
             }
         }
         int hovered = kindAt(mouseX, mouseY);
@@ -173,14 +218,14 @@ public abstract class SearchScreen<M extends SearchMenu> extends AbstractContain
         }
     }
 
-    /** The sign of Offering on a dark ground, in the corner that holds no number. */
-    private static void markElsewhere(GuiGraphics graphics, int x, int y) {
+    /** A Sigil on a dark ground, in a corner that holds no number. */
+    private static void mark(GuiGraphics graphics, ResourceLocation sign, Sigil sigil, int x, int y) {
         graphics.pose().pushPose();
         graphics.pose().translate(0, 0, ABOVE_ITEMS);
         graphics.fill(x, y, x + MARK, y + MARK, 0xB0201028);
-        int colour = Sigil.OFFER.colour();
+        int colour = sigil.colour();
         graphics.setColor((colour >> 16 & 255) / 255F, (colour >> 8 & 255) / 255F, (colour & 255) / 255F, 1);
-        graphics.blit(OFFER, x, y, MARK, MARK, 0, 0, MARK_SOURCE, MARK_SOURCE, MARK_SOURCE, MARK_SOURCE);
+        graphics.blit(sign, x, y, MARK, MARK, 0, 0, MARK_SOURCE, MARK_SOURCE, MARK_SOURCE, MARK_SOURCE);
         graphics.setColor(1, 1, 1, 1);
         graphics.pose().popPose();
     }
@@ -247,6 +292,8 @@ public abstract class SearchScreen<M extends SearchMenu> extends AbstractContain
         int at = kindAt(x, y);
         if (!menu.getCarried().isEmpty()) {
             ask(one ? Action.STORE_ONE : Action.STORE_STACK, SearchActionPayload.NO_KIND);
+        } else if (at >= 0 && kinds.get(at).makes != 0 && (onlyMakeable || kinds.get(at).id == NOT_HELD)) {
+            askFor(kinds.get(at).makes, kinds.get(at).stack);
         } else if (at >= 0) {
             ask(one ? Action.TAKE_ONE : hasShiftDown() ? Action.TAKE_TO_INVENTORY : Action.TAKE_STACK, kinds.get(at).id);
         }

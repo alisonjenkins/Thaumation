@@ -31,10 +31,25 @@ public final class EddyMenu extends SearchMenu {
     private int revision = -1;
     private final Map<Integer, ItemStack> offered = new LinkedHashMap<>();
     private int offeredRevision = -1;
+    private final MakingView making = new MakingView(this);
 
     public EddyMenu(int containerId, Inventory inventory, BlockPos pos) {
         super(Thaumation.EDDY_MENU.get(), containerId, inventory, INVENTORY_Y);
         storm = player.level().getBlockEntity(pos) instanceof EddyHeartBlockEntity found ? found : null;
+    }
+
+    public MakingView making() {
+        return making;
+    }
+
+    @Nullable
+    EddyHeartBlockEntity storm() {
+        return storm;
+    }
+
+    @Override
+    public Map<Integer, ItemStack> makeable() {
+        return making.makeable();
     }
 
     @Override
@@ -99,6 +114,7 @@ public final class EddyMenu extends SearchMenu {
             return;
         }
         storm.streams().watch();
+        making.tell(to, storm);
         Vault<ItemKey> vault = storm.contents().vault();
         Offers offers = storm.streams().offers();
         if (revision == vault.revision() && limits.equals(vault.limits()) && offeredRevision == offers.revision()) {
@@ -166,10 +182,10 @@ public final class EddyMenu extends SearchMenu {
         return amounts().size() - offered.size();
     }
 
-    /** Both only ever grow, so the sum changes with either. */
+    /** All of them only ever grow, so the sum changes with any. */
     @Override
     public int shownRevision() {
-        return revision + (storm == null ? 0 : storm.shownRevision());
+        return revision + making.revision() + (storm == null ? 0 : storm.shownRevision());
     }
 
     public Vault.Limits limits() {
