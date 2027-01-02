@@ -49,6 +49,7 @@ final class SpoutWork {
     private ItemKey disputed;
 
     private long planAgain;
+    private long restUntil;
 
     SpoutWork(SpoutBlockEntity spout) {
         this.spout = spout;
@@ -62,6 +63,23 @@ final class SpoutWork {
         rival = null;
         disputed = null;
         planAgain = 0;
+    }
+
+    /** What is asked for by name comes no faster than what a Sigil asks for. */
+    boolean isRested(long clock) {
+        return clock >= restUntil;
+    }
+
+    void restUntil(long clock) {
+        restUntil = clock;
+    }
+
+    /** Sends as much of this as there is room for, up to a stack. Null if there is none. */
+    @Nullable
+    Traffic.Journey<ItemKey, BlockPos> post(Streams streams, Web.Way<BlockPos> way, ItemKey key, int most) {
+        Target target = spout.target();
+        int amount = room(target, streams.coming(target.pos())).reserve(key, Math.min(most, key.maxStackSize()));
+        return amount == 0 ? null : streams.post(key, amount, way, target.pos());
     }
 
     /** Returns after how many ticks to ask again. */

@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -18,6 +19,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -47,6 +49,7 @@ public final class Streams {
     private final Traits traits = new Traits();
     private final Offers offers = new Offers();
     private final Making making;
+    private final Deliveries deliveries = new Deliveries();
     /** Players who wait at the Heart for a journey, by its id. */
     private final Map<Integer, EddyMenu> awaited = new HashMap<>();
     private long watchedUntil;
@@ -172,6 +175,7 @@ public final class Streams {
         clock++;
         making.tick(level);
         if (web.size() == 0 && traffic.isEmpty()) {
+            deliveries.clear();
             return;
         }
         if (clock % SECOND == 0) {
@@ -193,7 +197,8 @@ public final class Streams {
         allowance = Math.min(rate, allowance + rate / SECOND / slowness());
         for (int i = 0; i < POLLS_PER_TICK && allowance > 0 && traffic.size() < Config.STREAM_JOURNEYS.get(); i++) {
             // The first turn goes to whoever has waited longest, so that nobody waits for ever.
-            if (!(i > 0 && serveNext(level, true)) && !serveNext(level, false)) {
+            if (!deliveries.serveInTurn(level, this) && !(i > 0 && serveNext(level, true)) && !serveNext(level, false)
+                    && !deliveries.serve(level, this)) {
                 break;
             }
         }
@@ -336,14 +341,52 @@ public final class Streams {
 
     /** Sends up to {@code amount} from the storm, for which the target must have room. */
     boolean send(ItemKey key, int amount, Web.Way<BlockPos> way, BlockPos target) {
+        return post(key, amount, way, target) != null;
+    }
+
+    /** As above. Null if the storm has none. Whoever calls this must have been given a turn. */
+    @Nullable
+    public Traffic.Journey<ItemKey, BlockPos> post(ItemKey key, int amount, Web.Way<BlockPos> way, BlockPos target) {
         var entry = vault().entry(key);
         int taken = entry == null ? 0 : (int) vault().send(entry.id(), amount);
-        if (taken > 0) {
-            traffic.send(key, taken, way, target, speed(), clock);
-            spend(taken);
-            heart.setChanged();
+        if (taken == 0) {
+            return null;
         }
-        return taken > 0;
+        var journey = traffic.send(key, taken, way, target, speed(), clock);
+        spend(taken);
+        heart.setChanged();
+        return journey;
+    }
+
+    /**
+     * Brings home up to so many that somebody holds, if the storm has room. Null if none could set out. Whoever calls
+     * this must have been given a turn.
+     *
+     * @param give lets go of as many of what it is shown as it can
+     */
+    @Nullable
+    public Traffic.Journey<ItemKey, BlockPos> bringHome(ServerLevel level, ItemKey key, int amount, Web.Way<BlockPos> way,
+            UnaryOperator<ItemStack> give) {
+        int room = heart.contents().canSave(key, level.registryAccess()) ? (int) vault().expect(key, amount) : 0;
+        int got = room == 0 ? 0 : give.apply(key.toStack(room)).getCount();
+        vault().settle(key, room - got);
+        return got == 0 ? null : fetch(key, got, way, way.end());
+    }
+
+    /** How many things are on their way to there. */
+    public int onTheWay(BlockPos target) {
+        return coming(target).values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    /** Asks for something by name. False if too many wait already. */
+    public boolean ask(Delivery delivery) {
+        return deliveries.ask(delivery);
+    }
+
+    /** A way to somewhere that no stream is joined to, or null. */
+    @Nullable
+    public Web.Way<BlockPos> wayTo(ServerLevel level, BlockPos to) {
+        return Deliveries.wayTo(level, this, to);
     }
 
     /** Sends what a job has just taken from the storm. */
@@ -396,13 +439,17 @@ public final class Streams {
         if (j.home()) {
             vault().arrive(j.item(), j.count());
             making.home(j.errand(), j.item(), j.count());
+            deliveries.turnedBack(j.id());
             EddyMenu menu = awaited.remove(j.id());
             if (menu != null) {
                 menu.handOver(j.item(), j.count());
             }
         } else {
-            SpoutBlockEntity spout = spout(level, j.way().end());
-            int delivered = spout == null ? 0 : spout.work().receive(level, this, j.item(), j.count(), j.target(), j.errand());
+            int delivered = deliveries.land(level, this, j);
+            if (delivered < 0) {
+                SpoutBlockEntity spout = spout(level, j.way().end());
+                delivered = spout == null ? 0 : spout.work().receive(level, this, j.item(), j.count(), j.target(), j.errand());
+            }
             if (delivered > 0) {
                 vault().settle(j.item(), delivered);
                 making.jobs().delivered(j.errand(), j.item(), delivered, clock);
@@ -439,6 +486,7 @@ public final class Streams {
     /** Puts everything that is on its way back in the storm, for when the Heart goes. */
     public void gather() {
         awaited.clear();
+        deliveries.clear();
         traffic.gather(j -> vault().arrive(j.item(), j.count()));
         making.end();
     }
@@ -446,6 +494,7 @@ public final class Streams {
     /** For commands that empty the Heart. */
     public void clear() {
         awaited.clear();
+        deliveries.clear();
         offers.clear();
         making.clear();
         traffic.gather(j -> {
