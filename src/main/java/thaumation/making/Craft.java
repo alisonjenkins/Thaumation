@@ -19,6 +19,10 @@ public record Craft<K, M>(M maker, List<Need<K>> needs, K result, int makes, Map
         leftovers = Map.copyOf(leftovers);
     }
 
+    public Craft<K, M> burdened(int burden) {
+        return burden == this.burden ? this : new Craft<>(maker, needs, result, makes, leftovers, burden);
+    }
+
     /**
      * So many, each of which may be any of the options.
      *

@@ -60,6 +60,13 @@ public final class Config {
     public static final ModConfigSpec.IntValue SPOUT_QUICK;
     public static final ModConfigSpec.IntValue SPOUT_QUIET;
     public static final ModConfigSpec.IntValue OFFER_KINDS;
+    public static final ModConfigSpec.IntValue MAKING_JOBS;
+    public static final ModConfigSpec.IntValue MAKING_MOST;
+    public static final ModConfigSpec.IntValue MAKING_DEPTH;
+    public static final ModConfigSpec.IntValue MAKING_STEPS;
+    public static final ModConfigSpec.IntValue MAKING_TRIES;
+    public static final ModConfigSpec.IntValue MAKING_AHEAD;
+    public static final ModConfigSpec.IntValue MAKING_PATIENCE;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -169,6 +176,21 @@ public final class Config {
                 .defineInRange("offer_kinds", 256, 1, 4096);
         SPOUT_QUIET = b.comment("Ticks between two looks of a Spout at a chest where nothing happens. It gets there step by step")
                 .defineInRange("quiet", 100, 1, 72_000);
+        b.pop().push("making");
+        MAKING_JOBS = b.comment("Things that one Gyre can be making at once")
+                .defineInRange("jobs", 32, 1, 1024);
+        MAKING_MOST = b.comment("How many of a thing can be asked for at once")
+                .defineInRange("most", 9999, 1, 1_000_000);
+        MAKING_DEPTH = b.comment("How many things may be made one from the other for what was asked for")
+                .defineInRange("depth", 16, 1, 64);
+        MAKING_STEPS = b.comment("Steps that one plan can have")
+                .defineInRange("steps", 128, 1, 4096);
+        MAKING_TRIES = b.comment("How many ways a plan may try before it settles for the first that it finds. It thinks beside the game and does not hold it up")
+                .defineInRange("tries", 20_000, 1, 10_000_000);
+        MAKING_AHEAD = b.comment("For how many pieces of work the ingredients may lie with one maker at once")
+                .defineInRange("ahead", 16, 1, 1024);
+        MAKING_PATIENCE = b.comment("Ticks without any news from a maker after which a job says so")
+                .defineInRange("patience", 1200, 20, 1_728_000);
         b.pop();
         SPEC = b.build();
     }

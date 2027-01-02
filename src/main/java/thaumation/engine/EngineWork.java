@@ -47,6 +47,12 @@ public enum EngineWork {
         return NONE;
     }
 
+    /** The recipes that it goes by, if they are of our own kinds. */
+    @Nullable
+    RecipeType<?> type() {
+        return this == PERDITIO ? Thaumation.CRUSHING.get() : this == AQUA ? Thaumation.WASHING.get() : null;
+    }
+
     /** Whether it turns one item into another, without a pattern. */
     public boolean single() {
         return this == PERDITIO || this == AQUA || this == INSTRUMENTUM;

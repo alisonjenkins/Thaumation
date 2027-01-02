@@ -493,6 +493,55 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
         return matches(shown, lay(laid).input(), level);
     }
 
+    // ---- what others need to know to bring it ingredients ----
+
+    /** The recipe that it was shown, unless it is one that it cannot follow. */
+    @Nullable
+    RecipeHolder<?> shownRecipe(Level level) {
+        readPattern(level);
+        return shown == null || special(shown) ? null : shown;
+    }
+
+    /** Whether the owner knows the recipe that it was shown. */
+    boolean mayMake(ServerLevel level) {
+        return !(shown.value() instanceof IArcaneRecipe arcane) || unknown(level, arcane) == null;
+    }
+
+    List<ItemStack> leftoversOf(List<ItemStack> laid) {
+        return leftovers(shown, lay(laid).input());
+    }
+
+    /** Whether another item in one cell of the pattern changes nothing about what comes out. */
+    boolean makesTheSame(Level level, int cell, ItemStack other, ItemStack result, List<ItemStack> leftovers) {
+        List<ItemStack> laid = new ArrayList<>(pattern.getItems());
+        laid.set(cell, other.copyWithCount(1));
+        CraftingInput input = lay(laid).input();
+        if (!matches(shown, input, level)) {
+            return false;
+        }
+        ItemStack makes = shown.value() instanceof IArcaneRecipe arcane
+                ? arcane.assemble(new EngineGrid(input, arcane.crystalCost()), level.registryAccess())
+                : ((CraftingRecipe) shown.value()).assemble(input, level.registryAccess());
+        return ItemStack.matches(makes, result) && ItemStack.listMatches(leftoversOf(laid), leftovers);
+    }
+
+    static ItemStack crystal(Holder<IAspect> aspect) {
+        return EssentiaCrystalAccess.create(aspect, 1);
+    }
+
+    /** Takes back up to {@code most} of an ingredient that it has not worked with. Returns how many. */
+    public int recall(ItemStack kind, int most) {
+        int got = 0;
+        for (SimpleContainer laid : List.of(cells, crystals)) {
+            for (int i = 0; i < laid.getContainerSize() && got < most; i++) {
+                if (ItemStack.isSameItemSameComponents(laid.getItem(i), kind)) {
+                    got += laid.removeItem(i, most - got).getCount();
+                }
+            }
+        }
+        return got;
+    }
+
     /** How many of this crystal one piece of work takes. */
     int crystalCost(ItemStack stack) {
         if (level == null || engineWork() != EngineWork.FABRICO || !EssentiaCrystalAccess.isConfigured(stack)) {
