@@ -260,7 +260,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
             lopsided = now;
             PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(worldPosition), stateNow());
         }
-        if (lopsided > 0) {
+        if (lopsided > 0 && AuraHelper.getFluxSaturation(level, worldPosition) < Config.GYRE_WOBBLE_MOST.get()) {
             AuraHelper.addFlux(level, worldPosition, (float) (Config.GYRE_WOBBLE_FLUX.get() * lopsided * MOORING_CHECK_TICKS / TICKS_PER_MINUTE));
         }
     }

@@ -14,6 +14,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import thaumation.Config;
 import thaumation.Thaumation;
 import thaumation.block.BrassMooringBlockEntity;
 import thaumation.block.Drunk;
@@ -141,6 +142,26 @@ public final class RunedTests {
                 equal(h, 0, net.storm().lopsided());
                 h.succeed();
             });
+        });
+    }
+
+    /** Flux does not go away by itself, so a storm that nobody looks after must not fill the air with it. */
+    @GameTest(template = "empty", timeoutTicks = 1000, batch = "wobble_most")
+    public static void aWobbleNeverSpoilsTheAir(GameTestHelper h) {
+        Net net = gyre(h, 20);
+        for (int i = 0; i < 4; i++) {
+            MooringTests.mooring(h, net.heart.offset(3, i, 0), MooringTests.ORDO);
+        }
+        EngineTests.calm(h, net.heart, 0);
+        double usual = Config.GYRE_WOBBLE_FLUX.get();
+        Config.GYRE_WOBBLE_FLUX.set(60.0);
+        h.runAfterDelay(800, () -> {
+            Config.GYRE_WOBBLE_FLUX.set(usual);
+            equal(h, 4, net.storm().lopsided());
+            double flux = AuraHelper.getFluxSaturation(h.getLevel(), h.absolutePos(net.heart));
+            // A little may come from around, but this would be near 1 without an end to it.
+            h.assertTrue(flux >= Config.GYRE_WOBBLE_MOST.get() / 2 && flux < .2, "flux " + flux);
+            h.succeed();
         });
     }
 
