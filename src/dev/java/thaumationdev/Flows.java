@@ -108,14 +108,15 @@ final class Flows {
     /** Joins each place to the one after it, as a wand does. */
     static void join(ServerLevel level, String[] words) {
         ServerPlayer player = level.players().getFirst();
+        EddyHeartBlockEntity storm = storm(level, Hands.pos(words, 0));
         for (int i = 0; i + 2 < words.length; i += 3) {
             BlockPos place = Hands.pos(words, i);
             Wand.touch(player, place);
             if (i > 0) {
                 BlockPos before = Hands.pos(words, i - 3);
-                if (!storm(level, place).streams().web().joined(before, place)) {
+                if (!storm.streams().web().joined(before, place)) {
                     throw new IllegalStateException(before + " is not joined to " + place + ", clear: " + Sightline.clear(level, before, place)
-                            + ", may: " + Permission.mayOpen(player, storm(level, place).getBlockPos()));
+                            + ", may: " + Permission.mayOpen(player, storm.getBlockPos()));
                 }
             }
         }

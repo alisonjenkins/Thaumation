@@ -1,0 +1,45 @@
+# A stream seen from its far end: a Spout 124 blocks from its Gyre, and the player behind it, further from the Heart still.
+world far new
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd time set 3000
+cmd gamemode creative @a
+cmd effect give @a minecraft:night_vision infinite 0 true
+cmd tp @a 62 -58 4
+cmd forceload add -1 -16 143 16
+sleep 15
+cmd setblock 0 -60 0 thaumation:eddy_heart
+jar 0 -61 0 thaumaturge:motus
+cmd thaumation fill 0 -60 0 20
+become 0 -60 0 gyre awake
+cmd setblock 14 -56 1 thaumation:stream_ring
+cmd setblock 28 -56 0 thaumation:stream_ring
+cmd setblock 42 -56 1 thaumation:stream_ring
+cmd setblock 56 -56 0 thaumation:stream_ring
+cmd setblock 70 -56 1 thaumation:stream_ring
+cmd setblock 84 -56 0 thaumation:stream_ring
+cmd setblock 98 -56 1 thaumation:stream_ring
+cmd setblock 112 -56 0 thaumation:stream_ring
+cmd setblock 120 -56 0 thaumation:stream_ring
+cmd setblock 124 -60 0 minecraft:barrel
+cmd item replace block 124 -60 0 container.0 with minecraft:gold_block 64
+cmd item replace block 124 -60 0 container.1 with minecraft:gold_block 64
+cmd item replace block 124 -60 0 container.2 with minecraft:gold_block 64
+cmd item replace block 124 -60 0 container.3 with minecraft:gold_block 64
+cmd item replace block 124 -60 0 container.4 with minecraft:gold_block 64
+cmd item replace block 124 -60 0 container.5 with minecraft:gold_block 64
+cmd item replace block 124 -60 0 container.6 with minecraft:gold_block 64
+cmd item replace block 124 -60 0 container.7 with minecraft:gold_block 64
+cmd item replace block 124 -60 0 container.8 with minecraft:gold_block 64
+cmd item replace block 124 -60 0 container.9 with minecraft:gold_block 64
+cmd item replace block 124 -60 0 container.10 with minecraft:gold_block 64
+cmd item replace block 124 -60 0 container.11 with minecraft:gold_block 64
+spout 124 -59 0 down draw 0
+link 0 -60 0 14 -56 1 28 -56 0 42 -56 1 56 -56 0 70 -56 1 84 -56 0 98 -56 1 112 -56 0 120 -56 0 124 -59 0
+cmd setblock 134 -57 4 minecraft:barrier
+look 134.5 -56 4.5 facing 112 -57 0
+sleep 5
+shot 1-far
+sleep 25
+await 60 storm 0 -60 0 21 788
