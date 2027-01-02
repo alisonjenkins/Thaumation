@@ -436,7 +436,7 @@ public final class LunarTests {
 
     @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void letsGoOfATaskWhenAProgramStarts(GameTestHelper h) {
-        Scene scene = new Scene(h, Build.WORKER, "sleep(3) golem.turnLeft() sleep(3) say('end')").wake();
+        Scene scene = new Scene(h, Build.WORKER, "while not fs.exists('go') do sleep(0.05) end golem.turnLeft() sleep(3) say('end')").wake();
         Task task = Task.atBlock(null, h.absolutePos(new BlockPos(20, 2, 5)));
         for (BlockPos pos : BlockPos.betweenClosed(12, 1, 0, 22, 1, 11)) {
             h.setBlock(pos, Blocks.SOUL_SAND);
@@ -445,6 +445,7 @@ public final class LunarTests {
                 .thenIdle(30)
                 .thenExecute(() -> GolemHelper.addGolemTask(h.getLevel(), task))
                 .thenWaitUntil(() -> h.assertTrue(task.isClaimed(), "the task is not taken"))
+                .thenExecute(() -> Minds.write(scene.server, scene.id, "go", ""))
                 .thenWaitUntil(() -> h.assertTrue(scene.commands(), "the program does not have the golem"))
                 .thenIdle(3)
                 .thenExecute(() -> h.assertFalse(task.isClaimed() || task.isCompleted(), "the task is stuck with the golem"))
@@ -687,9 +688,9 @@ public final class LunarTests {
     }
 
     @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
-    public static void leavesItsComputerWhenItDies(GameTestHelper h) {
+    public static void leavesItsMindWhenItDies(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, "os.setComputerLabel('Mona') " + LOOP).wake();
-        Item computer = BuiltInRegistries.ITEM.get(ResourceLocation.parse("computercraft:computer_advanced"));
+        Item mind = BuiltInRegistries.ITEM.get(ResourceLocation.parse("thaumation:lunar_mind"));
         h.startSequence()
                 .thenWaitUntil(() -> {
                     scene.saidAll("up");
@@ -698,9 +699,9 @@ public final class LunarTests {
                 .thenExecute(() -> scene.golem.kill())
                 .thenWaitUntil(() -> {
                     equal(h, 0L, Minds.running(scene.server, scene.id));
-                    equal(h, 1, scene.onGround(computer));
+                    equal(h, 1, scene.onGround(mind));
                     ItemStack stack = h.getEntities(EntityType.ITEM).stream().map(ItemEntity::getItem)
-                            .filter(s -> s.is(computer)).findFirst().orElseThrow();
+                            .filter(s -> s.is(mind)).findFirst().orElseThrow();
                     equal(h, "Mona", stack.getHoverName().getString());
                     h.assertTrue(stack.getComponents().stream().anyMatch(c -> c.toString().contains("computer_id")
                             && c.toString().contains(Integer.toString(scene.id))), "another number: " + stack.getComponents());

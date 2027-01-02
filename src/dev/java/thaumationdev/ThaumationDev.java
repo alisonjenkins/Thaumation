@@ -13,6 +13,7 @@ public final class ThaumationDev {
             bus.addListener((RegisterGameTestsEvent event) -> {
                 event.register(LunarTests.class);
                 event.register(TurtleTests.class);
+                event.register(MindTests.class);
             });
         }
     }

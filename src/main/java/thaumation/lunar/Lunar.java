@@ -5,9 +5,6 @@ import dan200.computercraft.api.ComputerCraftAPI;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -16,7 +13,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -29,6 +25,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import thaumation.Thaumation;
 import thaumation.golem.LunarHead;
+import thaumation.golem.LunarHolders;
 import thaumation.golem.LunarMemory;
 
 /** Lunar Mind golems think with ComputerCraft's computers. Nothing may touch this unless {@link ComputerCraftVersion} fits. */
@@ -49,6 +46,7 @@ public final class Lunar {
         NeoForge.EVENT_BUS.addListener(Lunar::tick);
         NeoForge.EVENT_BUS.addListener(Lunar::leave);
         NeoForge.EVENT_BUS.addListener(Lunar::touch);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Giving::touch);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, GolemWork::dropped);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Lunar::die);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> MINDS.clear());
@@ -82,8 +80,8 @@ public final class Lunar {
     }
 
     /**
-     * A dead golem leaves its mind as a computer with its number, which ComputerCraft can use as it is. Made as data, as
-     * ComputerCraft's API has no way to make one.
+     * A dead golem leaves its mind. Its body lies there for another second, and would still have the number if somebody
+     * were quick to use the mind again.
      */
     private static void die(LivingDropsEvent event) {
         LivingEntity body = event.getEntity();
@@ -91,19 +89,10 @@ public final class Lunar {
         if (body.level().isClientSide() || !(body instanceof IGolemAPI) || memory.isNone()) {
             return;
         }
-        CompoundTag components = new CompoundTag();
-        components.putInt("computercraft:computer_id", memory.number());
-        CompoundTag tag = new CompoundTag();
-        tag.putString("id", "computercraft:computer_advanced");
-        tag.put("components", components);
-        ItemStack computer = ItemStack.parse(body.registryAccess(), tag).orElse(ItemStack.EMPTY);
-        if (computer.isEmpty()) {
-            Thaumation.LOG.error("The mind of a golem that died is still in the world's folder computercraft/computer/{}",
-                    memory.number());
-            return;
-        }
-        memory.label().ifPresent(label -> computer.set(DataComponents.CUSTOM_NAME, Component.literal(label)));
-        event.getDrops().add(new ItemEntity(body.level(), body.getX(), body.getY(), body.getZ(), computer));
+        forget(body);
+        LunarHolders.of(body.getServer()).letGo(memory.number(), body.getUUID());
+        event.getDrops().add(new ItemEntity(body.level(), body.getX(), body.getY(), body.getZ(),
+                DeskMind.item(memory, body.registryAccess())));
     }
 
     private static void leave(EntityLeaveLevelEvent event) {
