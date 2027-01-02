@@ -42,6 +42,7 @@ public final class GolemApi implements ILuaAPI {
     @Override
     public void shutdown() {
         run.incrementAndGet();
+        mind.fellAsleep();
     }
 
     int run() {

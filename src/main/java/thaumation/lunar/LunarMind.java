@@ -12,6 +12,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import thaumation.Thaumation;
 import thaumation.golem.LunarHead;
+import thaumation.golem.LunarHolders;
+import thaumation.golem.LunarMemory;
 
 /** The mind of one golem while it is in the world: its computer, what that has asked for, and whether it has the golem in hand. */
 public final class LunarMind {
@@ -35,6 +37,7 @@ public final class LunarMind {
 
     private GolemComputer computer;
     private Order current;
+    private volatile boolean fellAsleep;
     private boolean commands;
     private WrappedGoal seat;
     private boolean acted;
@@ -82,7 +85,7 @@ public final class LunarMind {
 
     /** Returns false when the golem has lost its Lunar Mind. */
     boolean tick() {
-        if (!LunarHead.isWornBy(golem)) {
+        if (!LunarHead.isWornBy(golem) || !body.isAlive()) {
             return false;
         }
         ServerLevel level = (ServerLevel) body.level();
@@ -90,9 +93,10 @@ public final class LunarMind {
             return true;
         }
         if (computer == null || !computer.isThere()) {
-            computer = new GolemComputer(level, body.blockPosition(), id(level), this);
+            computer = new GolemComputer(level, body.blockPosition(), recall(level), this);
         }
         computer.keepAlive(level, body.blockPosition());
+        remember();
         lookAround();
         takeOrLeave();
         keepGoal();
@@ -124,13 +128,29 @@ public final class LunarMind {
         }
     }
 
-    private int id(ServerLevel level) {
-        int id = body.getData(LunarHead.COMPUTER.get());
-        if (id < 0) {
-            id = ComputerCraftAPI.createUniqueNumberedSaveDir(level.getServer(), "computer");
-            body.setData(LunarHead.COMPUTER.get(), id);
+    private LunarMemory recall(ServerLevel level) {
+        LunarMemory memory = LunarHead.memory(body);
+        LunarHolders holders = LunarHolders.of(level.getServer());
+        if (memory.isNone() || !holders.take(memory.number(), body)) {
+            memory = LunarMemory.of(ComputerCraftAPI.createUniqueNumberedSaveDir(level.getServer(), "computer"));
+            holders.take(memory.number(), body);
+            body.setData(LunarHead.MEMORY.get(), memory);
         }
-        return id;
+        return memory;
+    }
+
+    /** Called on ComputerCraft's own threads. A program can end its computer between two ticks. */
+    void fellAsleep() {
+        fellAsleep = true;
+    }
+
+    private void remember() {
+        LunarMemory old = LunarHead.memory(body);
+        boolean asleep = !computer.isOn() && (fellAsleep || old.asleep());
+        LunarMemory now = new LunarMemory(old.number(), computer.label(), asleep);
+        if (!now.equals(old)) {
+            body.setData(LunarHead.MEMORY.get(), now);
+        }
     }
 
     /** Takes the next order, and answers at once those that only look. */
@@ -206,8 +226,12 @@ public final class LunarMind {
         }
     }
 
-    void close() {
+    void letGo() {
         commands = false;
+    }
+
+    void close() {
+        letGo();
         if (computer != null) {
             computer.close();
         }

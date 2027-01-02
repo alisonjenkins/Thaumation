@@ -7,6 +7,7 @@ import dan200.computercraft.shared.computer.core.ServerComputer;
 import dan200.computercraft.shared.computer.core.ServerContext;
 import dan200.computercraft.shared.computer.inventory.ComputerMenuWithoutInventory;
 import dan200.computercraft.shared.network.container.ComputerContainerData;
+import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import thaumation.golem.LunarMemory;
 
 /**
  * The computer in a golem's head. ComputerCraft's API has no way to put one in an entity, so this uses the classes
@@ -23,11 +25,14 @@ import net.minecraft.world.item.ItemStack;
 final class GolemComputer {
     private final ServerComputer computer;
 
-    GolemComputer(ServerLevel level, BlockPos pos, int id, LunarMind mind) {
+    GolemComputer(ServerLevel level, BlockPos pos, LunarMemory memory, LunarMind mind) {
         computer = new ServerComputer(level, pos,
-                ServerComputer.properties(id, ComputerFamily.ADVANCED).addComponent(LunarMind.COMPONENT, mind));
+                ServerComputer.properties(memory.number(), ComputerFamily.ADVANCED)
+                        .label(memory.label().orElse(null)).addComponent(LunarMind.COMPONENT, mind));
         computer.register();
-        computer.turnOn();
+        if (!memory.asleep()) {
+            computer.turnOn();
+        }
     }
 
     /** False once ComputerCraft has put it away, which it does when {@link #keepAlive} has not been called for five seconds. */
@@ -38,6 +43,10 @@ final class GolemComputer {
     void keepAlive(ServerLevel level, BlockPos pos) {
         computer.setPosition(level, pos);
         computer.keepAlive();
+    }
+
+    Optional<String> label() {
+        return Optional.ofNullable(computer.getLabel());
     }
 
     boolean isOn() {

@@ -4,10 +4,12 @@ import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
 import com.leclowndu93150.thaumaturge.api.golems.parts.GolemHead;
 import com.leclowndu93150.thaumaturge.api.golems.parts.GolemPartModel;
 import com.leclowndu93150.thaumaturge.api.golems.parts.IGolemPartAbility;
-import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -22,6 +24,8 @@ public final class LunarHead {
     private static final DeferredRegister<GolemHead> HEADS = DeferredRegister.create(GolemHead.REGISTRY_KEY, Thaumation.ID);
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Thaumation.ID);
+    private static final DeferredRegister.DataComponents COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Thaumation.ID);
 
     private static IGolemPartAbility mind = golem -> { };
 
@@ -29,9 +33,11 @@ public final class LunarHead {
             List.of(), id("textures/golem/head_lunar.png"),
             new GolemPartModel(id("models/mesh/golem_head_lunar.ttmesh"), null, GolemPartModel.AttachPoint.HEAD),
             List.of(), golem -> mind.tick(golem), List.of()));
-    /** Which of the world's numbered computers a golem thinks with. */
-    public static final Supplier<AttachmentType<Integer>> COMPUTER = ATTACHMENTS.register("lunar_computer",
-            () -> AttachmentType.<Integer>builder(() -> -1).serialize(Codec.INT).build());
+    public static final Supplier<AttachmentType<LunarMemory>> MEMORY = ATTACHMENTS.register("lunar_memory",
+            () -> AttachmentType.builder(() -> LunarMemory.NONE).serialize(LunarMemory.CODEC).build());
+    /** The same on the item of a golem that was picked up. */
+    public static final Supplier<DataComponentType<LunarMemory>> CARRIED = COMPONENTS.registerComponentType("lunar_memory",
+            b -> b.persistent(LunarMemory.CODEC).networkSynchronized(LunarMemory.STREAM_CODEC));
 
     private LunarHead() {
     }
@@ -39,10 +45,16 @@ public final class LunarHead {
     public static void register(IEventBus bus) {
         HEADS.register(bus);
         ATTACHMENTS.register(bus);
+        COMPONENTS.register(bus);
+        LunarCarrying.register();
     }
 
     public static boolean isWornBy(IGolemAPI golem) {
         return golem.properties().head() == HEAD.get();
+    }
+
+    public static LunarMemory memory(Entity golem) {
+        return golem.getExistingData(MEMORY.get()).orElse(LunarMemory.NONE);
     }
 
     public static void wake(IGolemPartAbility newMind) {
