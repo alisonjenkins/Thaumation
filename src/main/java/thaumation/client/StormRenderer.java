@@ -14,7 +14,9 @@ import thaumation.block.EddyHeartBlockEntity;
 
 /** Draws a storm and its streams. */
 final class StormRenderer implements BlockEntityRenderer<EddyHeartBlockEntity> {
-    private static final int VIEW_DISTANCE = 128;
+    private static final int SHADOW_DISTANCE = 128;
+    /** Streams of a Gyre end 128 blocks from it, and must be seen from behind their end too. */
+    private static final int VIEW_DISTANCE = 256;
 
     private record Late(StormView view, Matrix4f pose, Vec3 origin) {
     }
@@ -45,7 +47,7 @@ final class StormRenderer implements BlockEntityRenderer<EddyHeartBlockEntity> {
         }
         Vec3 camera = event.getCamera().getPosition();
         ShaderPack.outsideTerrain(() -> {
-            for (EddyHeartBlockEntity storm : Storms.near(camera, VIEW_DISTANCE)) {
+            for (EddyHeartBlockEntity storm : Storms.near(camera, SHADOW_DISTANCE)) {
                 draw(Storms.updated(storm), event.getModelViewMatrix(), camera, true);
             }
         });
