@@ -1,5 +1,6 @@
 package thaumation.storage;
 
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /** One kind of item: the item and its components, without a count. */
@@ -19,6 +20,10 @@ public final class ItemKey {
     /** A fresh stack that the caller may change. */
     public ItemStack toStack(int count) {
         return stack.copyWithCount(count);
+    }
+
+    public Item item() {
+        return stack.getItem();
     }
 
     public int maxStackSize() {

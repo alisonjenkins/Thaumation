@@ -45,6 +45,7 @@ public final class Lunar {
                 return mind == null ? null : new GolemApi(computer, mind);
             });
             teach(AuraApi::new);
+            teach(StormApi::new);
         }));
         DeskMind.start(bus);
         Dusting.start(bus);
@@ -56,7 +57,10 @@ public final class Lunar {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Giving::touch);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, GolemWork::dropped);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Lunar::die);
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> MINDS.clear());
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            MINDS.clear();
+            Tally.forget();
+        });
     }
 
     /** For every Lunar Mind, on a desk or on a golem, and no other computer. */

@@ -1,0 +1,112 @@
+package thaumation.lunar;
+
+import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
+import dan200.computercraft.api.lua.IComputerSystem;
+import dan200.computercraft.api.lua.LuaException;
+import dan200.computercraft.api.lua.LuaFunction;
+import dan200.computercraft.api.lua.MethodResult;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.world.item.Item;
+import thaumation.storage.ItemKey;
+import thaumation.storage.Vault;
+
+/** {@code thaumation.storm}: what the storm that the mind was introduced to holds. */
+public final class StormApi extends Voice {
+    private static final int MOST_FOUND = 64;
+    private static final int LOOKED_AT_PER_TICK = 2048;
+
+    StormApi(IComputerSystem computer) {
+        super(computer, "storm");
+    }
+
+    /** All of that item, whatever else is special about it. */
+    @LuaFunction(mainThread = true)
+    public final Object[] count(String item) throws LuaException {
+        Item wanted = Names.item(item);
+        return tell(() -> new Object[] {Tally.of(vault()).count(wanted)});
+    }
+
+    @LuaFunction(mainThread = true)
+    public final Object[] total() {
+        return tell(() -> new Object[] {vault().total()});
+    }
+
+    @LuaFunction(mainThread = true)
+    public final Object[] limits() {
+        return tell(() -> {
+            Vault<ItemKey> vault = vault();
+            return new Object[] {Map.of("kinds", vault.usedKinds(), "items", vault.usedItems(),
+                    "mostKinds", vault.limits().kinds(), "mostItems", vault.limits().items())};
+        });
+    }
+
+    /** Those of which there is most come first. A second answer says whether there are more kinds than are told. */
+    @LuaFunction
+    public final MethodResult find(Optional<Map<?, ?>> what) throws LuaException {
+        Filter filter = Filter.of(speaker.level(), what.orElse(Map.of()));
+        return think(new Search(filter));
+    }
+
+    private Vault<ItemKey> vault() throws Refusal {
+        return speaker.storm().contents().vault();
+    }
+
+    /** Goes through a storm a part at a time. */
+    private final class Search implements Thought {
+        private record Match(ItemKey key, String id, long count) {
+        }
+
+        private final Filter filter;
+        private final List<Match> found = new ArrayList<>();
+        private List<Vault.Entry<ItemKey>> entries;
+        private int next;
+
+        private Search(Filter filter) {
+            this.filter = filter;
+        }
+
+        @Override
+        public Object[] ponder() throws Refusal {
+            Tally tally = Tally.of(vault());
+            if (entries == null) {
+                entries = tally.entries();
+            }
+            int last = Math.min(entries.size(), next + LOOKED_AT_PER_TICK);
+            for (; next < last; next++) {
+                Vault.Entry<ItemKey> entry = entries.get(next);
+                String id = Names.of(entry.key());
+                if (entry.count() <= 0 || !filter.fits(id)) {
+                    continue;
+                }
+                if (filter.aspect() != null) {
+                    AspectList aspects = tally.aspects(speaker.level(), entry.key());
+                    if (aspects == null) {
+                        return null;
+                    }
+                    if (aspects.amountOf(filter.aspect()) == 0) {
+                        continue;
+                    }
+                }
+                found.add(new Match(entry.key(), id, entry.count()));
+            }
+            return next < entries.size() ? null : told();
+        }
+
+        private Object[] told() {
+            found.sort(Comparator.comparingLong(Match::count).reversed());
+            List<Map<String, Object>> list = found.stream().limit(MOST_FOUND).map(match -> {
+                Map<String, Object> told = new HashMap<>();
+                told.put("name", match.id);
+                told.put("displayName", match.key.toStack(1).getHoverName().getString());
+                told.put("count", match.count);
+                return told;
+            }).toList();
+            return new Object[] {list, found.size() > MOST_FOUND};
+        }
+    }
+}
