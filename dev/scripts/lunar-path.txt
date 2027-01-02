@@ -1,0 +1,156 @@
+# The whole path to a golem that reads: earn both entries in the book, write a program on a full turtle, raise it with
+# Salis Mundus, watch it work, carry it elsewhere and watch it work again. Only the puzzle of the theory is not played ("solve").
+world lunar-path new
+cmd gamerule sendCommandFeedback false
+cmd difficulty peaceful
+cmd weather clear
+cmd time set 3000
+cmd gamerule doDaylightCycle false
+cmd gamemode survival @a
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+cmd fill 0 -60 5 0 -60 10 minecraft:cobblestone
+cmd fill 8 -60 5 8 -60 10 minecraft:cobblestone
+cmd setblock -4 -60 4 computercraft:computer_advanced[facing=north]
+cmd setblock 0 -60 4 computercraft:turtle_advanced[facing=south]{Fuel:500,LeftUpgrade:{id:"minecraft:diamond_pickaxe"},RightUpgrade:{id:"minecraft:diamond_sword"},Items:[{Slot:0b,id:"minecraft:bricks",count:64},{Slot:1b,id:"minecraft:cobblestone",count:10},{Slot:2b,id:"minecraft:diamond",count:64},{Slot:3b,id:"minecraft:iron_ingot",count:64},{Slot:4b,id:"minecraft:gold_ingot",count:64},{Slot:5b,id:"minecraft:redstone",count:64},{Slot:6b,id:"minecraft:emerald",count:64},{Slot:7b,id:"minecraft:coal",count:64},{Slot:8b,id:"minecraft:oak_log",count:64},{Slot:9b,id:"minecraft:sand",count:64},{Slot:10b,id:"minecraft:gravel",count:64},{Slot:11b,id:"minecraft:wheat",count:64},{Slot:12b,id:"minecraft:bread",count:64},{Slot:13b,id:"minecraft:string",count:64},{Slot:14b,id:"minecraft:bone",count:64},{Slot:15b,id:"minecraft:feather",count:64}]}
+cmd thaumaturge research @a grant thaumaturge:unlock_artifice
+cmd thaumaturge research @a grant thaumaturge:mind_clockwork
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:base_thaumation
+cmd thaumaturge aspects @a give all 50
+sleep 1
+book thaumation:thaumation
+sleep 1
+shot 01-tab
+close
+# The first entry wants a computer seen through the Thaumometer (crouching, or the computer opens), and notes of both moons.
+entry thaumation:moons_tongue
+sleep 1
+shot 02-moon-before
+close
+cmd item replace entity @a weapon.mainhand with thaumaturge:thaumometer
+look -3.5 -60 2 0 24
+sneak true
+sleep 1
+hold 1.6
+sneak false
+sleep 1
+shot 03-scanned
+cmd item replace entity @a weapon.mainhand with minecraft:air
+cmd give @a thaumaturge:celestial_notes[thaumaturge:celestial_body="moon_1"]
+cmd give @a thaumaturge:celestial_notes[thaumaturge:celestial_body="moon_5"]
+entry thaumation:moons_tongue
+sleep 1
+shot 04-moon-ready
+finish
+sleep 1
+expect research thaumation:moons_tongue complete
+expect has thaumaturge:celestial_notes 0
+shot 05-moon-after
+close
+entry thaumation:golems_that_read
+sleep 1
+shot 06-golems-before
+close
+# Without the research the dust does nothing.
+cmd item replace entity @a weapon.mainhand with thaumaturge:salis_mundus 3
+look 0.5 -60 2 0 24
+sneak true
+sleep 0.5
+hold 0.1
+sleep 1
+sneak false
+expect block 0 -60 4 computercraft:turtle_advanced
+expect has thaumaturge:salis_mundus 3
+cmd item replace entity @a weapon.mainhand with minecraft:air
+cmd give @a thaumaturge:phial[thaumaturge:aspects=[{aspect:"thaumaturge:motus",amount:10}]]
+solve thaumation:golems_that_read 0
+entry thaumation:golems_that_read
+sleep 1
+shot 07-golems-ready
+finish
+sleep 1
+expect research thaumation:golems_that_read complete
+shot 08-golems-after
+key 262
+shot 09-golems-how
+key 262
+shot 10-golems-words
+close
+book thaumation:thaumation
+sleep 1
+shot 11-tab-after
+close
+cmd clear @a
+# A program written for a turtle, typed on the turtle.
+look 0.5 -60 2 0 24
+sleep 1
+hold 0.1
+sleep 1
+type lua
+key 257
+sleep 1
+type f=fs.open("startup.lua","w") f.write("sleep(4) for i=1,6 do turtle.dig() turtle.forward() turtle.placeUp() end print('I am done')") f.close()
+key 257
+sleep 1
+shot 12-turtle
+close
+cmd item replace entity @a weapon.mainhand with thaumaturge:salis_mundus 3
+sneak true
+sleep 0.5
+hold 0.1
+sleep 0.3
+shot 13-dust
+sneak false
+expect has thaumaturge:salis_mundus 2
+expect block 0 -60 4 minecraft:air
+look 5 -58 6 75 25
+sleep 1
+shot 14-stands
+ground 0 -61 0
+sleep 2
+shot 15-works
+sleep 8
+shot 16-worked
+tell 0 -60 10
+expect block 0 -60 5 minecraft:air
+expect block 0 -60 6 minecraft:air
+expect block 0 -60 7 minecraft:air
+expect block 0 -60 8 minecraft:air
+expect block 0 -60 9 minecraft:air
+expect block 0 -60 10 minecraft:air
+cmd item replace entity @a weapon.mainhand with minecraft:air
+look 3 -60 10.5 90 20
+sleep 1
+pat 0 -60 10
+sleep 1
+shot 17-screen
+close
+sneak true
+sleep 0.5
+pat 0 -60 10
+sneak false
+sleep 1
+shot 18-carried
+# What was in its hands stays behind, so that the golem comes into the empty hand.
+cmd kill @e[type=item,nbt={Item:{id:"minecraft:bricks"}}]
+cmd kill @e[type=item,nbt={Item:{id:"minecraft:cobblestone"}}]
+look 0.5 -60 10.5 90 20
+sleep 2
+expect has thaumaturge:golem 1
+look 8.5 -60 2 0 35
+sleep 0.5
+hold 0.1
+sleep 1
+expect has thaumaturge:golem 0
+look 13 -58 6 75 25
+sleep 3
+shot 19-again
+sleep 8
+shot 20-again-worked
+tell 8 -60 10
+expect block 8 -60 5 minecraft:air
+expect block 8 -60 6 minecraft:air
+expect block 8 -60 7 minecraft:air
+expect block 8 -60 8 minecraft:air
+expect block 8 -60 9 minecraft:air
+expect block 8 -60 10 minecraft:air

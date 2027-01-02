@@ -1,0 +1,137 @@
+# What golems cost on each tick of the server when they change the world: none, twenty that take up the floor and lay it
+# again, and twenty that only walk. Everything is measured twice, after the game has warmed up.
+world lunar-bench-work new
+cmd gamerule sendCommandFeedback false
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+look 0 -50 -14 0 45
+cmd thaumaturge aura vis add 500
+golem -9 -60 -6 lunar mason
+golem -7 -60 -6 lunar mason
+golem -5 -60 -6 lunar mason
+golem -3 -60 -6 lunar mason
+golem -1 -60 -6 lunar mason
+golem 1 -60 -6 lunar mason
+golem 3 -60 -6 lunar mason
+golem 5 -60 -6 lunar mason
+golem 7 -60 -6 lunar mason
+golem 9 -60 -6 lunar mason
+golem -9 -60 2 lunar mason
+golem -7 -60 2 lunar mason
+golem -5 -60 2 lunar mason
+golem -3 -60 2 lunar mason
+golem -1 -60 2 lunar mason
+golem 1 -60 2 lunar mason
+golem 3 -60 2 lunar mason
+golem 5 -60 2 lunar mason
+golem 7 -60 2 lunar mason
+golem 9 -60 2 lunar mason
+sleep 20
+shot bench
+tell -9 -60 -6
+cmd kill @e[type=thaumaturge:golem]
+sleep 1
+ticks none-1 8
+cmd thaumaturge aura vis add 500
+golem -9 -60 -6 lunar mason
+golem -7 -60 -6 lunar mason
+golem -5 -60 -6 lunar mason
+golem -3 -60 -6 lunar mason
+golem -1 -60 -6 lunar mason
+golem 1 -60 -6 lunar mason
+golem 3 -60 -6 lunar mason
+golem 5 -60 -6 lunar mason
+golem 7 -60 -6 lunar mason
+golem 9 -60 -6 lunar mason
+golem -9 -60 2 lunar mason
+golem -7 -60 2 lunar mason
+golem -5 -60 2 lunar mason
+golem -3 -60 2 lunar mason
+golem -1 -60 2 lunar mason
+golem 1 -60 2 lunar mason
+golem 3 -60 2 lunar mason
+golem 5 -60 2 lunar mason
+golem 7 -60 2 lunar mason
+golem 9 -60 2 lunar mason
+sleep 3
+tell -9 -60 -6
+ticks twenty-dig-and-place-1 8
+tell -9 -60 -6
+tell 9 -60 2
+cmd kill @e[type=thaumaturge:golem]
+sleep 1
+golem -9 -60 -6 lunar pacer
+golem -7 -60 -6 lunar pacer
+golem -5 -60 -6 lunar pacer
+golem -3 -60 -6 lunar pacer
+golem -1 -60 -6 lunar pacer
+golem 1 -60 -6 lunar pacer
+golem 3 -60 -6 lunar pacer
+golem 5 -60 -6 lunar pacer
+golem 7 -60 -6 lunar pacer
+golem 9 -60 -6 lunar pacer
+golem -9 -60 2 lunar pacer
+golem -7 -60 2 lunar pacer
+golem -5 -60 2 lunar pacer
+golem -3 -60 2 lunar pacer
+golem -1 -60 2 lunar pacer
+golem 1 -60 2 lunar pacer
+golem 3 -60 2 lunar pacer
+golem 5 -60 2 lunar pacer
+golem 7 -60 2 lunar pacer
+golem 9 -60 2 lunar pacer
+sleep 3
+ticks twenty-walk-1 8
+cmd kill @e[type=thaumaturge:golem]
+sleep 1
+ticks none-2 8
+cmd thaumaturge aura vis add 500
+golem -9 -60 -6 lunar mason
+golem -7 -60 -6 lunar mason
+golem -5 -60 -6 lunar mason
+golem -3 -60 -6 lunar mason
+golem -1 -60 -6 lunar mason
+golem 1 -60 -6 lunar mason
+golem 3 -60 -6 lunar mason
+golem 5 -60 -6 lunar mason
+golem 7 -60 -6 lunar mason
+golem 9 -60 -6 lunar mason
+golem -9 -60 2 lunar mason
+golem -7 -60 2 lunar mason
+golem -5 -60 2 lunar mason
+golem -3 -60 2 lunar mason
+golem -1 -60 2 lunar mason
+golem 1 -60 2 lunar mason
+golem 3 -60 2 lunar mason
+golem 5 -60 2 lunar mason
+golem 7 -60 2 lunar mason
+golem 9 -60 2 lunar mason
+sleep 3
+tell -9 -60 -6
+ticks twenty-dig-and-place-2 8
+tell -9 -60 -6
+tell 9 -60 2
+cmd kill @e[type=thaumaturge:golem]
+sleep 1
+golem -9 -60 -6 lunar pacer
+golem -7 -60 -6 lunar pacer
+golem -5 -60 -6 lunar pacer
+golem -3 -60 -6 lunar pacer
+golem -1 -60 -6 lunar pacer
+golem 1 -60 -6 lunar pacer
+golem 3 -60 -6 lunar pacer
+golem 5 -60 -6 lunar pacer
+golem 7 -60 -6 lunar pacer
+golem 9 -60 -6 lunar pacer
+golem -9 -60 2 lunar pacer
+golem -7 -60 2 lunar pacer
+golem -5 -60 2 lunar pacer
+golem -3 -60 2 lunar pacer
+golem -1 -60 2 lunar pacer
+golem 1 -60 2 lunar pacer
+golem 3 -60 2 lunar pacer
+golem 5 -60 2 lunar pacer
+golem 7 -60 2 lunar pacer
+golem 9 -60 2 lunar pacer
+sleep 3
+ticks twenty-walk-2 8
+cmd kill @e[type=thaumaturge:golem]

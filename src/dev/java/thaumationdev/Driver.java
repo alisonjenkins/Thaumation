@@ -265,6 +265,12 @@ public final class Driver {
             // x y z
             case "use" -> hands(h -> h.use(Hands.pos(a, 0)));
             case "sneak" -> hands(h -> mc.options.keyShift.setDown(Boolean.parseBoolean(a[0])));
+            // seconds; holds the right button, so what is in the hand is used on what the player looks at
+            case "hold" -> {
+                hands(h -> mc.options.keyUse.setDown(true));
+                Thread.sleep((long) (Double.parseDouble(a[0]) * 1000));
+                hands(h -> mc.options.keyUse.setDown(false));
+            }
             case "hit" -> hands(h -> h.hit(Hands.pos(a, 0)));
             // slot button PICKUP|QUICK_MOVE|THROW...
             case "slot" -> hands(h -> h.slot(Integer.parseInt(a[0]), Integer.parseInt(a[1]), ClickType.valueOf(a[2])));
