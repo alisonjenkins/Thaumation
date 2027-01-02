@@ -1,0 +1,30 @@
+# The same world, opened by the version under test. dev/upgrade.sh compares what both wrote.
+world upgrade-gyre
+sleep 20
+cmd say KEPT
+cmd data get block 0 -60 0
+cmd data get block 24 -60 0
+cmd data get block -24 -60 0
+cmd data get block 4 -60 0
+cmd data get block -4 -60 0
+cmd data get block 28 -60 0
+cmd data get block 4 -60 -6
+cmd data get block 5 -60 -6
+cmd data get entity @p Inventory
+cmd data get entity @p neoforge:attachments
+cmd say END
+# A Runed Mooring takes the place of a brass one, and the storm keeps all that it has.
+cmd gamemode survival @a
+cmd clear @a
+look 4.5 -60 3.5 180 25
+cmd item replace entity @a weapon.mainhand with thaumation:runed_mooring
+use 4 -60 0
+expect has thaumation:brass_mooring 1
+expect has thaumation:runed_mooring 0
+cmd say SWAPPED
+cmd data get block 0 -60 0
+cmd data get block 4 -60 0
+cmd say END
+sleep 2
+shot 1-new
+leave
