@@ -60,6 +60,7 @@ public final class Lunar {
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
             MINDS.clear();
             Tally.forget();
+            Request.forget();
         });
     }
 

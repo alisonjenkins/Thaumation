@@ -12,10 +12,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.world.item.Item;
+import thaumation.Config;
 import thaumation.storage.ItemKey;
 import thaumation.storage.Vault;
 
-/** {@code thaumation.storm}: what the storm that the mind was introduced to holds. */
+/** {@code thaumation.storm}: what the storm that the mind was introduced to holds, and what it can make. */
 public final class StormApi extends Voice {
     private static final int MOST_FOUND = 64;
     private static final int LOOKED_AT_PER_TICK = 2048;
@@ -50,6 +51,14 @@ public final class StormApi extends Voice {
     public final MethodResult find(Optional<Map<?, ?>> what) throws LuaException {
         Filter filter = Filter.of(speaker.level(), what.orElse(Map.of()));
         return think(new Search(filter));
+    }
+
+    /** Asks the storm to have something made, and answers with a job once it knows how. */
+    @LuaFunction
+    public final MethodResult make(String item, Optional<Integer> amount) throws LuaException {
+        Item wanted = Names.item(item);
+        Request request = new Request(this, wanted, Names.amount(amount.orElse(1), Config.MAKING_MOST.get()));
+        return think(request, answer -> answer[0] == null ? answer : new Object[] {request.new Handle()});
     }
 
     private Vault<ItemKey> vault() throws Refusal {

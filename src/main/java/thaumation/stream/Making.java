@@ -36,6 +36,7 @@ public final class Making {
     private static final int RETRY_TICKS = 200;
     /** How long a job that was called off waits for what makers may still bring. */
     private static final int ENDING_TICKS = 600;
+    private static final int REMEMBERED = 256;
 
     private record Known(Object setting, List<Craft<ItemKey, BlockPos>> crafts) {
     }
@@ -45,6 +46,13 @@ public final class Making {
     private final Map<BlockPos, Known> known = new HashMap<>();
     private final Map<ItemKey, Integer> ids = new LinkedHashMap<>();
     private Map<Integer, ItemKey> makeable = Map.of();
+    /** Of the last jobs that are over, whether all was made. Not saved. */
+    private final Map<Integer, Boolean> over = new LinkedHashMap<>() {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Integer, Boolean> eldest) {
+            return size() > REMEMBERED;
+        }
+    };
     private int nextId = 1;
     private int revision;
     private boolean relearnt;
@@ -167,11 +175,18 @@ public final class Making {
     public void cancel(ServerLevel level, Job<ItemKey, BlockPos> job) {
         List<Task<ItemKey, BlockPos>> tasks = List.copyOf(job.tasks());
         jobs.cancel(job, streams.clock());
+        over.put(job.id(), false);
         for (Task<ItemKey, BlockPos> task : tasks) {
             streams.traffic().callBack(task.errand(), streams.clock());
         }
         streams.wake();
         streams.heart().setChanged();
+    }
+
+    /** Whether a job that is over was done, or else called off. Null if nobody remembers. */
+    @Nullable
+    public Boolean wasDone(int job) {
+        return over.get(job);
     }
 
     /** How many of a thing the storm has, or will have, that no job needs. */
@@ -237,6 +252,7 @@ public final class Making {
             }
         }
         for (Job<ItemKey, BlockPos> job : jobs.finish(streams.clock(), ENDING_TICKS)) {
+            over.put(job.id(), true);
             ServerPlayer owner = job.keeper() != null ? null : level.getServer().getPlayerList().getPlayer(job.owner());
             if (owner != null) {
                 owner.displayClientMessage(Component.translatable("message.thaumation.making.done", job.amount(), job.wanted().toStack(1).getHoverName()), true);
