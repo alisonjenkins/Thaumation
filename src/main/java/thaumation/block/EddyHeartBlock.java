@@ -80,6 +80,10 @@ public final class EddyHeartBlock extends TetheredBlock implements IInteractWith
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide) {
+            if (Seed.plant(player, stack, storm)) {
+                player.displayClientMessage(Component.translatable("message.thaumation.gyre.folded"), true);
+                return ItemInteractionResult.SUCCESS;
+            }
             if (storm.state().phase() == StormState.Phase.WAITING) {
                 storm.become(storm.state().as(StormState.Phase.AWAKE));
             }
@@ -99,7 +103,8 @@ public final class EddyHeartBlock extends TetheredBlock implements IInteractWith
                 player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new EddyMenu(id, inventory, pos),
                         storm.state().gyre() ? GYRE_TITLE : TITLE), pos);
             } else {
-                player.displayClientMessage(storm.quiet(), true);
+                boolean gaveBack = player.isSecondaryUseActive() && Seed.giveBack(player, storm);
+                player.displayClientMessage(gaveBack ? Component.translatable("message.thaumation.gyre.unfolded") : storm.quiet(), true);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

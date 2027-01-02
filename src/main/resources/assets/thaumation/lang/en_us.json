@@ -25,6 +25,8 @@
   "message.thaumation.eddy.full_amount": "The storm can carry no more",
   "message.thaumation.eddy.asleep": "The storm is asleep, and keeps what it has to itself",
   "message.thaumation.eddy.waiting": "The storm is listening. It waits to be offered something",
+  "message.thaumation.gyre.folded": "The storm folds itself around the seed, and sleeps",
+  "message.thaumation.gyre.unfolded": "The storm lets go of the seed, and wakes",
   "message.thaumation.eddy.not_empty": "The Heart will not break while the storm has things in its care",
   "message.thaumation.mooring.in_use": "The storm will not let go of this Mooring yet",
   "message.thaumation.mooring.too_many": "The storm has no line to spare for another Mooring",

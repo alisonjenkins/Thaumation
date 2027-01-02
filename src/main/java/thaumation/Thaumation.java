@@ -39,6 +39,7 @@ import thaumation.block.EddyHeartBlock;
 import thaumation.block.EddyHeartBlockEntity;
 import thaumation.block.EddyHeartItem;
 import thaumation.block.EssentiaEngineBlock;
+import thaumation.block.Seed;
 import thaumation.block.StormSync;
 import thaumation.block.TetheredBlock;
 import thaumation.engine.EngineHandler;
@@ -151,6 +152,7 @@ public final class Thaumation {
         NeoForge.EVENT_BUS.addListener(StormCommand::register);
         NeoForge.EVENT_BUS.addListener(TetheredBlock::breaking);
         NeoForge.EVENT_BUS.addListener(Wand::loggedOut);
+        NeoForge.EVENT_BUS.addListener(Seed::crouching);
         LOG.info("Thaumation loaded");
     }
 
