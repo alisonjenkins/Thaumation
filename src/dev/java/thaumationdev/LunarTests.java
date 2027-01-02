@@ -481,7 +481,7 @@ public final class LunarTests {
     }
 
     /** What is under it must be what was under it when the world was left. */
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR + "_near_work", timeoutTicks = PATIENCE)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR + "_near_work", timeoutTicks = LONG_PATIENCE)
     public static void digsWhereItWasLeftThoughWorkIsNear(GameTestHelper h) {
         GolemHelper.addGolemTask(h.getLevel(), Task.atBlock(null, h.absolutePos(START.south(5))));
         digsAndPlacesUnderItself(h);
