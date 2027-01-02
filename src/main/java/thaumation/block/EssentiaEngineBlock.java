@@ -1,5 +1,6 @@
 package thaumation.block;
 
+import com.leclowndu93150.thaumaturge.api.items.IGogglesReadout;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -41,7 +42,7 @@ import thaumation.engine.EngineMenu;
 import thaumation.engine.EssentiaEngineBlockEntity;
 
 /** Two blocks wide, two deep and three high. Part 0, at the lowest corner, is the only one that holds anything. */
-public final class EssentiaEngineBlock extends BaseEntityBlock {
+public final class EssentiaEngineBlock extends BaseEntityBlock implements IGogglesReadout {
     public static final int PARTS = 12;
     private static final int LAYER = 4;
     /** Bit 0 is east, bit 1 is south, and each four are one block higher. */
@@ -52,6 +53,9 @@ public final class EssentiaEngineBlock extends BaseEntityBlock {
     private static final int QUIETLY = Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS;
     private static final VoxelShape[] SOLID = new VoxelShape[PARTS];
     private static final VoxelShape[] OUTLINE = new VoxelShape[PARTS];
+
+    /** Set by the client, the only one that knows which Engine is looked at. */
+    public static IGogglesReadout sight = List::of;
 
     static {
         for (int part = 0; part < PARTS; part++) {
@@ -250,6 +254,12 @@ public final class EssentiaEngineBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         EssentiaEngineBlockEntity engine = engine(level, pos, state);
+        if (engine != null && NameTag.names(stack)) {
+            if (!level.isClientSide) {
+                engine.name(player, stack);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (engine == null || !EssentiaEngineBlockEntity.pours(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -273,10 +283,20 @@ public final class EssentiaEngineBlock extends BaseEntityBlock {
             } else {
                 BlockPos origin = engine.getBlockPos();
                 player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new EngineMenu(id, inventory, origin),
-                        Component.translatable("block.thaumation.essentia_engine")), origin);
+                        engine.name() == null ? Component.translatable("block.thaumation.essentia_engine") : engine.name()), origin);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    public List<Component> readout() {
+        return sight.readout();
+    }
+
+    @Override
+    public Vec3 readoutAnchor() {
+        return sight.readoutAnchor();
     }
 
     @Override

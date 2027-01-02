@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.Holder;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -330,7 +331,7 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, 8, 7, TEXT, false);
+        graphics.drawString(font, Language.getInstance().getVisualOrder(font.substrByWidth(title, imageWidth - 16)), 8, 7, TEXT, false);
         SpoutBlockEntity spout = menu.spout();
         if (spout == null) {
             return;

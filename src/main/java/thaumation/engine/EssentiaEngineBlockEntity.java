@@ -5,6 +5,7 @@ import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
+import com.leclowndu93150.thaumaturge.api.items.IGogglesReadout;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCrystalAccess;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaTransferFeedback;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaItemStorage;
@@ -54,14 +55,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.IItemHandler;
 import thaumation.Config;
 import thaumation.Thaumation;
 import thaumation.block.EssentiaEngineBlock;
+import thaumation.block.NameTag;
 import thaumation.essentia.Essentia;
 
 /** Holds one essentia and a shown recipe. Ingredients stay in their cells until the finished item takes their place. */
-public final class EssentiaEngineBlockEntity extends BlockEntity {
+public final class EssentiaEngineBlockEntity extends BlockEntity implements IGogglesReadout {
     public static final int SIDE = 3;
     public static final int CELLS = SIDE * SIDE;
     public static final int CRYSTALS = 6;
@@ -74,6 +77,8 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
     private static final int WHOLE_TICKS = 100;
     private static final int HUM_TICKS = 80;
     private static final int SHOW_TICKS = 4;
+    /** From the middle of its first part to the air over the whole. */
+    private static final Vec3 ABOVE = new Vec3(0.5, 2.75, 0.5);
 
     final SimpleContainer pattern = new Cells(CELLS);
     final SimpleContainer cells = new Cells(CELLS);
@@ -81,6 +86,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
     final SimpleContainer results = new Cells(CELLS);
     private final IItemHandler handler = new EngineHandler(this);
     private final Contents contents = new Contents();
+    private final NameTag nameTag = new NameTag();
 
     @Nullable
     private AspectInstance held;
@@ -759,6 +765,36 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
         if (held != null) {
             spill();
         }
+        nameTag.drop(level, worldPosition);
+    }
+
+    /** What it is called, if anybody has given it a name. */
+    @Nullable
+    public Component name() {
+        return nameTag.name();
+    }
+
+    public void name(Player player, ItemStack tag) {
+        if (nameTag.hang(player, tag)) {
+            changed = true;
+            setChanged();
+        }
+    }
+
+    /** What goggles show above it. */
+    @Override
+    public List<Component> readout() {
+        List<Component> lines = new ArrayList<>();
+        if (name() != null) {
+            lines.add(name());
+        }
+        lines.add(state.message());
+        return lines;
+    }
+
+    @Override
+    public Vec3 readoutAnchor() {
+        return ABOVE;
     }
 
     @Nullable
@@ -914,6 +950,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
         tag.put("output", output.saveOptional(registries));
         tag.putInt("state", state.ordinal());
         tag.putInt("done", done);
+        nameTag.save(tag, registries);
     }
 
     private static void save(CompoundTag tag, String name, SimpleContainer items, HolderLookup.Provider registries) {
@@ -950,6 +987,7 @@ public final class EssentiaEngineBlockEntity extends BlockEntity {
         known = tag.contains("known") ? ResourceLocation.tryParse(tag.getString("known")) : null;
         state = EngineState.of(tag.getInt("state"));
         done = tag.getInt("done");
+        nameTag.load(tag, registries);
         shownResult = ItemStack.parseOptional(registries, tag.getCompound("result"));
         input = ItemStack.parseOptional(registries, tag.getCompound("input"));
         output = ItemStack.parseOptional(registries, tag.getCompound("output"));

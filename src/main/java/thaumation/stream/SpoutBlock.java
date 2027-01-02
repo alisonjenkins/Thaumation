@@ -29,6 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import thaumation.block.NameTag;
 
 public final class SpoutBlock extends StreamNodeBlock {
     /** Where the thing stands that the Spout serves: beside it, or below it. */
@@ -90,6 +91,12 @@ public final class SpoutBlock extends StreamNodeBlock {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (NameTag.names(stack) && level.getBlockEntity(pos) instanceof SpoutBlockEntity spout) {
+            if (!level.isClientSide) {
+                spout.name(player, stack);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!(stack.getItem() instanceof SigilItem item) || !(level.getBlockEntity(pos) instanceof SpoutBlockEntity spout)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -110,7 +117,8 @@ public final class SpoutBlock extends StreamNodeBlock {
             } else if (spout.sigil() == null) {
                 toucher.displayClientMessage(Wait.NO_SIGIL.message(), true);
             } else {
-                toucher.openMenu(new SimpleMenuProvider((id, inventory, opener) -> new SpoutMenu(id, inventory, pos), getName()), pos);
+                toucher.openMenu(new SimpleMenuProvider((id, inventory, opener) -> new SpoutMenu(id, inventory, pos),
+                        spout.name() == null ? getName() : spout.name()), pos);
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
@@ -124,8 +132,11 @@ public final class SpoutBlock extends StreamNodeBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moving) {
-        if (!state.is(newState.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof SpoutBlockEntity spout && spout.sigil() != null) {
-            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(SigilItem.of(spout.sigil())));
+        if (!state.is(newState.getBlock()) && !level.isClientSide && level.getBlockEntity(pos) instanceof SpoutBlockEntity spout) {
+            if (spout.sigil() != null) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(SigilItem.of(spout.sigil())));
+            }
+            spout.dropName();
         }
         super.onRemove(state, level, pos, newState, moving);
     }

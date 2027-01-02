@@ -12,10 +12,12 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import thaumation.Thaumation;
+import thaumation.block.EssentiaEngineBlock;
 
 @Mod(value = Thaumation.ID, dist = Dist.CLIENT)
 public final class ThaumationClient {
     public ThaumationClient(IEventBus bus) {
+        EssentiaEngineBlock.sight = new EngineSight();
         bus.addListener((EntityRenderersEvent.RegisterRenderers event) -> {
             event.registerBlockEntityRenderer(Thaumation.EDDY_HEART_ENTITY.get(), context -> new StormRenderer());
             event.registerBlockEntityRenderer(Thaumation.BRASS_MOORING_ENTITY.get(), context -> new RunedMooringRenderer());

@@ -6,6 +6,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -224,7 +225,7 @@ public final class EngineScreen extends AbstractContainerScreen<EngineMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, 8, 7, TEXT, false);
+        graphics.drawString(font, Language.getInstance().getVisualOrder(font.substrByWidth(title, imageWidth - 16)), 8, 7, TEXT, false);
         EngineWork work = work();
         String choose = work == EngineWork.FABRICO ? "show" : work == EngineWork.INSTRUMENTUM ? "shape" : "nothing";
         graphics.drawString(font, Component.translatable("screen.thaumation.engine." + choose), EngineMenu.PATTERN_X, 18, TEXT, false);

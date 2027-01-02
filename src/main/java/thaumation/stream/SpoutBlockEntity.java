@@ -13,11 +13,14 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import thaumation.Permission;
 import thaumation.Thaumation;
 import thaumation.block.EssentiaEngineBlock;
+import thaumation.block.NameTag;
 import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.storage.ItemKey;
 
@@ -33,6 +36,7 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
     private static final Wait[] WAITS = Wait.values();
 
     private final SpoutWork work = new SpoutWork(this);
+    private final NameTag nameTag = new NameTag();
     @Nullable
     private Sigil sigil;
     private List<Choice> choices = List.of();
@@ -95,16 +99,35 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
         return sigil == null ? Wait.NO_SIGIL : heart() == null ? Wait.UNJOINED : wait;
     }
 
+    /** What it is called, if anybody has given it a name. */
+    @Nullable
+    public Component name() {
+        return nameTag.name();
+    }
+
+    void name(Player player, ItemStack tag) {
+        if (nameTag.hang(player, tag)) {
+            sync();
+        }
+    }
+
+    void dropName() {
+        nameTag.drop(level, worldPosition);
+    }
+
     /** Above the Sigil, which floats on one side. */
     @Override
     public Vec3 readoutAnchor() {
         return new Vec3(0, 0.65, 0);
     }
 
-    /** Its word, then what it waits for. */
+    /** Its name, its word, then what it waits for. */
     @Override
     public List<Component> readout() {
         List<Component> lines = new ArrayList<>();
+        if (name() != null) {
+            lines.add(name());
+        }
         if (sigil != null) {
             lines.add(SigilItem.of(sigil).getDescription().copy().withColor(sigil.colour()));
         }
@@ -240,6 +263,7 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
         keeper = tag.hasUUID("keeper") ? tag.getUUID("keeper") : null;
         allowed = tag.getBoolean("allowed");
         askedFor = tag.getString("asked_for");
+        nameTag.load(tag, registries);
     }
 
     @Override
@@ -259,6 +283,7 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
         tag.putInt("amount", amount);
         tag.putBoolean("allowed", allowed);
         tag.putString("asked_for", askedFor);
+        nameTag.save(tag, registries);
         if (keeper != null) {
             tag.putUUID("keeper", keeper);
         }
