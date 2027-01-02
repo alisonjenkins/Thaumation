@@ -125,12 +125,15 @@ public final class Making {
             List<Craft<ItemKey, BlockPos>> crafts = new ArrayList<>();
             makers.forEach(maker -> maker.crafts.forEach(craft -> crafts.add(craft.burdened(burdens.getOrDefault(craft.maker(), 0)))));
             return Planner.plan(crafts, stock, wanted, amount, limits);
-        }, Util.backgroundExecutor()).thenAcceptAsync(plan -> {
+        }, Util.backgroundExecutor()).exceptionally(problem -> {
+            Thaumation.LOG.error("Could not work out how to make {}", wanted, problem);
+            return new Plan<>(wanted, amount, Plan.Outcome.TOO_LARGE, List.of(), Map.of(), Map.of());
+        }).thenAcceptAsync(plan -> {
             if (!streams.heart().isRemoved() && streams.heart().gyre()) {
                 then.accept(plan);
             }
         }, level.getServer()).exceptionally(problem -> {
-            Thaumation.LOG.error("Could not work out how to make {}", wanted, problem);
+            Thaumation.LOG.error("Could not use the plan for {}", wanted, problem);
             return null;
         });
     }
