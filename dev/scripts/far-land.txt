@@ -1,0 +1,35 @@
+# Streams that run west and north out of the land that stays loaded, with nobody near: looking along them must wake none of it.
+world far-land new
+cmd gamerule sendCommandFeedback false
+cmd gamerule doMobSpawning false
+cmd gamerule spawnChunkRadius 0
+cmd gamemode spectator @a
+cmd tp @a 0 -40 0
+cmd forceload add -112 -112 16 16
+sleep 15
+cmd setblock 0 -60 0 thaumation:eddy_heart
+jar 0 -61 0 thaumaturge:motus
+cmd thaumation fill 0 -60 0 20
+become 0 -60 0 gyre awake
+cmd setblock -14 -56 1 thaumation:stream_ring
+cmd setblock -28 -56 0 thaumation:stream_ring
+cmd setblock -42 -56 1 thaumation:stream_ring
+cmd setblock -56 -56 0 thaumation:stream_ring
+cmd setblock -70 -56 1 thaumation:stream_ring
+cmd setblock -84 -56 0 thaumation:stream_ring
+cmd setblock -98 -56 1 thaumation:stream_ring
+cmd setblock 1 -56 -14 thaumation:stream_ring
+cmd setblock 0 -56 -28 thaumation:stream_ring
+cmd setblock 1 -56 -42 thaumation:stream_ring
+cmd setblock 0 -56 -56 thaumation:stream_ring
+cmd setblock 1 -56 -70 thaumation:stream_ring
+cmd setblock 0 -56 -84 thaumation:stream_ring
+cmd setblock 1 -56 -98 thaumation:stream_ring
+link 0 -60 0 -14 -56 1 -28 -56 0 -42 -56 1 -56 -56 0 -70 -56 1 -84 -56 0 -98 -56 1
+link 0 -60 0 1 -56 -14 0 -56 -28 1 -56 -42 0 -56 -56 1 -56 -70 0 -56 -84 1 -56 -98
+sleep 5
+cmd forceload remove all
+cmd forceload add 0 0
+cmd tp @a 3000 -40 3000
+sleep 60
+ticks far-land 60
