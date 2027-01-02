@@ -1,6 +1,7 @@
 package thaumation.block;
 
 import com.google.common.math.LongMath;
+import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import com.leclowndu93150.thaumaturge.api.items.IGogglesReadout;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -42,6 +43,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     /** A new block reaches clients up to a tick after it is placed; items sent earlier would be lost. */
     private static final int SYNC_DELAY_TICKS = 2;
     private static final int MOORING_CHECK_TICKS = 20;
+    private static final double TICKS_PER_MINUTE = 1200;
 
     private final StormContents contents = new StormContents(this::limits);
     /** What a Mooring does for the storm, known here so that it still counts while its chunk is not loaded. */
@@ -59,6 +61,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     private boolean joined;
     private boolean packed;
     private boolean sendAll = true;
+    private int lopsided;
     private int age;
 
     private Map<Integer, ItemStack> shown = new LinkedHashMap<>();
@@ -113,7 +116,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         streams.wake();
         setChanged();
         if (level instanceof ServerLevel server) {
-            PacketDistributor.sendToPlayersTrackingChunk(server, new ChunkPos(worldPosition), new StormStatePayload(worldPosition, state));
+            PacketDistributor.sendToPlayersTrackingChunk(server, new ChunkPos(worldPosition), stateNow());
         }
     }
 
@@ -163,8 +166,9 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
                 && mooring.full() && worldPosition.equals(mooring.heart())).toList();
     }
 
-    void receive(StormState told) {
+    void receive(StormState told, int lopsided) {
         state = told;
+        this.lopsided = lopsided;
     }
 
     /** How many blocks from here a stream can go. */
@@ -243,6 +247,28 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         return contents.vault().usedKinds() > without.kinds() || contents.vault().usedItems() > without.items();
     }
 
+    /** How many full Moorings of a Gyre pull at it with none on the other side. The client is told. */
+    public int lopsided() {
+        return lopsided;
+    }
+
+    private void sway(ServerLevel level) {
+        int now = !gyre() || !Config.GYRE_WOBBLES.get() ? 0 : Balance.lone(moorings.entrySet().stream()
+                .filter(line -> line.getValue().gives != Essence.NONE)
+                .map(line -> new Balance.Side(line.getKey().getX() - worldPosition.getX(), line.getKey().getZ() - worldPosition.getZ())).toList());
+        if (now != lopsided) {
+            lopsided = now;
+            PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(worldPosition), stateNow());
+        }
+        if (lopsided > 0) {
+            AuraHelper.addFlux(level, worldPosition, (float) (Config.GYRE_WOBBLE_FLUX.get() * lopsided * MOORING_CHECK_TICKS / TICKS_PER_MINUTE));
+        }
+    }
+
+    private StormStatePayload stateNow() {
+        return new StormStatePayload(worldPosition, state, lopsided);
+    }
+
     /** A Mooring in a chunk that is not loaded still counts. */
     private void dropLostMoorings() {
         if (moorings.keySet().removeIf(pos -> level.isLoaded(pos)
@@ -316,6 +342,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         }
         if (storm.age % MOORING_CHECK_TICKS == 0) {
             storm.dropLostMoorings();
+            storm.sway((ServerLevel) level);
         }
         if (storm.callingBroken) {
             storm.callingBroken = false;
@@ -331,7 +358,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         boolean full = storm.sendAll;
         if (full) {
             storm.sendAll = false;
-            PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) level, new ChunkPos(pos), new StormStatePayload(pos, storm.state));
+            PacketDistributor.sendToPlayersTrackingChunk((ServerLevel) level, new ChunkPos(pos), storm.stateNow());
             changes = storm.everything();
         } else if (changes.isEmpty()) {
             return;
@@ -342,7 +369,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     }
 
     void sendAllTo(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new StormStatePayload(worldPosition, state));
+        PacketDistributor.sendToPlayer(player, stateNow());
         PacketDistributor.sendToPlayer(player, callingNow());
         for (StormItemsPayload p : StormItemsPayload.encode(worldPosition, true, everything(), level.registryAccess())) {
             PacketDistributor.sendToPlayer(player, p);

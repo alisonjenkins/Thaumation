@@ -31,6 +31,8 @@ public final class Config {
     public static final ModConfigSpec.LongValue MOORING_ITEMS;
     public static final ModConfigSpec.IntValue RUNED_KINDS;
     public static final ModConfigSpec.LongValue RUNED_ITEMS;
+    public static final ModConfigSpec.BooleanValue GYRE_WOBBLES;
+    public static final ModConfigSpec.DoubleValue GYRE_WOBBLE_FLUX;
     public static final ModConfigSpec.IntValue MOORING_ESSENTIA;
     public static final ModConfigSpec.IntValue MOORING_REACH;
     public static final ModConfigSpec.IntValue MOORINGS;
@@ -78,6 +80,10 @@ public final class Config {
                 .defineInRange("reach", 128, 1, 256);
         GYRE_RATE = b.comment("Items a second that all the streams of one Gyre move together")
                 .defineInRange("rate", 256, 1, 1_000_000);
+        GYRE_WOBBLES = b.comment("Whether a Gyre wobbles and gives off flux when a full Mooring has none opposite it")
+                .define("wobbles", true);
+        GYRE_WOBBLE_FLUX = b.comment("Flux a minute for each full Mooring that has none opposite it")
+                .defineInRange("wobble_flux", 0.25, 0.0, 1000.0);
         b.pop().push("calling");
         CALLING_MOORINGS = b.comment("Full Moorings that a Calling needs")
                 .defineInRange("moorings", 2, 1, 64);

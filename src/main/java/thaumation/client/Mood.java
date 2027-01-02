@@ -2,6 +2,7 @@ package thaumation.client;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+import thaumation.ClientConfig;
 import thaumation.block.EddyHeartBlockEntity;
 import thaumation.calling.CallingPayload;
 import thaumation.storage.StormState;
@@ -17,12 +18,16 @@ final class Mood {
     /** Shares of the way gone in a second. */
     private static final float EASE = 1.2F;
     private static final float HUSH = 4;
+    private static final float LEAN = 0.05F;
+    private static final float LEAN_MORE = 0.015F;
+    private static final float MOST_LEAN = 0.1F;
 
     private double clock;
     private double turned;
     private float speed;
     private float deep;
     private float light;
+    private float lean;
 
     private Mood(EddyHeartBlockEntity storm, double clock) {
         this.clock = clock;
@@ -30,6 +35,7 @@ final class Mood {
         speed = speed(storm);
         deep = deep(storm);
         light = light(storm);
+        lean = lean(storm);
     }
 
     static Mood of(EddyHeartBlockEntity storm) {
@@ -47,6 +53,7 @@ final class Mood {
         speed += (speed(storm) - speed) * (waiting ? 1 - (float) Math.exp(-passed * HUSH) : ease);
         deep += (deep(storm) - deep) * ease;
         light += (light(storm) - light) * ease;
+        lean += (lean(storm) - lean) * ease;
         turned += passed * speed;
     }
 
@@ -70,6 +77,10 @@ final class Mood {
         return storm.state().phase() == StormState.Phase.ASLEEP && storm.sight().now() == null ? DIM : 1;
     }
 
+    private static float lean(EddyHeartBlockEntity storm) {
+        return storm.lopsided() == 0 || ClientConfig.REDUCED_EFFECTS.get() ? 0 : Math.min(MOST_LEAN, LEAN + LEAN_MORE * (storm.lopsided() - 1));
+    }
+
     /** Seconds that the storm has turned, at the pace of one that is awake. */
     double turned() {
         return turned;
@@ -82,5 +93,10 @@ final class Mood {
 
     float light() {
         return light;
+    }
+
+    /** How far it wobbles for each block of height. */
+    float lean() {
+        return lean;
     }
 }

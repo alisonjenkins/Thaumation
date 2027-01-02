@@ -8,6 +8,7 @@ uniform float t;
 // How far the storm has turned: like t, but slower in one that sleeps.
 uniform float turned;
 uniform float deep; // 0 for an Eddy, 1 for a Gyre
+uniform float lean; // how far a lopsided Gyre wobbles for each block of height
 uniform float grow;
 uniform float tall;
 uniform float roof;
@@ -98,6 +99,7 @@ void main() {
     c = fit(part(c));
     float gloom = 1. - deep * .6 * (1. - smoothstep(HOLLOW, GLOOM, distance(c, MIDDLE)));
     c *= .5;
+    c.xz += lean * c.y * vec2(sin(t * 1.9), cos(t * 1.43));
     place = vec4(c, here * life.z * itemScale * (.75 + .5 * seed.w * seed.w));
 
     float spin = turned * (.5 + 2. * seed.w) + seed.x * 7.;

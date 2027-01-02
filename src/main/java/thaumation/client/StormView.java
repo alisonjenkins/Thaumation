@@ -306,6 +306,7 @@ final class StormView {
         mover.set("t", now());
         mover.set("turned", (float) mood.turned());
         mover.set("deep", mood.deep());
+        mover.set("lean", mood.lean());
         mover.set("grow", grow);
         mover.set("tall", tall);
         mover.set("roof", OPEN);

@@ -2,8 +2,10 @@ package thaumationdev;
 
 import static thaumationdev.StorageTests.equal;
 
+import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -121,6 +123,33 @@ public final class RunedTests {
         h.runAfterDelay(30, () -> {
             net.storm().become(GyreTests.GYRE);
             equal(h, 2 * 32_768L, net.storm().limits().items());
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "wobble")
+    public static void aLopsidedGyreGivesOffFlux(GameTestHelper h) {
+        Net net = gyre(h, 20);
+        BlockPos heart = h.absolutePos(net.heart);
+        MooringTests.mooring(h, net.heart.east(3), MooringTests.ORDO);
+        float before = AuraHelper.getFlux(h.getLevel(), heart);
+        h.runAfterDelay(60, () -> {
+            equal(h, 1, net.storm().lopsided());
+            h.assertTrue(AuraHelper.getFlux(h.getLevel(), heart) > before, "no flux");
+            MooringTests.mooring(h, net.heart.west(4), MooringTests.VACUOS);
+            h.runAfterDelay(30, () -> {
+                equal(h, 0, net.storm().lopsided());
+                h.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200, batch = "wobble")
+    public static void anEddyNeverWobbles(GameTestHelper h) {
+        Net net = new Net(h, new BlockPos(2, 60, 2));
+        MooringTests.mooring(h, net.heart.relative(Direction.EAST, 3), MooringTests.ORDO);
+        h.runAfterDelay(50, () -> {
+            equal(h, 0, net.storm().lopsided());
             h.succeed();
         });
     }
