@@ -16,6 +16,7 @@ public abstract class Level extends net.neoforged.neoforge.attachment.Attachment
     public net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension() { throw new AssertionError(); }
     public net.minecraft.server.MinecraftServer getServer() { throw new AssertionError(); }
     public net.minecraft.util.RandomSource random;
+    public net.minecraft.world.DifficultyInstance getCurrentDifficultyAt(net.minecraft.core.BlockPos a0) { throw new AssertionError(); }
     public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(net.minecraft.core.BlockPos a0) { throw new AssertionError(); }
     public net.minecraft.world.level.block.state.BlockState getBlockState(net.minecraft.core.BlockPos a0) { throw new AssertionError(); }
     public net.minecraft.world.level.border.WorldBorder getWorldBorder() { throw new AssertionError(); }

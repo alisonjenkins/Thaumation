@@ -5,6 +5,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public <T> T set(net.minecraft.core.component.DataComponentType<? super T> a0, T a1) { throw new AssertionError(); }
     public ItemStack(net.minecraft.world.level.ItemLike a0) { }
     public boolean hasFoil() { throw new AssertionError(); }
+    public boolean is(net.minecraft.tags.TagKey<net.minecraft.world.item.Item> a0) { throw new AssertionError(); }
     public boolean isComponentsPatchEmpty() { throw new AssertionError(); }
     public boolean isCorrectToolForDrops(net.minecraft.world.level.block.state.BlockState a0) { throw new AssertionError(); }
     public boolean isEmpty() { throw new AssertionError(); }

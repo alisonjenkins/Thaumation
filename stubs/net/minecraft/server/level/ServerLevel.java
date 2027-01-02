@@ -1,6 +1,7 @@
 package net.minecraft.server.level;
 
 public class ServerLevel extends net.minecraft.world.level.Level implements net.minecraft.world.level.WorldGenLevel {
+    public boolean addFreshEntity(net.minecraft.world.entity.Entity a0) { throw new AssertionError(); }
     public boolean isPositionEntityTicking(net.minecraft.core.BlockPos a0) { throw new AssertionError(); }
     public boolean mayInteract(net.minecraft.world.entity.player.Player a0, net.minecraft.core.BlockPos a1) { throw new AssertionError(); }
     public net.minecraft.server.MinecraftServer getServer() { throw new AssertionError(); }

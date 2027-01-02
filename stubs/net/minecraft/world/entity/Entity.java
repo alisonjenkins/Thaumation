@@ -26,6 +26,7 @@ public abstract class Entity extends net.neoforged.neoforge.attachment.Attachmen
     public net.minecraft.core.BlockPos blockPosition() { throw new AssertionError(); }
     public net.minecraft.core.RegistryAccess registryAccess() { throw new AssertionError(); }
     public net.minecraft.nbt.CompoundTag getPersistentData() { throw new AssertionError(); }
+    public net.minecraft.nbt.CompoundTag saveWithoutId(net.minecraft.nbt.CompoundTag a0) { throw new AssertionError(); }
     public net.minecraft.network.chat.Component getDisplayName() { throw new AssertionError(); }
     public net.minecraft.server.MinecraftServer getServer() { throw new AssertionError(); }
     public net.minecraft.world.entity.Entity.RemovalReason getRemovalReason() { throw new AssertionError(); }
@@ -36,6 +37,7 @@ public abstract class Entity extends net.neoforged.neoforge.attachment.Attachmen
     public net.minecraft.world.phys.Vec3 getLookAngle() { throw new AssertionError(); }
     public net.minecraft.world.phys.Vec3 position() { throw new AssertionError(); }
     public net.neoforged.neoforge.fluids.FluidType getMaxHeightFluidType() { throw new AssertionError(); }
+    public void load(net.minecraft.nbt.CompoundTag a0) { throw new AssertionError(); }
     public void moveTo(double a0, double a1, double a2, float a3, float a4) { throw new AssertionError(); }
     public void onAddedToLevel() { throw new AssertionError(); }
     public void onRemovedFromLevel() { throw new AssertionError(); }
