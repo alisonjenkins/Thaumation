@@ -1,0 +1,11 @@
+{
+  "type": "thaumaturge:dust_trigger_multiblock",
+  "blueprint": "thaumation:oven",
+  "research": {
+    "entry": "thaumation:oven"
+  },
+  "result": {
+    "count": 1,
+    "id": "thaumation:oven"
+  }
+}

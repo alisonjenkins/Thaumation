@@ -3,6 +3,8 @@ package net.minecraft.core;
 public enum Direction implements net.minecraft.util.StringRepresentable {
     DOWN, UP, NORTH, WEST, EAST;
     public float toYRot() { throw new AssertionError(); }
+    public int getStepX() { throw new AssertionError(); }
+    public int getStepZ() { throw new AssertionError(); }
     public java.lang.String getSerializedName() { throw new AssertionError(); }
     public net.minecraft.core.Direction getClockWise() { throw new AssertionError(); }
     public net.minecraft.core.Direction getCounterClockWise() { throw new AssertionError(); }

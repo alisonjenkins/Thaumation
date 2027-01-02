@@ -12,6 +12,7 @@ public abstract class BlockBehaviour implements net.minecraft.world.flag.Feature
     protected net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.level.BlockGetter a1, net.minecraft.core.BlockPos a2, net.minecraft.world.phys.shapes.CollisionContext a3) { throw new AssertionError(); }
     protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.level.BlockGetter a1, net.minecraft.core.BlockPos a2, net.minecraft.world.phys.shapes.CollisionContext a3) { throw new AssertionError(); }
     protected void attack(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.level.Level a1, net.minecraft.core.BlockPos a2, net.minecraft.world.entity.player.Player a3) { throw new AssertionError(); }
+    protected void entityInside(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.level.Level a1, net.minecraft.core.BlockPos a2, net.minecraft.world.entity.Entity a3) { throw new AssertionError(); }
     protected void onPlace(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.level.Level a1, net.minecraft.core.BlockPos a2, net.minecraft.world.level.block.state.BlockState a3, boolean a4) { throw new AssertionError(); }
     protected void onRemove(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.level.Level a1, net.minecraft.core.BlockPos a2, net.minecraft.world.level.block.state.BlockState a3, boolean a4) { throw new AssertionError(); }
     protected void randomTick(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.server.level.ServerLevel a1, net.minecraft.core.BlockPos a2, net.minecraft.util.RandomSource a3) { throw new AssertionError(); }
@@ -26,6 +27,7 @@ public abstract class BlockBehaviour implements net.minecraft.world.flag.Feature
         public boolean isSolidRender(net.minecraft.world.level.BlockGetter a0, net.minecraft.core.BlockPos a1) { throw new AssertionError(); }
         public boolean liquid() { throw new AssertionError(); }
         public float getDestroySpeed(net.minecraft.world.level.BlockGetter a0, net.minecraft.core.BlockPos a1) { throw new AssertionError(); }
+        public java.util.List<net.minecraft.world.item.ItemStack> getDrops(net.minecraft.world.level.storage.loot.LootParams.Builder a0) { throw new AssertionError(); }
         public net.minecraft.world.level.block.Block getBlock() { throw new AssertionError(); }
         public net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(net.minecraft.world.level.BlockGetter a0, net.minecraft.core.BlockPos a1) { throw new AssertionError(); }
     }
@@ -37,6 +39,7 @@ public abstract class BlockBehaviour implements net.minecraft.world.flag.Feature
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties noOcclusion() { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties pushReaction(net.minecraft.world.level.material.PushReaction a0) { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties randomTicks() { throw new AssertionError(); }
+        public net.minecraft.world.level.block.state.BlockBehaviour.Properties requiresCorrectToolForDrops() { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties sound(net.minecraft.world.level.block.SoundType a0) { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties strength(float a0) { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties strength(float a0, float a1) { throw new AssertionError(); }

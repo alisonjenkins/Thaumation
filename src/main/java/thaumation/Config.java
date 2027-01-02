@@ -1,5 +1,6 @@
 package thaumation;
 
+import java.util.List;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaJar;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import thaumation.storage.StormContents;
@@ -47,6 +48,12 @@ public final class Config {
     public static final ModConfigSpec.DoubleValue ENGINE_VIS_STOP;
     public static final ModConfigSpec.DoubleValue ENGINE_VIS_START;
     public static final ModConfigSpec.DoubleValue ENGINE_SPILL;
+    public static final ModConfigSpec.IntValue OVEN_TICKS;
+    public static final ModConfigSpec.IntValue OVEN_SLOW_TICKS;
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> OVEN_BELLOWS;
+    public static final ModConfigSpec.DoubleValue OVEN_VIS;
+    public static final ModConfigSpec.DoubleValue OVEN_VIS_STOP;
+    public static final ModConfigSpec.IntValue OVEN_FLUX_EVERY;
     public static final ModConfigSpec.IntValue ZEPHYR_REACH;
     public static final ModConfigSpec.IntValue ZEPHYR_CHESTS;
     public static final ModConfigSpec.IntValue STREAM_LINK;
@@ -150,6 +157,19 @@ public final class Config {
                 .defineInRange("vis_start", 0.25, 0.0, 1.0);
         ENGINE_SPILL = b.comment("Flux for each essentia that runs out when an Engine is emptied or broken")
                 .defineInRange("spill", 0.25, 0.0, 10.0);
+        b.pop().push("oven");
+        OVEN_TICKS = b.comment("Ticks that a batch takes with vis from the aura")
+                .defineInRange("ticks", 100, 2, 72_000);
+        OVEN_SLOW_TICKS = b.comment("Ticks that a batch takes without")
+                .defineInRange("slow_ticks", 200, 2, 72_000);
+        OVEN_BELLOWS = b.comment("Ticks that the first, second and third Arcane Bellows take off a batch")
+                .defineList("bellows", List.of(20, 18, 16), () -> 16, ticks -> ticks instanceof Integer number && number >= 0);
+        OVEN_VIS = b.comment("Vis that a batch takes from the aura")
+                .defineInRange("vis", 1.0, 0.0, 100.0);
+        OVEN_VIS_STOP = b.comment("When vis falls to this share of the aura's natural vis, the Oven leaves it alone and bakes slowly")
+                .defineInRange("vis_stop", 0.1, 0.0, 1.0);
+        OVEN_FLUX_EVERY = b.comment("How many batches it takes to give off 1 flux")
+                .defineInRange("flux_every", 20, 1, 1_000_000);
         b.pop().push("zephyr");
         ZEPHYR_REACH = b.comment("How far a Zephyr can be from the chests that it knows, in blocks")
                 .defineInRange("reach", 8, 1, 32);

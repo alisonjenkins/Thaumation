@@ -40,6 +40,8 @@ import thaumation.block.EddyHeartBlock;
 import thaumation.block.EddyHeartBlockEntity;
 import thaumation.block.EddyHeartItem;
 import thaumation.block.EssentiaEngineBlock;
+import thaumation.block.OvenBlock;
+import thaumation.block.OvenPartBlock;
 import thaumation.block.RunedMooringBlock;
 import thaumation.block.Seed;
 import thaumation.block.StormSync;
@@ -57,6 +59,8 @@ import thaumation.recipe.UnmakingRecipe;
 import thaumation.storage.Packed;
 import thaumation.storage.StormState;
 import thaumation.stream.MotusMouth;
+import thaumation.oven.OvenBlockEntity;
+import thaumation.oven.OvenItem;
 import thaumation.stream.Sigil;
 import thaumation.stream.SigilItem;
 import thaumation.stream.SpoutBlock;
@@ -105,6 +109,10 @@ public final class Thaumation {
     public static final DeferredBlock<EssentiaEngineBlock> ESSENTIA_ENGINE = BLOCKS.registerBlock("essentia_engine", EssentiaEngineBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3, BLAST_PROOF).pushReaction(PushReaction.BLOCK).sound(SoundType.COPPER).noOcclusion().randomTicks());
     public static final DeferredItem<BlockItem> ESSENTIA_ENGINE_ITEM = ITEMS.registerSimpleBlockItem(ESSENTIA_ENGINE);
+    public static final DeferredBlock<OvenBlock> OVEN = BLOCKS.registerBlock("oven", OvenBlock::new,
+            ovenBricks().lightLevel(state -> state.getValue(OvenBlock.LIT) ? 9 : 0));
+    public static final DeferredItem<BlockItem> OVEN_ITEM = ITEMS.registerItem("oven", p -> new OvenItem(OVEN.get(), p));
+    public static final DeferredBlock<OvenPartBlock> OVEN_PART = BLOCKS.registerBlock("oven_part", OvenPartBlock::new, ovenBricks().randomTicks());
     public static final DeferredBlock<ZephyrBlock> ZEPHYR = BLOCKS.registerBlock("zephyr", ZephyrBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(1.5f, 6).pushReaction(PushReaction.DESTROY).sound(SoundType.COPPER).noOcclusion());
     public static final DeferredItem<BlockItem> ZEPHYR_ITEM = ITEMS.registerSimpleBlockItem(ZEPHYR);
@@ -125,6 +133,8 @@ public final class Thaumation {
             () -> BlockEntityType.Builder.of(BrassMooringBlockEntity::new, BRASS_MOORING.get(), RUNED_MOORING.get()).build(null));
     public static final Supplier<BlockEntityType<EssentiaEngineBlockEntity>> ESSENTIA_ENGINE_ENTITY = ENTITIES.register("essentia_engine",
             () -> BlockEntityType.Builder.of(EssentiaEngineBlockEntity::new, ESSENTIA_ENGINE.get()).build(null));
+    public static final Supplier<BlockEntityType<OvenBlockEntity>> OVEN_ENTITY = ENTITIES.register("oven",
+            () -> BlockEntityType.Builder.of(OvenBlockEntity::new, OVEN.get()).build(null));
     public static final Supplier<BlockEntityType<ZephyrBlockEntity>> ZEPHYR_ENTITY = ENTITIES.register("zephyr",
             () -> BlockEntityType.Builder.of(ZephyrBlockEntity::new, ZEPHYR.get()).build(null));
     public static final Supplier<BlockEntityType<StreamRingBlockEntity>> STREAM_RING_ENTITY = ENTITIES.register("stream_ring",
@@ -176,6 +186,11 @@ public final class Thaumation {
         }
     }
 
+    private static BlockBehaviour.Properties ovenBricks() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(2, 6).requiresCorrectToolForDrops()
+                .pushReaction(PushReaction.BLOCK).sound(SoundType.DECORATED_POT).noOcclusion();
+    }
+
     private static DeferredItem<SigilItem> sigil(String name, Sigil sigil) {
         return ITEMS.registerItem(name, p -> new SigilItem(sigil, p), new Item.Properties());
     }
@@ -186,6 +201,7 @@ public final class Thaumation {
         EssentiaCapabilities.registerConduit(event, STREAM_RING_ENTITY.get(), (ring, side) -> MotusMouth.of(ring.streams()));
         event.registerBlockEntity(EssentiaCapabilities.ASPECT_QUERY, BRASS_MOORING_ENTITY.get(), (mooring, side) -> mooring);
         event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, entity, side) -> EngineHandler.at(level, pos, state), ESSENTIA_ENGINE.get());
+        event.registerBlock(Capabilities.ItemHandler.BLOCK, OvenBlockEntity::chimneyAt, OVEN_PART.get());
         IBlockCapabilityProvider<EngineSocket, Direction> socket = (level, pos, state, entity, side) -> EngineSocket.at(level, pos, state);
         EssentiaCapabilities.registerConduitBlock(event, socket::getCapability, ESSENTIA_ENGINE.get());
         event.registerBlock(EssentiaCapabilities.ASPECT_QUERY, socket::getCapability, ESSENTIA_ENGINE.get());
@@ -197,6 +213,7 @@ public final class Thaumation {
             event.accept(BRASS_MOORING_ITEM);
             event.accept(RUNED_MOORING_ITEM);
             event.accept(ESSENTIA_ENGINE_ITEM);
+            event.accept(OVEN_ITEM);
             event.accept(ZEPHYR_ITEM);
             event.accept(STREAM_RING_ITEM);
             event.accept(SPOUT_ITEM);

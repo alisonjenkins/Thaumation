@@ -19,6 +19,7 @@ public abstract class Entity extends net.neoforged.neoforge.attachment.Attachmen
     public final net.minecraft.world.phys.AABB getBoundingBox() { throw new AssertionError(); }
     public final net.minecraft.world.phys.Vec3 getEyePosition() { throw new AssertionError(); }
     public final net.neoforged.neoforge.fluids.FluidType getEyeInFluidType() { throw new AssertionError(); }
+    public final void discard() { throw new AssertionError(); }
     public final void setPos(net.minecraft.world.phys.Vec3 a0) { throw new AssertionError(); }
     public float getYRot() { throw new AssertionError(); }
     public java.util.Collection<net.minecraft.world.entity.item.ItemEntity> captureDrops() { throw new AssertionError(); }
@@ -45,9 +46,11 @@ public abstract class Entity extends net.neoforged.neoforge.attachment.Attachmen
     public void playSound(net.minecraft.sounds.SoundEvent a0, float a1, float a2) { throw new AssertionError(); }
     public void revive() { throw new AssertionError(); }
     public void setDeltaMovement(double a0, double a1, double a2) { throw new AssertionError(); }
+    public void setDeltaMovement(net.minecraft.world.phys.Vec3 a0) { throw new AssertionError(); }
     public void setPos(double a0, double a1, double a2) { throw new AssertionError(); }
     public void setShiftKeyDown(boolean a0) { throw new AssertionError(); }
     public void setYRot(float a0) { throw new AssertionError(); }
+    public void teleportTo(double a0, double a1, double a2) { throw new AssertionError(); }
     public enum RemovalReason {
         ;
         public boolean shouldDestroy() { throw new AssertionError(); }
