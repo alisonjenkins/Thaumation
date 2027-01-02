@@ -4,6 +4,7 @@ import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
 import com.leclowndu93150.thaumaturge.api.golems.parts.GolemHead;
 import com.leclowndu93150.thaumaturge.api.golems.parts.GolemPartModel;
 import com.leclowndu93150.thaumaturge.api.golems.parts.IGolemPartAbility;
+import com.mojang.serialization.MapCodec;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
@@ -12,9 +13,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.conditions.ICondition;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import thaumation.Thaumation;
+import thaumation.lunar.MindsAwake;
 
 /**
  * The head of a Lunar Mind golem. It is there with or without ComputerCraft: a golem whose head is unknown
@@ -26,6 +29,9 @@ public final class LunarHead {
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, Thaumation.ID);
     private static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Thaumation.ID);
+
+    private static final DeferredRegister<MapCodec<? extends ICondition>> CONDITIONS =
+            DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, Thaumation.ID);
 
     private static IGolemPartAbility mind = golem -> { };
 
@@ -46,6 +52,8 @@ public final class LunarHead {
         HEADS.register(bus);
         ATTACHMENTS.register(bus);
         COMPONENTS.register(bus);
+        CONDITIONS.register("minds_awake", () -> MindsAwake.CODEC);
+        CONDITIONS.register(bus);
         LunarCarrying.register();
     }
 
