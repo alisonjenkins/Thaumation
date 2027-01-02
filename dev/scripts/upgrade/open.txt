@@ -20,7 +20,29 @@ expect has thaumation:eddy_heart 0
 cmd say PACKED
 cmd data get block 4 -60 0
 cmd say END
-look -6 -60 4.5 180 25
-sleep 2
+# The first storm folds around a Void Seed, is called, and wakes with the first thing it is offered.
+cmd thaumaturge research @a grant thaumation:the_calling
+cmd thaumaturge research @a grant thaumation:gyre
+jar -4 -60 -4 thaumaturge:ordo
+jar -6 -60 -4 thaumaturge:vacuos
+jar -8 -60 -4 thaumaturge:motus
+look -6 -60 3.5 180 25
+cmd item replace entity @a weapon.mainhand with thaumaturge:void_seed 2
+use -6 -60 0
+expect has thaumaturge:void_seed 1
+cmd clear @a
+cmd item replace entity @a weapon.mainhand with thaumaturge:wand
+use -6 -60 0
+pulls -6 -60 0
+answer -6 -60 0 7
+sleep 1
+cmd clear @a
+cmd item replace entity @a weapon.mainhand with minecraft:dragon_egg
+use -6 -60 0
+expect has minecraft:dragon_egg 0
+cmd say CALLED
+cmd data get block -6 -60 0
+cmd say END
+sleep 3
 shot 1-new
 leave
