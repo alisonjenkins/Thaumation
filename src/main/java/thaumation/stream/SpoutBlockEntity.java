@@ -17,6 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import thaumation.Permission;
 import thaumation.Thaumation;
+import thaumation.block.EssentiaEngineBlock;
+import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.storage.ItemKey;
 
 public final class SpoutBlockEntity extends StreamNodeBlockEntity {
@@ -133,6 +135,14 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
     @Nullable
     Target target() {
         return Target.find(level, worldPosition, getBlockState().getValue(SpoutBlock.FACING));
+    }
+
+    /** The Engine that it stands at, for the client too. */
+    @Nullable
+    public EssentiaEngineBlockEntity engine() {
+        BlockPos beside = worldPosition.relative(getBlockState().getValue(SpoutBlock.FACING));
+        BlockState state = level.getBlockState(beside);
+        return state.getBlock() instanceof EssentiaEngineBlock ? EssentiaEngineBlock.engine(level, beside, state) : null;
     }
 
     // ---- what a player tells it ----
