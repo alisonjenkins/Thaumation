@@ -9,6 +9,7 @@ public abstract class Level extends net.neoforged.neoforge.attachment.Attachment
     public boolean mayInteract(net.minecraft.world.entity.player.Player a0, net.minecraft.core.BlockPos a1) { throw new AssertionError(); }
     public boolean removeBlock(net.minecraft.core.BlockPos a0, boolean a1) { throw new AssertionError(); }
     public boolean setBlock(net.minecraft.core.BlockPos a0, net.minecraft.world.level.block.state.BlockState a1, int a2) { throw new AssertionError(); }
+    public boolean setBlockAndUpdate(net.minecraft.core.BlockPos a0, net.minecraft.world.level.block.state.BlockState a1) { throw new AssertionError(); }
     public double getMaxEntityRadius() { throw new AssertionError(); }
     public double increaseMaxEntityRadius(double a0) { throw new AssertionError(); }
     public long getGameTime() { throw new AssertionError(); }

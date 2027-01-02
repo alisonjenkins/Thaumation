@@ -13,4 +13,5 @@ public class AABB {
     public net.minecraft.world.phys.AABB inflate(double a0) { throw new AssertionError(); }
     public net.minecraft.world.phys.AABB inflate(double a0, double a1, double a2) { throw new AssertionError(); }
     public net.minecraft.world.phys.AABB minmax(net.minecraft.world.phys.AABB a0) { throw new AssertionError(); }
+    public static net.minecraft.world.phys.AABB ofSize(net.minecraft.world.phys.Vec3 a0, double a1, double a2, double a3) { throw new AssertionError(); }
 }

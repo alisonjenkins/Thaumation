@@ -5,6 +5,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public <T> T set(net.minecraft.core.component.DataComponentType<? super T> a0, T a1) { throw new AssertionError(); }
     public ItemStack(net.minecraft.world.level.ItemLike a0) { }
     public boolean hasFoil() { throw new AssertionError(); }
+    public boolean is(net.minecraft.core.Holder<net.minecraft.world.item.Item> a0) { throw new AssertionError(); }
     public boolean is(net.minecraft.tags.TagKey<net.minecraft.world.item.Item> a0) { throw new AssertionError(); }
     public boolean isComponentsPatchEmpty() { throw new AssertionError(); }
     public boolean isCorrectToolForDrops(net.minecraft.world.level.block.state.BlockState a0) { throw new AssertionError(); }
@@ -15,6 +16,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> getTooltipImage() { throw new AssertionError(); }
     public net.minecraft.core.Holder<net.minecraft.world.item.Item> getItemHolder() { throw new AssertionError(); }
     public net.minecraft.core.component.DataComponentMap getComponents() { throw new AssertionError(); }
+    public net.minecraft.nbt.Tag save(net.minecraft.core.HolderLookup.Provider a0) { throw new AssertionError(); }
     public net.minecraft.nbt.Tag saveOptional(net.minecraft.core.HolderLookup.Provider a0) { throw new AssertionError(); }
     public net.minecraft.network.chat.Component getHoverName() { throw new AssertionError(); }
     public net.minecraft.world.item.Item getItem() { throw new AssertionError(); }

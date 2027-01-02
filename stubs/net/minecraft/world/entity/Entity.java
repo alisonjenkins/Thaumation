@@ -2,6 +2,7 @@ package net.minecraft.world.entity;
 
 public abstract class Entity extends net.neoforged.neoforge.attachment.AttachmentHolder implements net.minecraft.network.syncher.SyncedDataHolder, net.minecraft.world.Nameable, net.minecraft.world.level.entity.EntityAccess, net.minecraft.commands.CommandSource, net.minecraft.world.scores.ScoreHolder, net.neoforged.neoforge.common.extensions.IEntityExtension {
     public boolean canTrample(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.core.BlockPos a1, float a2) { throw new AssertionError(); }
+    public boolean isAlive() { throw new AssertionError(); }
     public boolean isShiftKeyDown() { throw new AssertionError(); }
     public boolean isSpectator() { throw new AssertionError(); }
     public double distanceToSqr(net.minecraft.world.entity.Entity a0) { throw new AssertionError(); }
@@ -41,6 +42,7 @@ public abstract class Entity extends net.neoforged.neoforge.attachment.Attachmen
     public void moveTo(double a0, double a1, double a2, float a3, float a4) { throw new AssertionError(); }
     public void onAddedToLevel() { throw new AssertionError(); }
     public void onRemovedFromLevel() { throw new AssertionError(); }
+    public void playSound(net.minecraft.sounds.SoundEvent a0, float a1, float a2) { throw new AssertionError(); }
     public void revive() { throw new AssertionError(); }
     public void setDeltaMovement(double a0, double a1, double a2) { throw new AssertionError(); }
     public void setPos(double a0, double a1, double a2) { throw new AssertionError(); }

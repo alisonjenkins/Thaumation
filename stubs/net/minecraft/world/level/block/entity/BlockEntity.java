@@ -13,6 +13,7 @@ public abstract class BlockEntity extends net.neoforged.neoforge.attachment.Atta
     public final <T> T setData(net.neoforged.neoforge.attachment.AttachmentType<T> a0, T a1) { throw new AssertionError(); }
     public final net.minecraft.core.component.DataComponentMap collectComponents() { throw new AssertionError(); }
     public final net.minecraft.nbt.CompoundTag saveCustomOnly(net.minecraft.core.HolderLookup.Provider a0) { throw new AssertionError(); }
+    public final void applyComponents(net.minecraft.core.component.DataComponentMap a0, net.minecraft.core.component.DataComponentPatch a1) { throw new AssertionError(); }
     public net.minecraft.core.BlockPos getBlockPos() { throw new AssertionError(); }
     public net.minecraft.nbt.CompoundTag getPersistentData() { throw new AssertionError(); }
     public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider a0) { throw new AssertionError(); }

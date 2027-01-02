@@ -2,6 +2,7 @@ package com.mojang.blaze3d.vertex;
 
 public interface VertexConsumer extends net.neoforged.neoforge.client.extensions.IVertexConsumerExtension {
     default public com.mojang.blaze3d.vertex.VertexConsumer addVertex(com.mojang.blaze3d.vertex.PoseStack.Pose a0, float a1, float a2, float a3) { throw new AssertionError(); }
+    default public com.mojang.blaze3d.vertex.VertexConsumer addVertex(org.joml.Matrix4f a0, float a1, float a2, float a3) { throw new AssertionError(); }
     default public com.mojang.blaze3d.vertex.VertexConsumer setColor(float a0, float a1, float a2, float a3) { throw new AssertionError(); }
     default public com.mojang.blaze3d.vertex.VertexConsumer setColor(int a0) { throw new AssertionError(); }
     default public com.mojang.blaze3d.vertex.VertexConsumer setLight(int a0) { throw new AssertionError(); }

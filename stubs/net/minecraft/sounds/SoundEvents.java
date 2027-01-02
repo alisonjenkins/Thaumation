@@ -8,6 +8,7 @@ public class SoundEvents {
     public static net.minecraft.sounds.SoundEvent BEACON_AMBIENT;
     public static net.minecraft.sounds.SoundEvent BEACON_DEACTIVATE;
     public static net.minecraft.sounds.SoundEvent BOTTLE_FILL;
+    public static net.minecraft.sounds.SoundEvent COPPER_PLACE;
     public static net.minecraft.sounds.SoundEvent ELYTRA_FLYING;
     public static net.minecraft.sounds.SoundEvent UI_STONECUTTER_SELECT_RECIPE;
     public static net.minecraft.sounds.SoundEvent WARDEN_HEARTBEAT;

@@ -30,6 +30,7 @@ public abstract class BlockBehaviour implements net.minecraft.world.flag.Feature
         public net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(net.minecraft.world.level.BlockGetter a0, net.minecraft.core.BlockPos a1) { throw new AssertionError(); }
     }
     public static class Properties {
+        public net.minecraft.world.level.block.state.BlockBehaviour.Properties isRedstoneConductor(net.minecraft.world.level.block.state.BlockBehaviour.StatePredicate a0) { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties lightLevel(java.util.function.ToIntFunction<net.minecraft.world.level.block.state.BlockState> a0) { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties mapColor(net.minecraft.world.level.material.MapColor a0) { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties noCollission() { throw new AssertionError(); }
@@ -37,7 +38,11 @@ public abstract class BlockBehaviour implements net.minecraft.world.flag.Feature
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties pushReaction(net.minecraft.world.level.material.PushReaction a0) { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties randomTicks() { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties sound(net.minecraft.world.level.block.SoundType a0) { throw new AssertionError(); }
+        public net.minecraft.world.level.block.state.BlockBehaviour.Properties strength(float a0) { throw new AssertionError(); }
         public net.minecraft.world.level.block.state.BlockBehaviour.Properties strength(float a0, float a1) { throw new AssertionError(); }
         public static net.minecraft.world.level.block.state.BlockBehaviour.Properties of() { throw new AssertionError(); }
+    }
+    public interface StatePredicate {
+        public abstract boolean test(net.minecraft.world.level.block.state.BlockState a0, net.minecraft.world.level.BlockGetter a1, net.minecraft.core.BlockPos a2);
     }
 }
