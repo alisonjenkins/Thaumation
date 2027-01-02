@@ -2,15 +2,21 @@ package thaumationdev;
 
 import static thaumationdev.StorageTests.equal;
 
+import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -146,6 +152,62 @@ public final class EngineWorkTests {
             saved.remove("nature");
             loaded.loadWithComponents(saved, h.getLevel().registryAccess());
             equal(h, thaumation.engine.EngineWork.FABRICO, loaded.engineWork());
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 1200, batch = "engine_grind_broken")
+    public static void grindingSurvivesReloadsAndBreaking(GameTestHelper h) {
+        survives(h, TTAspects.PERDITIO, Items.COBBLESTONE, Items.GRAVEL, 1, null);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 1200, batch = "engine_wash_broken")
+    public static void washingSurvivesReloadsAndBreaking(GameTestHelper h) {
+        survives(h, TTAspects.AQUA, Items.RED_CONCRETE_POWDER, Items.RED_CONCRETE, 1, null);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 1200, batch = "engine_cut_broken")
+    public static void cuttingSurvivesReloadsAndBreaking(GameTestHelper h) {
+        survives(h, TTAspects.INSTRUMENTUM, Items.STONE, Items.STONE_SLAB, 2, "stone_slab_from_stone_stonecutting");
+    }
+
+    /** Reloads a working Engine at random, counts everything on every tick, then breaks it halfway through a piece. */
+    private static void survives(GameTestHelper h, ResourceKey<IAspect> aspect, Item from, Item to, int each, String shape) {
+        int fed = 40;
+        int pieces = 5;
+        Random random = new Random(11);
+        EssentiaEngineBlockEntity first = EngineTests.ready(h, AT, aspect);
+        if (shape != null) {
+            cut(h, first, ResourceLocation.withDefaultNamespace(shape));
+        }
+        equal(h, 0, feed(h, first, new ItemStack(from, fed)).getCount());
+        int[] reloads = new int[1];
+        boolean[] broken = new boolean[1];
+        h.onEachTick(() -> {
+            if (broken[0]) {
+                return;
+            }
+            if (random.nextInt(12) == 0) {
+                MooringTests.reload(h, AT);
+                reloads[0]++;
+            }
+            EssentiaEngineBlockEntity engine = h.getBlockEntity(AT);
+            int left = count(engine, "cells", from);
+            int made = count(engine, "results", to);
+            equal(h, fed * each, left * each + made);
+            equal(h, EngineTests.FULL - (fed - left), engine.amount());
+            if (made >= pieces * each && progress(engine) > 3) {
+                equal(h, EngineState.WORKING, engine.state());
+                broken[0] = true;
+                h.killAllEntities();
+                MooringTests.breaks(h, AT, GameType.SURVIVAL);
+                Map<Item, Integer> drops = new HashMap<>();
+                h.getEntities(EntityType.ITEM, AT, 12).forEach(drop -> drops.merge(drop.getItem().getItem(), drop.getItem().getCount(), Integer::sum));
+                equal(h, Map.of(from, left, to, made, Thaumation.ESSENTIA_ENGINE_ITEM.get(), 1), drops);
+            }
+        });
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(broken[0], "not broken yet")).thenExecute(() -> {
+            h.assertTrue(reloads[0] >= 5, "reloaded only " + reloads[0] + " times");
+            h.killAllEntities();
         }).thenSucceed();
     }
 
