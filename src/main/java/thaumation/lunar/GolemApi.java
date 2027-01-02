@@ -109,6 +109,12 @@ public final class GolemApi implements ILuaAPI {
         return ask(true, new Turn(true));
     }
 
+    /** Makes this the place that the golem goes back to when nobody wants anything from it. */
+    @LuaFunction
+    public final MethodResult stay() {
+        return ask(false, LunarMind::stay);
+    }
+
     @LuaFunction
     public final MethodResult dig() {
         return ask(true, mind -> mind.work().dig(Way.FORWARD));

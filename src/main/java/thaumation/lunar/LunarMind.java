@@ -226,6 +226,14 @@ public final class LunarMind {
         }
     }
 
+    Object[] stay() {
+        if (!body.hasRestriction()) {
+            return no("The golem follows its owner");
+        }
+        body.restrictTo(body.blockPosition(), (int) body.getRestrictRadius());
+        return YES;
+    }
+
     void letGo() {
         commands = false;
     }
