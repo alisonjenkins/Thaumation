@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Play worlds with every released version, open them with the version in this folder, and compare every item, count and entry.
-# usage: dev/upgrade.sh   (inside `nix develop`)
+# usage: dev/upgrade.sh [VERSION]   (inside `nix develop`), for all released versions or only for one, such as 0.6
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 work=${THAUMATION_WORK:?run this inside nix develop}/upgrade
+only=${1:-}
 failed=0
 
 play() { # play SOURCE SCRIPT OUTPUT
@@ -42,25 +43,30 @@ called() { # called VERSION: whether the storm that became a Gyre has what it ha
     { echo "$1-called: DIFFERENT, see $world.diff"; failed=1; }
 }
 
+wanted() { # wanted RELEASE...: those of them that were asked for
+  for release; do [ -z "$only" ] || [ "${release%:*}" = "$only" ] && echo "$release"; done; true
+}
+
 engine=0.2:f4e3014
 zephyr=0.3:756b85b
 streams=0.4:c234e89
 chain=0.5:7d271c0
-for release in 0.1:5ee322e $engine $zephyr $streams $chain; do
+gyre=0.6:26aa6af
+for release in $(wanted 0.1:5ee322e $engine $zephyr $streams $chain $gyre); do
   upgrade "${release%:*}" "${release#*:}" ""
   compare "${release%:*}" "" KEPT 'n: [0-9]*L' 49
   compare "${release%:*}" "" PACKED 'n: [0-9]*L' 49
   called "${release%:*}"
 done
-for release in $engine $zephyr $streams $chain; do
+for release in $(wanted $engine $zephyr $streams $chain $gyre); do
   upgrade "${release%:*}" "${release#*:}" -engine
   compare "${release%:*}" -engine KEPT 'thaumaturge:(fabrico|terra)|netherite_ingot|essentia_engine' 8
 done
-for release in $zephyr $streams $chain; do
+for release in $(wanted $zephyr $streams $chain $gyre); do
   upgrade "${release%:*}" "${release#*:}" -zephyr
   compare "${release%:*}" -zephyr KEPT 'oak_planks|diamond|redstone|golden_apple|thaumation:zephyr' 6
 done
-for release in $streams $chain; do
+for release in $(wanted $streams $chain $gyre); do
   upgrade "${release%:*}" "${release#*:}" -streams
   compare "${release%:*}" -streams KEPT 'gold_ingot|emerald|bread|netherite_ingot|thaumation:(spout|stream_ring|essentia_engine)|thaumaturge:(fabrico|perditio|aqua|instrumentum)' 14
 done

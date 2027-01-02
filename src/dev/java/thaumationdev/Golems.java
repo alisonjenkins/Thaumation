@@ -48,12 +48,13 @@ final class Golems {
         level.addFreshEntity(golem);
     }
 
-    /** What the golem nearest to x y z has in its hands and has said. */
+    /** What the golem nearest to x y z has in its hands and has said, and what the player sees of its mind. */
     static void tell(ServerLevel level, BlockPos pos) {
         Mob golem = nearest(level, pos);
         int id = golem.getData(LunarHead.MEMORY.get()).number();
-        LogUtils.getLogger().info("SCRIPT golem at {} holds {}, computer {} ({} running), said: {}", golem.position(),
+        LogUtils.getLogger().info("SCRIPT golem at {} holds {}, computer {} ({} running), its wheels look {}, said: {}", golem.position(),
                 ((IGolemAPI) golem).hands().contents(), id, id < 0 ? 0 : Minds.running(level.getServer(), id),
+                Minecraft.getInstance().level.getEntity(golem.getId()).getData(LunarHead.PACE.get()),
                 id < 0 ? "" : Minds.said(level.getServer(), id).replace("\n", "; "));
     }
 

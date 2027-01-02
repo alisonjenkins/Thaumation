@@ -1,0 +1,26 @@
+# The wheels of a Lunar Mind turn faster while a program runs. The golem at 0 muses, and the one at 2, on the left, has nothing
+# to read. "tell" says which pace has reached the player, and the pictures, a moment apart, are for looking at.
+world lunar-pace new
+cmd gamerule sendCommandFeedback false
+cmd weather clear
+cmd time set 3000
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+cmd gamemode spectator @a
+hud false
+golem 0 -60 0 lunar musing
+golem 2 -60 0 lunar -
+sleep 5
+tell 0 -60 0
+tell 2 -60 0
+look 1.5 -60.4 -1.3 0 20
+sleep 1
+shot one
+sleep 0.2
+shot two
+sleep 0.2
+shot three
+look 0.5 -60.6 -1 0 14
+sleep 0.5
+shot near-one
+sleep 0.2
+shot near-two
