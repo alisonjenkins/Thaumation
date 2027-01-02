@@ -1,0 +1,66 @@
+# Everything that a player sees of making on request, used as a player uses it. For looking at, and it fails if a button does nothing.
+include making-hall.txt
+look 7.5 -58.5 9.5 facing 0 -58.5 0
+sleep 3
+shot 1-hall
+look 3.5 -60 1.5 facing 5.5 -59 0.5
+sleep 1
+shot 2-runed
+look 7.5 -59.5 3.5 facing 9.5 -59.5 5.5
+sleep 1
+shot 3-maker
+look 0.5 -60 3.5 facing 0.5 -59.5 0.5
+use 0 -60 0
+expect screen EddyScreen
+frames 20
+mouse 18 50
+frames 5
+shot 4-heart
+press Only what can be made
+frames 10
+shot 5-only
+# The list is sorted by what there is most of, and none of these is there, so one is found by its name.
+type cake
+frames 10
+mouse 18 50 0
+expect screen AskScreen
+frames 20
+shot 6-one
+press +1
+press +1
+frames 20
+shot 7-three
+press +64
+press +64
+frames 20
+shot 8-too-many
+press −64
+press −64
+press −1
+frames 20
+press So be it
+expect screen JobsScreen
+frames 20
+shot 9-jobs
+sleep 6
+shot a-later
+press Call off
+frames 20
+shot b-called-off
+await 60 jobs 0 -60 0 0
+frames 20
+shot c-none
+close
+close
+use 9 -60 5
+expect screen SpoutScreen
+frames 10
+shot d-at-engine
+close
+use -9 -60 5
+frames 10
+shot e-shown
+mouse 16 60
+frames 5
+shot f-hover
+close

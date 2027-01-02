@@ -2,6 +2,7 @@ package thaumation.engine;
 
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -45,6 +46,15 @@ public enum EngineWork {
             }
         }
         return NONE;
+    }
+
+    /** The recipes that it goes by, in the order in which the game tries them, if they are of our own kinds. */
+    List<? extends RecipeHolder<? extends Recipe<SingleRecipeInput>>> recipes(Level level) {
+        return switch (this) {
+            case PERDITIO -> level.getRecipeManager().getAllRecipesFor(Thaumation.CRUSHING.get());
+            case AQUA -> level.getRecipeManager().getAllRecipesFor(Thaumation.WASHING.get());
+            default -> List.of();
+        };
     }
 
     /** Whether it turns one item into another, without a pattern. */

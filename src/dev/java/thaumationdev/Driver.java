@@ -218,8 +218,14 @@ public final class Driver {
             case "recipes" -> onServer(level -> RecipeLoops.write(level, Minecraft.getInstance().gameDirectory.toPath().resolve("recipes.jsonl")));
             // crash: ends the game at once, without saving, as a power cut does
             case "crash" -> Runtime.getRuntime().halt(1);
-            // x y z, a Mooring that is full of Ordo
-            case "mooring" -> onServer(level -> Callings.mooring(level, Hands.pos(a, 0)));
+            // x y z [runed] [vacuos], a Mooring that is full
+            case "mooring" -> onServer(level -> Callings.mooring(level, Hands.pos(a, 0), List.of(a)));
+            // teach x y z takes gives stock: what a Spout with a Sigil of Making is shown, see Makings.portions
+            case "teach" -> onServer(level -> Makings.teach(level, Hands.pos(a, 0), a[3], a[4], Integer.parseInt(a[5])));
+            // ask x y z item amount
+            case "ask" -> onServer(level -> Makings.ask(level, Hands.pos(a, 0), a[3], Integer.parseInt(a[4])));
+            case "jobs" -> onServer(level -> Makings.jobs(level, Hands.pos(a, 0)));
+            case "learn" -> onServer(level -> Makings.learn(level, Hands.pos(a, 0)));
             // x y z rank phase
             case "become" -> onServer(level -> Callings.become(level, Hands.pos(a, 0), a[3], a[4]));
             case "call" -> onServer(level -> Callings.begin(level, Hands.pos(a, 0)));
@@ -284,6 +290,8 @@ public final class Driver {
                     h.click(Integer.parseInt(a[2]));
                 }
             });
+            // a button of the open screen, by a part of its name
+            case "press" -> hands(h -> h.press(args));
             case "type" -> hands(h -> h.type(args));
             case "book" -> hands(h -> h.book(a[0]));
             case "entry" -> hands(h -> h.entry(a[0]));

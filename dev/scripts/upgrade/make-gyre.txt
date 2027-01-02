@@ -1,0 +1,47 @@
+# A world for dev/upgrade.sh, played by every released version that has Gyres: one awake and steadied, one asleep and one that listens.
+world upgrade-gyre new
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule randomTickSpeed 0
+cmd gamemode creative @a
+cmd clear @a
+cmd tp @a 3.5 -60 6.5 180 15
+cmd setblock 0 -60 0 thaumation:eddy_heart
+jar 0 -61 0 thaumaturge:motus
+cmd setblock 24 -60 0 thaumation:eddy_heart
+cmd setblock -24 -60 0 thaumation:eddy_heart
+mooring 4 -60 0
+mooring -4 -60 0
+mooring 28 -60 0
+store 0 -60 0 minecraft:gold_ingot 9000
+store 0 -60 0 minecraft:emerald 77
+store 24 -60 0 minecraft:diamond 640
+store 24 -60 0 minecraft:bread 31
+store -24 -60 0 minecraft:netherite_ingot 12
+store -24 -60 0 minecraft:redstone 2000
+become 0 -60 0 gyre awake
+become 24 -60 0 gyre asleep
+become -24 -60 0 gyre waiting
+cmd setblock 0 -56 -6 thaumation:stream_ring
+cmd setblock 5 -60 -6 minecraft:chest[facing=west]
+spout 4 -60 -6 east keep 130 minecraft:gold_ingot
+link 0 -60 0 0 -56 -6 4 -60 -6
+cmd give @a thaumation:brass_mooring 2
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:gyre
+sleep 20
+cmd say KEPT
+cmd data get block 0 -60 0
+cmd data get block 24 -60 0
+cmd data get block -24 -60 0
+cmd data get block 4 -60 0
+cmd data get block -4 -60 0
+cmd data get block 28 -60 0
+cmd data get block 4 -60 -6
+cmd data get block 5 -60 -6
+cmd data get entity @p Inventory
+cmd data get entity @p neoforge:attachments
+cmd say END
+sleep 1
+shot 1-old
+leave

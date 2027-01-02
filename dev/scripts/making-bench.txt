@@ -1,0 +1,48 @@
+# What twenty jobs at once cost the server in each tick.
+include making-hall.txt
+cmd gamemode spectator @a
+sleep 30
+ticks none 20
+ask 0 -60 0 minecraft:cake 2
+sleep 0.2
+ask 0 -60 0 minecraft:cake 2
+sleep 0.2
+ask 0 -60 0 minecraft:cake 2
+sleep 0.2
+ask 0 -60 0 minecraft:cake 2
+sleep 0.2
+ask 0 -60 0 minecraft:cake 2
+sleep 0.2
+ask 0 -60 0 minecraft:cake 2
+sleep 0.2
+ask 0 -60 0 minecraft:cake 2
+sleep 0.2
+ask 0 -60 0 minecraft:cake 2
+sleep 0.2
+ask 0 -60 0 minecraft:sugar 16
+sleep 0.2
+ask 0 -60 0 minecraft:sugar 16
+sleep 0.2
+ask 0 -60 0 minecraft:sugar 16
+sleep 0.2
+ask 0 -60 0 minecraft:sugar 16
+sleep 0.2
+ask 0 -60 0 minecraft:sugar 16
+sleep 0.2
+ask 0 -60 0 minecraft:sugar 16
+sleep 0.2
+ask 0 -60 0 minecraft:wheat 27
+sleep 0.2
+ask 0 -60 0 minecraft:wheat 27
+sleep 0.2
+ask 0 -60 0 minecraft:wheat 27
+sleep 0.2
+ask 0 -60 0 minecraft:wheat 27
+sleep 0.2
+ask 0 -60 0 minecraft:wheat 27
+sleep 0.2
+ask 0 -60 0 minecraft:wheat 27
+sleep 0.2
+jobs 0 -60 0
+ticks twenty 20
+jobs 0 -60 0

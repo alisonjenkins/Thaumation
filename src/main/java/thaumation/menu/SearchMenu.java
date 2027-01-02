@@ -52,14 +52,34 @@ public abstract class SearchMenu extends AbstractContainerMenu {
     /** Changes whenever {@link #shown} or {@link #amounts} does. */
     public abstract int shownRevision();
 
+    /** One of each kind that can be made on request, by an id of its own. */
+    public Map<Integer, ItemStack> makeable() {
+        return Map.of();
+    }
+
+    /** Whether it lies somewhere else and has to be sent for. */
+    public final boolean elsewhere(int id) {
+        return id < SearchActionPayload.NO_KIND;
+    }
+
+    protected void sendFor(int id, int amount) {
+    }
+
     public final void act(SearchActionPayload.Action action, int id) {
         if (!ready()) {
             return;
         }
         switch (action) {
-            case TAKE_STACK -> takeToCursor(id, Integer.MAX_VALUE);
-            case TAKE_ONE -> takeToCursor(id, 1);
-            case TAKE_TO_INVENTORY -> takeToInventory(id);
+            case TAKE_STACK, TAKE_TO_INVENTORY, TAKE_ONE -> {
+                int amount = action == SearchActionPayload.Action.TAKE_ONE ? 1 : Integer.MAX_VALUE;
+                if (elsewhere(id)) {
+                    sendFor(id, amount);
+                } else if (action == SearchActionPayload.Action.TAKE_TO_INVENTORY) {
+                    takeToInventory(id, amount);
+                } else {
+                    takeToCursor(id, amount);
+                }
+            }
             case STORE_STACK -> storeCarried(getCarried().getCount());
             case STORE_ONE -> storeCarried(1);
         }
@@ -73,8 +93,8 @@ public abstract class SearchMenu extends AbstractContainerMenu {
     }
 
     /** Finds out what fits before taking, as the rest might not be taken back. */
-    private void takeToInventory(int id) {
-        ItemStack offered = take(id, Integer.MAX_VALUE, true);
+    protected final void takeToInventory(int id, int amount) {
+        ItemStack offered = take(id, amount, true);
         int fits = offered.getCount() - leftOver(offered);
         if (fits > 0) {
             ItemStack taken = take(id, fits, false);

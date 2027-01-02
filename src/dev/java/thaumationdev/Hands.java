@@ -7,11 +7,13 @@ import com.leclowndu93150.thaumaturge.api.research.IResearchStage;
 import com.leclowndu93150.thaumaturge.client.screen.research.EntryDetailScreen;
 import com.leclowndu93150.thaumaturge.client.screen.research.ThaumonomiconBrowserScreen;
 import com.leclowndu93150.thaumaturge.content.research.note.ResearchNoteData;
+import java.util.Comparator;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -97,6 +99,18 @@ final class Hands {
         press.invoke(mc.mouseHandler, mc.getWindow().getWindow(), button, GLFW.GLFW_RELEASE, 0);
     }
 
+    void press(String name) throws ReflectiveOperationException {
+        // "-1" is also part of "-10", so the shortest name that fits is the one that is meant.
+        AbstractWidget button = mc.screen.children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
+                .filter(b -> b.visible && b.active && b.getMessage().getString().contains(name))
+                .min(Comparator.comparingInt(b -> b.getMessage().getString().length()))
+                .orElseThrow(() -> new IllegalStateException("no button " + name + " on " + mc.screen));
+        double scale = mc.getWindow().getGuiScale();
+        mouse("xpos", (button.getX() + button.getWidth() / 2.0) * scale);
+        mouse("ypos", (button.getY() + button.getHeight() / 2.0) * scale);
+        click(0);
+    }
+
     void key(int key) {
         mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), key, 0, GLFW.GLFW_PRESS, 0);
         mc.keyboardHandler.keyPress(mc.getWindow().getWindow(), key, 0, GLFW.GLFW_RELEASE, 0);
@@ -178,6 +192,8 @@ final class Hands {
             case "block" -> BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos(a, 1)).getBlock()).toString();
             // item count
             case "has" -> String.valueOf(player.getInventory().countItem(BuiltInRegistries.ITEM.get(ResourceLocation.parse(a[1]))));
+            // x y z count: how much the storm there is having made
+            case "jobs" -> String.valueOf(Makings.count(mc.getSingleplayerServer().overworld(), pos(a, 1)));
             // x y z true|false
             case "same" -> String.valueOf(Breezes.same(level, pos(a, 1)));
             // x y z item
@@ -196,7 +212,7 @@ final class Hands {
             default -> throw new IllegalArgumentException("unknown expectation " + a[0]);
         };
         int described = switch (a[0]) {
-            case "storm", "limits", "block", "pedestal", "same" -> 4;
+            case "storm", "limits", "block", "pedestal", "same", "jobs" -> 4;
             case "has", "research" -> 2;
             default -> 1;
         };

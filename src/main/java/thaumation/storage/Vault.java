@@ -14,6 +14,8 @@ import java.util.function.Supplier;
  *
  * <p>Amounts on their way in or out are away: not here to be taken, but their room is kept, so
  * they can always come back.
+ *
+ * <p>Promised amounts are here, but only whoever set them aside can take them.
  */
 public final class Vault<K> {
     public record Limits(int kinds, long items) {
@@ -56,6 +58,7 @@ public final class Vault<K> {
     private final Map<Integer, Entry<K>> added = new LinkedHashMap<>();
     private final List<Integer> removed = new ArrayList<>();
     private final Map<K, Long> away = new HashMap<>();
+    private final Map<K, Long> promised = new HashMap<>();
     private long total;
     private long awayTotal;
     private int kindsRevision;
@@ -199,14 +202,60 @@ public final class Vault<K> {
         restore(key, amount);
     }
 
-    /** Returns how many were (or would be) taken; none if that kind has gone. */
+    /** How many are promised to somebody. */
+    public long promised(K key) {
+        return promised.getOrDefault(key, 0L);
+    }
+
+    /** How many are here and promised to nobody. */
+    public long free(K key) {
+        Entry<K> e = byKey.get(key);
+        return e == null ? 0 : e.count - promised(key);
+    }
+
+    /** Sets some aside. Returns how many. */
+    public long promise(K key, long amount) {
+        long kept = Math.max(0, Math.min(amount, free(key)));
+        if (kept > 0) {
+            revision++;
+            promised.merge(key, kept, Long::sum);
+        }
+        return kept;
+    }
+
+    /** They are free for anybody again. Throws if they were not promised. */
+    public void release(K key, long amount) {
+        if (amount <= 0) {
+            return;
+        }
+        long left = promised(key) - amount;
+        if (left < 0) {
+            throw new IllegalStateException(amount + " of " + key + " released, but only " + (left + amount) + " promised");
+        }
+        revision++;
+        if (left == 0) {
+            promised.remove(key);
+        } else {
+            promised.put(key, left);
+        }
+    }
+
+    /** Takes some that were promised, and that may yet come back. */
+    public void sendPromised(K key, long amount) {
+        release(key, amount);
+        if (send(byKey.get(key).id, amount) != amount) {
+            throw new IllegalStateException(amount + " of " + key + " were promised and are not here");
+        }
+    }
+
+    /** Returns how many were (or would be) taken; none if that kind has gone or is promised. */
     public long extract(int id, long amount, boolean simulate) {
         Entry<K> e = byId.get(id);
         if (e == null || amount <= 0) {
             return 0;
         }
-        long taken = Math.min(amount, e.count);
-        if (!simulate) {
+        long taken = Math.min(amount, free(e.key));
+        if (!simulate && taken > 0) {
             revision++;
             e.count -= taken;
             if (e.count == 0) {
@@ -232,6 +281,7 @@ public final class Vault<K> {
         byId.clear();
         byKey.clear();
         away.clear();
+        promised.clear();
         total = 0;
         awayTotal = 0;
     }

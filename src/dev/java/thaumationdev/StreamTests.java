@@ -39,6 +39,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -590,7 +591,7 @@ public final class StreamTests {
         BlockPos chest = n.chest(12, 0, 0);
         BlockPos spout = n.reach(chest.west(), Direction.EAST, Sigil.WELCOME, item(Items.COBBLESTONE));
         n.when(() -> n.storm().streams().traffic().size() >= 2, () -> {
-            h.setBlock(spout, Blocks.AIR);
+            n.breakSpout(spout);
             h.succeedWhen(() -> equal(h, 640L, n.stored(Items.COBBLESTONE) + n.in(chest, Items.COBBLESTONE)));
         });
     }
@@ -662,7 +663,7 @@ public final class StreamTests {
                     BlockPos ring = rings[random.nextInt(rings.length)];
                     h.setBlock(ring, h.getBlockState(ring).isAir() ? Thaumation.STREAM_RING.get() : Blocks.AIR);
                 }
-                case 1 -> h.setBlock(ends[random.nextInt(ends.length)], Blocks.AIR);
+                case 1 -> n.breakSpout(ends[random.nextInt(ends.length)]);
                 case 2 -> spouts.get(random.nextInt(spouts.size())).run();
                 case 3 -> MooringTests.reload(h, n.heart);
                 case 4 -> n.packAndPlace();
@@ -699,9 +700,23 @@ public final class StreamTests {
         final BlockPos heart;
         ServerPlayer player;
 
+        private record Waiting(BooleanSupplier ready, Runnable then) {
+        }
+
+        /** Our own list, as the game's cannot be added to from within. */
+        private final List<Waiting> waiting = new ArrayList<>();
+
         Net(GameTestHelper h, BlockPos heart) {
             this.h = h;
             this.heart = heart;
+            h.onEachTick(() -> {
+                for (Waiting w : List.copyOf(waiting)) {
+                    if (w.ready.getAsBoolean()) {
+                        waiting.remove(w);
+                        w.then.run();
+                    }
+                }
+            });
             h.setBlock(heart, Thaumation.EDDY_HEART.get());
             afresh();
         }
@@ -757,9 +772,19 @@ public final class StreamTests {
             player.gameMode.useItemOn(player, h.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
         }
 
+        /** Breaks the Spout there, if there is one. Its Sigil falls out once, and is picked up, so that it does not lie in the way of another test. */
+        void breakSpout(BlockPos at) {
+            Sigil sigil = h.getLevel().getBlockEntity(h.absolutePos(at)) instanceof SpoutBlockEntity spout ? spout.sigil() : null;
+            h.setBlock(at, Blocks.AIR);
+            List<ItemEntity> drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(h.absolutePos(at)).inflate(0.5),
+                    drop -> drop.isAlive() && drop.getItem().getItem() instanceof SigilItem);
+            equal(h, sigil == null ? List.of() : List.of(SigilItem.of(sigil)), drops.stream().map(drop -> drop.getItem().getItem()).toList());
+            drops.forEach(ItemEntity::discard);
+        }
+
         /** Puts a Spout there, with its Sigil. */
         SpoutBlockEntity set(BlockPos at, Direction facing, Sigil sigil, Choice... choices) {
-            h.setBlock(at, Blocks.AIR);
+            breakSpout(at);
             h.setBlock(at, Thaumation.SPOUT.get().defaultBlockState().setValue(SpoutBlock.FACING, facing));
             SpoutBlockEntity spout = spoutAt(at);
             spout.setSigil(player, sigil);
@@ -849,13 +874,7 @@ public final class StreamTests {
         }
 
         void when(BooleanSupplier ready, Runnable then) {
-            boolean[] done = new boolean[1];
-            h.onEachTick(() -> {
-                if (!done[0] && ready.getAsBoolean()) {
-                    done[0] = true;
-                    then.run();
-                }
-            });
+            waiting.add(new Waiting(ready, then));
         }
     }
 }

@@ -5,6 +5,7 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.client.AspectRendering;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -16,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import org.anti_ad.mc.ipn.api.IPNPlayerSideOnly;
 import thaumation.Thaumation;
 import thaumation.stream.Choice;
+import thaumation.stream.Portion;
 import thaumation.stream.Sigil;
 import thaumation.stream.SigilItem;
 import thaumation.stream.SpoutBlockEntity;
@@ -46,7 +48,15 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
     private static final int WELLS_U = 0;
     private static final int WELLS_V = 220;
 
+    /** For the Sigil of Making, which needs a row of its own for the buttons. */
+    private static final int MAKE_STEP_Y = 108;
+    private static final int STOCK_X = 76;
+    private static final int STOCK_WIDTH = 46;
+    private static final int SELECTED = 0xFF2A9AA4;
+
     private final List<Button> steps = new ArrayList<>();
+    /** The number that the buttons change, by its place among {@link SpoutMenu#NUMBERS}. */
+    private int selected = SpoutMenu.STOCK;
 
     public SpoutScreen(SpoutMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -60,8 +70,9 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
         steps.clear();
         for (int i = 0; i < SpoutMenu.STEPS.length; i++) {
             int step = SpoutMenu.STEPS[i];
-            int button = SpoutMenu.FIRST_STEP + i;
-            steps.add(addRenderableWidget(Button.builder(Component.literal(step > 0 ? "+" + step : "\u2212" + -step), pressed -> press(button))
+            int place = i;
+            steps.add(addRenderableWidget(Button.builder(Component.literal(step > 0 ? "+" + step : "\u2212" + -step), pressed -> press(makes()
+                            ? SpoutMenu.FIRST_NUMBER + selected * SpoutMenu.STEPS.length + place : SpoutMenu.FIRST_STEP + place))
                     .bounds(leftPos + STEP_X[i], topPos + LOWER_Y, STEP_WIDTH, STEP_HEIGHT).build()));
         }
         showSteps();
@@ -74,15 +85,38 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
     }
 
     private void showSteps() {
-        steps.forEach(step -> step.visible = keeps());
+        if (selected != SpoutMenu.STOCK && portion(selected) == null) {
+            selected = SpoutMenu.STOCK;
+        }
+        steps.forEach(step -> {
+            step.visible = keeps() || makes();
+            step.setY(topPos + (makes() ? MAKE_STEP_Y : LOWER_Y));
+        });
     }
 
     private boolean keeps() {
         return menu.spout() != null && menu.spout().sigil() == Sigil.KEEP;
     }
 
+    private boolean makes() {
+        return menu.spout() != null && menu.spout().sigil() == Sigil.MAKE;
+    }
+
+    /** An Engine needs no showing. */
+    private boolean atEngine() {
+        return menu.spout().engine() != null;
+    }
+
+    @Nullable
+    private Portion portion(int number) {
+        SpoutBlockEntity spout = menu.spout();
+        int gives = number - SpoutBlockEntity.MAX_TAKES;
+        return spout == null || number >= SpoutMenu.STOCK ? null : gives < 0 ? number < spout.takes().size() ? spout.takes().get(number) : null
+                : gives < spout.gives().size() ? spout.gives().get(gives) : null;
+    }
+
     private int named() {
-        return keeps() ? 1 : SpoutBlockEntity.MAX_CHOICES;
+        return makes() ? atEngine() ? 0 : SpoutBlockEntity.MAX_TAKES : keeps() ? 1 : SpoutBlockEntity.MAX_CHOICES;
     }
 
     private void press(int button) {
@@ -95,8 +129,14 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
                 ? Math.clamp((int) (x - leftPos - SpoutMenu.LEFT) / SpoutMenu.CELL, 0, cells - 1) : -1;
     }
 
+    /** Which of the numbers a button that names an item stands for, or -1. */
+    private static int number(int button) {
+        return button < 0 ? -1 : button < SpoutBlockEntity.MAX_TAKES ? button
+                : button >= SpoutMenu.FIRST_GIVES ? button - SpoutMenu.FIRST_GIVES + SpoutBlockEntity.MAX_TAKES : -1;
+    }
+
     private List<Holder<IAspect>> aspects() {
-        return keeps() ? List.of() : SpoutMenu.aspectsOf(menu.getCarried());
+        return keeps() || makes() ? List.of() : SpoutMenu.aspectsOf(menu.getCarried());
     }
 
     /** What a click there would press, or -1. */
@@ -104,9 +144,13 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
         if (isHovering(SpoutMenu.LEFT, SIGIL_Y, 16, 16, x, y)) {
             return SpoutMenu.SIGIL;
         }
-        int cell = cell(NAMED_Y, named(), x, y);
+        int cell = named() == 0 ? -1 : cell(NAMED_Y, named(), x, y);
         if (cell >= 0) {
             return cell;
+        }
+        if (makes()) {
+            int gives = cell(LOWER_Y, SpoutBlockEntity.MAX_GIVES, x, y);
+            return gives < 0 ? -1 : SpoutMenu.FIRST_GIVES + gives;
         }
         int aspect = keeps() ? -1 : cell(LOWER_Y, SpoutMenu.ASPECTS, x, y);
         return aspect >= 0 && aspect < aspects().size() ? SpoutMenu.FIRST_ASPECT + aspect : -1;
@@ -115,6 +159,17 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
     @Override
     public boolean mouseClicked(double x, double y, int button) {
         int pressed = button(x, y);
+        if (makes() && pressed != SpoutMenu.SIGIL && menu.getCarried().isEmpty()) {
+            if (isHovering(STOCK_X, LOWER_Y - 1, STOCK_WIDTH, SpoutMenu.CELL, x, y)) {
+                selected = SpoutMenu.STOCK;
+                return true;
+            }
+            int number = number(pressed);
+            if (number >= 0) {
+                selected = portion(number) == null ? selected : number;
+                return true;
+            }
+        }
         if (pressed >= 0) {
             press(pressed);
             return true;
@@ -131,7 +186,9 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
             return;
         }
         int button = button(mouseX, mouseY);
-        if (button >= SpoutMenu.FIRST_ASPECT) {
+        if (makes() && button != SpoutMenu.SIGIL) {
+            renderMakingHint(graphics, button, mouseX, mouseY);
+        } else if (button >= SpoutMenu.FIRST_ASPECT) {
             graphics.renderTooltip(font, AspectComponents.name(aspects().get(button - SpoutMenu.FIRST_ASPECT)), mouseX, mouseY);
         } else if (!menu.getCarried().isEmpty()) {
             return;
@@ -155,6 +212,21 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
         }
     }
 
+    private void renderMakingHint(GuiGraphics graphics, int button, int mouseX, int mouseY) {
+        if (!menu.getCarried().isEmpty()) {
+            return;
+        }
+        int number = number(button);
+        Portion portion = portion(number < 0 ? SpoutMenu.STOCK : number);
+        if (portion != null) {
+            graphics.renderTooltip(font, portion.item().toStack(1), mouseX, mouseY);
+        } else if (number >= 0) {
+            hint(graphics, number < SpoutBlockEntity.MAX_TAKES ? "takes" : atEngine() ? "stocks" : "gives", mouseX, mouseY);
+        } else if (isHovering(STOCK_X, LOWER_Y - 1, STOCK_WIDTH, SpoutMenu.CELL, mouseX, mouseY)) {
+            hint(graphics, "stock", mouseX, mouseY);
+        }
+    }
+
     private void hint(GuiGraphics graphics, String key, int mouseX, int mouseY) {
         graphics.renderTooltip(font, font.split(Component.translatable("screen.thaumation.spout." + key + ".hint"), 160), mouseX, mouseY);
     }
@@ -167,6 +239,10 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
             return;
         }
         int x = leftPos + SpoutMenu.LEFT;
+        if (makes()) {
+            renderMaking(graphics, x, mouseX, mouseY);
+            return;
+        }
         graphics.blit(TEXTURE, x - 1, topPos + NAMED_Y - 1, WELLS_U, WELLS_V, named() * SpoutMenu.CELL, SpoutMenu.CELL);
         if (spout.sigil() != null) {
             graphics.renderFakeItem(new ItemStack(SigilItem.of(spout.sigil())), x, topPos + SIGIL_Y);
@@ -196,6 +272,58 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
         }
     }
 
+    private void renderMaking(GuiGraphics graphics, int x, int mouseX, int mouseY) {
+        graphics.renderFakeItem(new ItemStack(SigilItem.of(Sigil.MAKE)), x, topPos + SIGIL_Y);
+        if (named() > 0) {
+            graphics.blit(TEXTURE, x - 1, topPos + NAMED_Y - 1, WELLS_U, WELLS_V, ROW, SpoutMenu.CELL);
+        }
+        graphics.blit(TEXTURE, x - 1, topPos + LOWER_Y - 1, WELLS_U, WELLS_V, SpoutBlockEntity.MAX_GIVES * SpoutMenu.CELL, SpoutMenu.CELL);
+        int hovered = button(mouseX, mouseY);
+        for (int number = atEngine() ? SpoutBlockEntity.MAX_TAKES : 0; number < SpoutMenu.STOCK; number++) {
+            boolean goesIn = number < SpoutBlockEntity.MAX_TAKES;
+            int cellX = x + (goesIn ? number : number - SpoutBlockEntity.MAX_TAKES) * SpoutMenu.CELL;
+            int cellY = topPos + (goesIn ? NAMED_Y : LOWER_Y);
+            Portion portion = portion(number);
+            if (portion != null) {
+                ItemStack stack = portion.item().toStack(1);
+                graphics.renderFakeItem(stack, cellX, cellY);
+                graphics.renderItemDecorations(font, stack, cellX, cellY, portion.count() == 1 ? "" : Integer.toString(portion.count()));
+            }
+            if (number == selected) {
+                graphics.renderOutline(cellX - 1, cellY - 1, SpoutMenu.CELL, SpoutMenu.CELL, SELECTED);
+            }
+            if (number == number(hovered)) {
+                highlight(graphics, cellX, cellY);
+            }
+        }
+        if (hovered == SpoutMenu.SIGIL) {
+            highlight(graphics, x, topPos + SIGIL_Y);
+        }
+        int stockX = leftPos + STOCK_X;
+        graphics.fill(stockX, topPos + LOWER_Y - 1, stockX + STOCK_WIDTH, topPos + LOWER_Y + SpoutMenu.CELL - 1, 0xFFC4AC80);
+        graphics.renderOutline(stockX, topPos + LOWER_Y - 1, STOCK_WIDTH, SpoutMenu.CELL, selected == SpoutMenu.STOCK ? SELECTED : 0xFF5C442E);
+        String stock = Integer.toString(menu.spout().stock());
+        graphics.drawString(font, stock, stockX + (STOCK_WIDTH - font.width(stock)) / 2, topPos + LOWER_Y + 4, TEXT, false);
+    }
+
+    /** What keeps it stands in the place of the Sigil's word, as there is no room below. */
+    private void renderMakingLabels(GuiGraphics graphics, SpoutBlockEntity spout) {
+        Wait wait = spout.waitsFor();
+        Component word = wait == Wait.NOTHING ? Component.translatable("tooltip.thaumation.sigil_make") : wait.message();
+        int width = imageWidth - SIGIL_TEXT_X - SpoutMenu.LEFT;
+        graphics.drawWordWrap(font, word, SIGIL_TEXT_X, SIGIL_Y + (16 - font.wordWrapHeight(word, width)) / 2, width, wait.calls() ? TEXT_TROUBLE : TEXT);
+        if (atEngine()) {
+            graphics.drawWordWrap(font, Component.translatable("screen.thaumation.spout.learns"), 8, NAMED_TEXT_Y, TEXT_WIDTH, TEXT);
+        } else {
+            graphics.drawString(font, Component.translatable("screen.thaumation.spout.takes"), 8, NAMED_TEXT_Y, TEXT, false);
+        }
+        graphics.drawString(font, Component.translatable(atEngine() ? "screen.thaumation.spout.stocks" : "screen.thaumation.spout.gives"), 8, LOWER_TEXT_Y, TEXT, false);
+        graphics.drawString(font, Component.translatable("screen.thaumation.spout.stock"), STOCK_X, LOWER_TEXT_Y, TEXT, false);
+        Portion portion = portion(selected);
+        String count = Integer.toString(portion == null ? spout.stock() : portion.count());
+        graphics.drawString(font, count, COUNT_X - font.width(count) / 2, MAKE_STEP_Y + 4, TEXT, false);
+    }
+
     private static void highlight(GuiGraphics graphics, int x, int y) {
         graphics.fill(x, y, x + 16, y + 16, ABOVE_ITEMS, HOVER);
     }
@@ -205,6 +333,10 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
         graphics.drawString(font, title, 8, 7, TEXT, false);
         SpoutBlockEntity spout = menu.spout();
         if (spout == null) {
+            return;
+        }
+        if (makes()) {
+            renderMakingLabels(graphics, spout);
             return;
         }
         Component word = spout.sigil() == null ? Wait.NO_SIGIL.message()
@@ -223,6 +355,8 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
             graphics.drawWordWrap(font, wait.message(), 8, STATE_Y, TEXT_WIDTH, wait.calls() ? TEXT_TROUBLE : TEXT);
         } else if (spout.sigil() == Sigil.DRAW && spout.choices().isEmpty()) {
             graphics.drawWordWrap(font, Component.translatable("screen.thaumation.spout.draws_all"), 8, STATE_Y, TEXT_WIDTH, TEXT);
+        } else if (spout.sigil() == Sigil.OFFER && spout.choices().isEmpty()) {
+            graphics.drawWordWrap(font, Component.translatable("screen.thaumation.spout.offers_all"), 8, STATE_Y, TEXT_WIDTH, TEXT);
         }
     }
 }

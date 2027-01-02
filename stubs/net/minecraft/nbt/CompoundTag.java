@@ -9,6 +9,7 @@ public class CompoundTag implements net.minecraft.nbt.Tag {
     public double getDouble(java.lang.String a0) { throw new AssertionError(); }
     public int getInt(java.lang.String a0) { throw new AssertionError(); }
     public java.lang.String getString(java.lang.String a0) { throw new AssertionError(); }
+    public java.util.Set<java.lang.String> getAllKeys() { throw new AssertionError(); }
     public java.util.UUID getUUID(java.lang.String a0) { throw new AssertionError(); }
     public long getLong(java.lang.String a0) { throw new AssertionError(); }
     public long[] getLongArray(java.lang.String a0) { throw new AssertionError(); }

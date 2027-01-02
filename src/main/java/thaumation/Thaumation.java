@@ -40,6 +40,7 @@ import thaumation.block.EddyHeartBlock;
 import thaumation.block.EddyHeartBlockEntity;
 import thaumation.block.EddyHeartItem;
 import thaumation.block.EssentiaEngineBlock;
+import thaumation.block.RunedMooringBlock;
 import thaumation.block.Seed;
 import thaumation.block.StormSync;
 import thaumation.block.TetheredBlock;
@@ -97,6 +98,10 @@ public final class Thaumation {
             BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3, BLAST_PROOF).pushReaction(PushReaction.BLOCK).sound(SoundType.COPPER).noOcclusion()
                     .lightLevel(state -> 2 * state.getValue(BrassMooringBlock.LEVEL)));
     public static final DeferredItem<BlockItem> BRASS_MOORING_ITEM = ITEMS.registerSimpleBlockItem(BRASS_MOORING);
+    public static final DeferredBlock<RunedMooringBlock> RUNED_MOORING = BLOCKS.registerBlock("runed_mooring", RunedMooringBlock::new,
+            BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3, BLAST_PROOF).pushReaction(PushReaction.BLOCK).sound(SoundType.COPPER).noOcclusion()
+                    .lightLevel(state -> 2 * state.getValue(BrassMooringBlock.LEVEL)));
+    public static final DeferredItem<BlockItem> RUNED_MOORING_ITEM = ITEMS.registerSimpleBlockItem(RUNED_MOORING);
     public static final DeferredBlock<EssentiaEngineBlock> ESSENTIA_ENGINE = BLOCKS.registerBlock("essentia_engine", EssentiaEngineBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3, BLAST_PROOF).pushReaction(PushReaction.BLOCK).sound(SoundType.COPPER).noOcclusion().randomTicks());
     public static final DeferredItem<BlockItem> ESSENTIA_ENGINE_ITEM = ITEMS.registerSimpleBlockItem(ESSENTIA_ENGINE);
@@ -112,10 +117,12 @@ public final class Thaumation {
     public static final DeferredItem<SigilItem> SIGIL_DRAW = sigil("sigil_draw", Sigil.DRAW);
     public static final DeferredItem<SigilItem> SIGIL_KEEP = sigil("sigil_keep", Sigil.KEEP);
     public static final DeferredItem<SigilItem> SIGIL_WELCOME = sigil("sigil_welcome", Sigil.WELCOME);
+    public static final DeferredItem<SigilItem> SIGIL_OFFER = sigil("sigil_offer", Sigil.OFFER);
+    public static final DeferredItem<SigilItem> SIGIL_MAKE = sigil("sigil_make", Sigil.MAKE);
     public static final Supplier<BlockEntityType<EddyHeartBlockEntity>> EDDY_HEART_ENTITY = ENTITIES.register("eddy_heart",
             () -> BlockEntityType.Builder.of(EddyHeartBlockEntity::new, EDDY_HEART.get()).build(null));
     public static final Supplier<BlockEntityType<BrassMooringBlockEntity>> BRASS_MOORING_ENTITY = ENTITIES.register("brass_mooring",
-            () -> BlockEntityType.Builder.of(BrassMooringBlockEntity::new, BRASS_MOORING.get()).build(null));
+            () -> BlockEntityType.Builder.of(BrassMooringBlockEntity::new, BRASS_MOORING.get(), RUNED_MOORING.get()).build(null));
     public static final Supplier<BlockEntityType<EssentiaEngineBlockEntity>> ESSENTIA_ENGINE_ENTITY = ENTITIES.register("essentia_engine",
             () -> BlockEntityType.Builder.of(EssentiaEngineBlockEntity::new, ESSENTIA_ENGINE.get()).build(null));
     public static final Supplier<BlockEntityType<ZephyrBlockEntity>> ZEPHYR_ENTITY = ENTITIES.register("zephyr",
@@ -188,6 +195,7 @@ public final class Thaumation {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(EDDY_HEART_ITEM);
             event.accept(BRASS_MOORING_ITEM);
+            event.accept(RUNED_MOORING_ITEM);
             event.accept(ESSENTIA_ENGINE_ITEM);
             event.accept(ZEPHYR_ITEM);
             event.accept(STREAM_RING_ITEM);
@@ -195,6 +203,8 @@ public final class Thaumation {
             event.accept(SIGIL_DRAW);
             event.accept(SIGIL_KEEP);
             event.accept(SIGIL_WELCOME);
+            event.accept(SIGIL_OFFER);
+            event.accept(SIGIL_MAKE);
         }
     }
 }

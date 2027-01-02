@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "essence=none,level=0": {
+      "model": "thaumation:block/runed_mooring"
+    },
+    "essence=none,level=1": {
+      "model": "thaumation:block/runed_mooring"
+    },
+    "essence=none,level=2": {
+      "model": "thaumation:block/runed_mooring"
+    },
+    "essence=none,level=3": {
+      "model": "thaumation:block/runed_mooring"
+    },
+    "essence=none,level=4": {
+      "model": "thaumation:block/runed_mooring"
+    },
+    "essence=ordo,level=0": {
+      "model": "thaumation:block/runed_mooring"
+    },
+    "essence=ordo,level=1": {
+      "model": "thaumation:block/runed_mooring_ordo_1"
+    },
+    "essence=ordo,level=2": {
+      "model": "thaumation:block/runed_mooring_ordo_2"
+    },
+    "essence=ordo,level=3": {
+      "model": "thaumation:block/runed_mooring_ordo_3"
+    },
+    "essence=ordo,level=4": {
+      "model": "thaumation:block/runed_mooring_ordo_4"
+    },
+    "essence=vacuos,level=0": {
+      "model": "thaumation:block/runed_mooring"
+    },
+    "essence=vacuos,level=1": {
+      "model": "thaumation:block/runed_mooring_vacuos_1"
+    },
+    "essence=vacuos,level=2": {
+      "model": "thaumation:block/runed_mooring_vacuos_2"
+    },
+    "essence=vacuos,level=3": {
+      "model": "thaumation:block/runed_mooring_vacuos_3"
+    },
+    "essence=vacuos,level=4": {
+      "model": "thaumation:block/runed_mooring_vacuos_4"
+    }
+  }
+}

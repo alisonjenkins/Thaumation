@@ -30,6 +30,12 @@ public final class SpoutMenu extends AbstractContainerMenu {
     /** From here on, the aspects of the cursor's item, the strongest first. */
     public static final int FIRST_ASPECT = SIGIL + 1;
     public static final int ASPECTS = 9;
+    /** For the Sigil of Making: what comes out. Buttons 0 to 8 name what goes in. */
+    public static final int FIRST_GIVES = FIRST_ASPECT + ASPECTS;
+    /** From here on, a row of {@link #STEPS} for each of the {@link #NUMBERS}: what goes in, what comes out, and what to have in stock. */
+    public static final int FIRST_NUMBER = FIRST_GIVES + SpoutBlockEntity.MAX_GIVES;
+    public static final int STOCK = SpoutBlockEntity.MAX_TAKES + SpoutBlockEntity.MAX_GIVES;
+    public static final int NUMBERS = STOCK + 1;
 
     private static final int COLUMNS = 9;
 
@@ -56,6 +62,9 @@ public final class SpoutMenu extends AbstractContainerMenu {
         if (spout == null || !(player instanceof ServerPlayer toucher) || button < 0) {
             return false;
         }
+        if (spout.sigil() == Sigil.MAKE && button != SIGIL) {
+            return teach(toucher, button);
+        }
         if (button < FIRST_STEP) {
             name(toucher, button);
         } else if (button < SIGIL) {
@@ -70,6 +79,63 @@ public final class SpoutMenu extends AbstractContainerMenu {
             add(toucher, spout.choices().size(), Choice.of(aspects.get(button - FIRST_ASPECT)));
         }
         return true;
+    }
+
+    private boolean teach(ServerPlayer player, int button) {
+        List<Portion> takes = new ArrayList<>(spout.takes());
+        List<Portion> gives = new ArrayList<>(spout.gives());
+        int stock = spout.stock();
+        if (button < SpoutBlockEntity.MAX_TAKES) {
+            put(takes, button);
+        } else if (button >= FIRST_GIVES && button < FIRST_NUMBER) {
+            put(gives, button - FIRST_GIVES);
+        } else if (button >= FIRST_NUMBER && button < FIRST_NUMBER + NUMBERS * STEPS.length) {
+            int number = (button - FIRST_NUMBER) / STEPS.length;
+            int step = STEPS[(button - FIRST_NUMBER) % STEPS.length];
+            if (number == STOCK) {
+                stock = Math.clamp(stock + step, 0, SpoutBlockEntity.MAX_AMOUNT);
+            } else if (number < SpoutBlockEntity.MAX_TAKES) {
+                count(takes, number, step);
+            } else {
+                count(gives, number - SpoutBlockEntity.MAX_TAKES, step);
+            }
+        } else {
+            return false;
+        }
+        spout.setMaking(player, takes, gives, stock);
+        return true;
+    }
+
+    /** As many as the cursor holds. An item stands in a row once. */
+    private void put(List<Portion> row, int cell) {
+        if (getCarried().isEmpty()) {
+            return;
+        }
+        Portion portion = new Portion(ItemKey.of(getCarried()), getCarried().getCount());
+        int there = -1;
+        for (int i = 0; i < row.size(); i++) {
+            there = row.get(i).item().equals(portion.item()) ? i : there;
+        }
+        if (there >= 0) {
+            row.set(there, portion);
+        } else if (cell < row.size()) {
+            row.set(cell, portion);
+        } else {
+            row.add(portion);
+        }
+    }
+
+    /** One that goes below 1 is gone. */
+    private static void count(List<Portion> row, int cell, int step) {
+        if (cell < row.size()) {
+            Portion portion = row.get(cell);
+            int count = Math.min(portion.count() + step, SpoutBlockEntity.MAX_PORTION);
+            if (count < 1) {
+                row.remove(cell);
+            } else {
+                row.set(cell, new Portion(portion.item(), count));
+            }
+        }
     }
 
     private void name(ServerPlayer player, int cell) {

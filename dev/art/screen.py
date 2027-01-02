@@ -108,7 +108,13 @@ def spout():
     screen.save("spout")
 
 
+def making():
+    screen = Screen("making", 248, 220)
+    screen.save("making")
+
+
 eddy_heart()
 essentia_engine()
 zephyr()
 spout()
+making()

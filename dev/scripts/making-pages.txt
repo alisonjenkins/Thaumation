@@ -1,0 +1,61 @@
+# The pages on Runed Moorings and the greater Sigils as the book shows them, before and after they are learnt. For reading.
+world makingpages new
+cmd gamemode creative @a
+cmd thaumaturge research @a grant thaumaturge:unlock_artifice
+cmd thaumaturge research @a grant thaumaturge:hungry_chest
+cmd thaumaturge research @a grant thaumaturge:warded_jars
+cmd thaumaturge research @a grant thaumaturge:tubes
+cmd thaumaturge research @a grant thaumaturge:infusion
+cmd thaumaturge research @a grant thaumaturge:metallurgy
+cmd thaumaturge research @a grant thaumaturge:unlock_eldritch
+cmd thaumaturge research @a grant thaumaturge:base_eldritch
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:base_thaumation
+cmd thaumaturge research @a grant thaumation:eddy_heart
+cmd thaumaturge research @a grant thaumation:brass_mooring
+cmd thaumaturge research @a grant thaumation:essentia_engine
+cmd thaumaturge research @a grant thaumation:streams
+cmd thaumaturge research @a grant thaumation:spouts
+cmd thaumaturge research @a grant thaumation:the_calling
+cmd thaumaturge research @a grant thaumation:gyre
+sleep 1
+entry thaumation:runed_moorings
+sleep 1
+shot 1-runed_moorings-before-1
+key 262
+shot 2-runed_moorings-before-2
+close
+cmd thaumaturge research @a grant thaumation:runed_moorings
+sleep 1
+entry thaumation:runed_moorings
+sleep 1
+shot 3-runed_moorings-after-1
+key 262
+shot 4-runed_moorings-after-2
+key 262
+shot 5-runed_moorings-after-3
+key 262
+shot 6-runed_moorings-after-4
+close
+entry thaumation:greater_sigils
+sleep 1
+shot 7-greater_sigils-before-1
+key 262
+shot 8-greater_sigils-before-2
+close
+cmd thaumaturge research @a grant thaumation:greater_sigils
+sleep 1
+entry thaumation:greater_sigils
+sleep 1
+shot 9-greater_sigils-after-1
+key 262
+shot a-greater_sigils-after-2
+key 262
+shot b-greater_sigils-after-3
+key 262
+shot c-greater_sigils-after-4
+close
+book thaumation:thaumation
+sleep 1
+shot d-tab
+close

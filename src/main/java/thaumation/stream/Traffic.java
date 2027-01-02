@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.TreeMap;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 
 /**
@@ -19,8 +20,10 @@ public final class Traffic<K, P> {
      * @param from   how far from the root it was at the time {@code left}
      * @param speed  distance per tick
      * @param due    when to look whether it can arrive
+     * @param errand whose it is, or 0 if nobody waits for it
      */
-    public record Journey<K, P>(int id, K item, int count, Web.Way<P> way, P target, boolean home, double from, double speed, long left, long due) {
+    public record Journey<K, P>(int id, K item, int count, Web.Way<P> way, P target, boolean home, double from, double speed, long left, long due,
+            int errand) {
         public double at(long now) {
             double gone = Math.max(0, now - left) * speed;
             return home ? Math.max(0, from - gone) : Math.min(way.length(), from + gone);
@@ -47,16 +50,28 @@ public final class Traffic<K, P> {
     }
 
     public Journey<K, P> send(K item, int count, Web.Way<P> way, P target, double speed, long now) {
-        return set(nextId++, item, count, way, target, false, 0, speed, now);
+        return send(item, count, way, target, speed, now, 0);
+    }
+
+    public Journey<K, P> send(K item, int count, Web.Way<P> way, P target, double speed, long now, int errand) {
+        return set(nextId++, item, count, way, target, false, 0, speed, now, errand);
     }
 
     public Journey<K, P> fetch(K item, int count, Web.Way<P> way, P target, double speed, long now) {
-        return set(nextId++, item, count, way, target, true, way.length(), speed, now);
+        return fetch(item, count, way, target, speed, now, 0);
+    }
+
+    public Journey<K, P> fetch(K item, int count, Web.Way<P> way, P target, double speed, long now, int errand) {
+        return set(nextId++, item, count, way, target, true, way.length(), speed, now, errand);
     }
 
     /** Puts back a journey that was under way, {@code at} so far from the root. */
     public Journey<K, P> resume(K item, int count, Web.Way<P> way, P target, boolean home, double at, double speed, long now) {
-        return set(nextId++, item, count, way, target, home, Math.clamp(at, 0, way.length()), speed, now);
+        return resume(item, count, way, target, home, at, speed, now, 0);
+    }
+
+    public Journey<K, P> resume(K item, int count, Web.Way<P> way, P target, boolean home, double at, double speed, long now, int errand) {
+        return set(nextId++, item, count, way, target, home, Math.clamp(at, 0, way.length()), speed, now, errand);
     }
 
     /** Takes out the next journey that is over, or returns null. */
@@ -67,14 +82,23 @@ public final class Traffic<K, P> {
 
     /** Sends {@code count} of what {@link #arrived} gave back to the root. */
     public void turn(Journey<K, P> j, int count, long now) {
-        set(j.id, j.item, count, j.way, j.target, true, j.at(now), j.speed, now);
+        set(j.id, j.item, count, j.way, j.target, true, j.at(now), j.speed, now, j.errand);
     }
 
     /** Turns round everything that has still to pass from {@code a} to {@code b}, in either order, on its way out. */
     public void cut(P a, P b, long now) {
+        turnBack(j -> stillPasses(j, a, b, now), now);
+    }
+
+    /** Turns round all of an errand that is on its way out. */
+    public void callBack(int errand, long now) {
+        turnBack(j -> j.errand == errand, now);
+    }
+
+    private void turnBack(Predicate<Journey<K, P>> which, long now) {
         List<Journey<K, P>> turned = new ArrayList<>();
         journeys.values().removeIf(j -> {
-            boolean hit = !j.home && stillPasses(j, a, b, now);
+            boolean hit = !j.home && which.test(j);
             if (hit) {
                 turned.add(j);
             }
@@ -88,7 +112,7 @@ public final class Traffic<K, P> {
         List<Journey<K, P>> slow = journeys.values().stream().filter(j -> j.speed < speed).toList();
         slow.forEach(j -> {
             journeys.remove(new Turn(j.due, j.id));
-            set(j.id, j.item, j.count, j.way, j.target, j.home, j.at(now), speed, now);
+            set(j.id, j.item, j.count, j.way, j.target, j.home, j.at(now), speed, now, j.errand);
         });
     }
 
@@ -119,10 +143,11 @@ public final class Traffic<K, P> {
         return drained;
     }
 
-    private Journey<K, P> set(int id, K item, int count, Web.Way<P> way, P target, boolean home, double from, double speed, long now) {
+    private Journey<K, P> set(int id, K item, int count, Web.Way<P> way, P target, boolean home, double from, double speed, long now,
+            int errand) {
         double ahead = home ? from : way.length() - from;
         long due = now + Math.max(1, (long) Math.ceil(ahead / speed));
-        Journey<K, P> journey = new Journey<>(id, item, count, way, target, home, from, speed, now, due);
+        Journey<K, P> journey = new Journey<>(id, item, count, way, target, home, from, speed, now, due, errand);
         journeys.put(new Turn(due, id), journey);
         news.add(journey);
         return journey;

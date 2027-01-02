@@ -237,4 +237,20 @@ public final class VaultTest {
         v.extract(v.entry("a").id(), 4, false);
         check(before != v.kindsRevision(), "a has gone");
     }
+
+    public static void whatIsPromisedStays() {
+        Vault<String> v = vault(10, 100);
+        v.insert("a", 10, false);
+        equal(6L, v.promise("a", 6));
+        equal(4L, v.promise("a", 6));
+        equal(0L, v.extract(id(v, "a"), 5, false));
+        v.release("a", 3);
+        equal(3L, v.send(id(v, "a"), 5));
+        v.sendPromised("a", 7);
+        equal(0L, v.promised("a"));
+        check(v.isEmpty(), "something is left");
+        equal(10L, v.usedItems());
+        v.arrive("a", 10);
+        equal(10L, v.free("a"));
+    }
 }

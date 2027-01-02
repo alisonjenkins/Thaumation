@@ -29,6 +29,11 @@ public final class Config {
     public static final ModConfigSpec.IntValue CALLING_FLUX;
     public static final ModConfigSpec.IntValue MOORING_KINDS;
     public static final ModConfigSpec.LongValue MOORING_ITEMS;
+    public static final ModConfigSpec.IntValue RUNED_KINDS;
+    public static final ModConfigSpec.LongValue RUNED_ITEMS;
+    public static final ModConfigSpec.BooleanValue GYRE_WOBBLES;
+    public static final ModConfigSpec.DoubleValue GYRE_WOBBLE_FLUX;
+    public static final ModConfigSpec.DoubleValue GYRE_WOBBLE_MOST;
     public static final ModConfigSpec.IntValue MOORING_ESSENTIA;
     public static final ModConfigSpec.IntValue MOORING_REACH;
     public static final ModConfigSpec.IntValue MOORINGS;
@@ -55,6 +60,14 @@ public final class Config {
     public static final ModConfigSpec.IntValue STREAM_JOURNEYS;
     public static final ModConfigSpec.IntValue SPOUT_QUICK;
     public static final ModConfigSpec.IntValue SPOUT_QUIET;
+    public static final ModConfigSpec.IntValue OFFER_KINDS;
+    public static final ModConfigSpec.IntValue MAKING_JOBS;
+    public static final ModConfigSpec.IntValue MAKING_MOST;
+    public static final ModConfigSpec.IntValue MAKING_DEPTH;
+    public static final ModConfigSpec.IntValue MAKING_STEPS;
+    public static final ModConfigSpec.IntValue MAKING_TRIES;
+    public static final ModConfigSpec.IntValue MAKING_AHEAD;
+    public static final ModConfigSpec.IntValue MAKING_PATIENCE;
     public static final ModConfigSpec.IntValue GOLEM_DEEDS_PER_VIS;
     public static final ModConfigSpec.DoubleValue GOLEM_VIS_FLOOR;
 
@@ -78,6 +91,12 @@ public final class Config {
                 .defineInRange("reach", 128, 1, 256);
         GYRE_RATE = b.comment("Items a second that all the streams of one Gyre move together")
                 .defineInRange("rate", 256, 1, 1_000_000);
+        GYRE_WOBBLES = b.comment("Whether a Gyre wobbles and gives off flux when a full Mooring has none opposite it")
+                .define("wobbles", true);
+        GYRE_WOBBLE_FLUX = b.comment("Flux a minute for each full Mooring that has none opposite it")
+                .defineInRange("wobble_flux", 0.25, 0.0, 1000.0);
+        GYRE_WOBBLE_MOST = b.comment("It gives off none while the flux there has reached this share of the aura's natural vis, as flux does not go away by itself")
+                .defineInRange("wobble_most", 0.05, 0.0, 10.0);
         b.pop().push("calling");
         CALLING_MOORINGS = b.comment("Full Moorings that a Calling needs")
                 .defineInRange("moorings", 2, 1, 64);
@@ -102,6 +121,10 @@ public final class Config {
                 .defineInRange("kinds", 48, 0, StormContents.MAX_KINDS);
         MOORING_ITEMS = b.comment("Items that a Mooring full of Vacuos adds")
                 .defineInRange("items", 8192L, 0L, Long.MAX_VALUE);
+        RUNED_KINDS = b.comment("Kinds of item that a Runed Mooring full of Ordo adds to a Gyre")
+                .defineInRange("runed_kinds", 96, 0, StormContents.MAX_KINDS);
+        RUNED_ITEMS = b.comment("Items that a Runed Mooring full of Vacuos adds to a Gyre")
+                .defineInRange("runed_items", 32_768L, 0L, Long.MAX_VALUE);
         MOORING_ESSENTIA = b.comment("Essentia that fills a Mooring")
                 .defineInRange("essentia", IEssentiaJar.DEFAULT_CAPACITY, 1, 1_000_000);
         MOORING_REACH = b.comment("How many blocks from the Heart a Mooring can stand")
@@ -154,8 +177,25 @@ public final class Config {
         b.pop().push("spout");
         SPOUT_QUICK = b.comment("Ticks between two looks of a Spout at a busy chest")
                 .defineInRange("quick", 4, 1, 1200);
+        OFFER_KINDS = b.comment("Kinds of item that one Spout with a Sigil of Offering shows to the storm")
+                .defineInRange("offer_kinds", 256, 1, 4096);
         SPOUT_QUIET = b.comment("Ticks between two looks of a Spout at a chest where nothing happens. It gets there step by step")
                 .defineInRange("quiet", 100, 1, 72_000);
+        b.pop().push("making");
+        MAKING_JOBS = b.comment("Things that one Gyre can be making at once")
+                .defineInRange("jobs", 32, 1, 1024);
+        MAKING_MOST = b.comment("How many of a thing can be asked for at once")
+                .defineInRange("most", 9999, 1, 1_000_000);
+        MAKING_DEPTH = b.comment("How many things may be made one from the other for what was asked for")
+                .defineInRange("depth", 16, 1, 64);
+        MAKING_STEPS = b.comment("Steps that one plan can have")
+                .defineInRange("steps", 128, 1, 4096);
+        MAKING_TRIES = b.comment("How many ways a plan may try before it settles for the first that it finds. It thinks beside the game and does not hold it up")
+                .defineInRange("tries", 20_000, 1, 10_000_000);
+        MAKING_AHEAD = b.comment("For how many pieces of work the ingredients may lie with one maker at once")
+                .defineInRange("ahead", 16, 1, 1024);
+        MAKING_PATIENCE = b.comment("Ticks without any news from a maker after which a job says so")
+                .defineInRange("patience", 1200, 20, 1_728_000);
         b.pop().push("golem");
         GOLEM_DEEDS_PER_VIS = b.comment("Steps, blocks dug and blocks placed by a program that cost a Lunar Mind golem one vis. 0 makes them free")
                 .defineInRange("deeds_per_vis", 20, 0, 1_000_000);

@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "particle": "thaumation:block/runed_brass",
+    "wood": "thaumation:block/arcane_wood",
+    "brass": "thaumation:block/runed_brass",
+    "glass": "thaumation:block/mooring_glass",
+    "crystal": "thaumation:block/crystal"
+  },
+  "elements": [
+    {"from": [2, 0, 2], "to": [14, 2, 14], "faces": {"up": {"texture": "#wood", "uv": [2, 0, 14, 12]}, "down": {"texture": "#wood", "uv": [2, 0, 14, 12], "cullface": "down"}, "north": {"texture": "#wood", "uv": [2, 0, 14, 2]}, "south": {"texture": "#wood", "uv": [2, 0, 14, 2]}, "east": {"texture": "#wood", "uv": [2, 0, 14, 2]}, "west": {"texture": "#wood", "uv": [2, 0, 14, 2]}}},
+    {"from": [4, 2, 4], "to": [12, 3, 12], "faces": {"up": {"texture": "#brass", "uv": [4, 0, 12, 8]}, "down": {"texture": "#brass", "uv": [4, 0, 12, 8]}, "north": {"texture": "#brass", "uv": [4, 0, 12, 1]}, "south": {"texture": "#brass", "uv": [4, 0, 12, 1]}, "east": {"texture": "#brass", "uv": [4, 0, 12, 1]}, "west": {"texture": "#brass", "uv": [4, 0, 12, 1]}}},
+    {"from": [4.5, 3, 4.5], "to": [11.5, 11, 11.5], "faces": {"north": {"texture": "#glass", "uv": [0, 0, 16, 16]}, "south": {"texture": "#glass", "uv": [0, 0, 16, 16]}, "east": {"texture": "#glass", "uv": [0, 0, 16, 16]}, "west": {"texture": "#glass", "uv": [0, 0, 16, 16]}}},
+    {"from": [4, 11, 4], "to": [12, 12, 12], "faces": {"up": {"texture": "#brass", "uv": [4, 0, 12, 8]}, "down": {"texture": "#brass", "uv": [4, 0, 12, 8]}, "north": {"texture": "#brass", "uv": [4, 0, 12, 1]}, "south": {"texture": "#brass", "uv": [4, 0, 12, 1]}, "east": {"texture": "#brass", "uv": [4, 0, 12, 1]}, "west": {"texture": "#brass", "uv": [4, 0, 12, 1]}}},
+    {"from": [6, 12, 6], "to": [10, 13, 10], "faces": {"up": {"texture": "#brass", "uv": [6, 0, 10, 4]}, "down": {"texture": "#brass", "uv": [6, 0, 10, 4]}, "north": {"texture": "#brass", "uv": [6, 0, 10, 1]}, "south": {"texture": "#brass", "uv": [6, 0, 10, 1]}, "east": {"texture": "#brass", "uv": [6, 0, 10, 1]}, "west": {"texture": "#brass", "uv": [6, 0, 10, 1]}}},
+    {"from": [7, 13, 7], "to": [9, 16, 9], "faces": {"up": {"texture": "#crystal", "uv": [0, 0, 16, 16], "cullface": "up"}, "north": {"texture": "#crystal", "uv": [0, 0, 16, 16]}, "south": {"texture": "#crystal", "uv": [0, 0, 16, 16]}, "east": {"texture": "#crystal", "uv": [0, 0, 16, 16]}, "west": {"texture": "#crystal", "uv": [0, 0, 16, 16]}}, "rotation": {"origin": [8, 13, 8], "axis": "y", "angle": 45}, "shade": false},
+    {"from": [3.5, 2, 3.5], "to": [5.0, 12.5, 5.0], "faces": {"up": {"texture": "#brass", "uv": [3.5, 0, 5.0, 1.5]}, "down": {"texture": "#brass", "uv": [3.5, 0, 5.0, 1.5]}, "north": {"texture": "#brass", "uv": [3.5, 0, 5.0, 10.5]}, "south": {"texture": "#brass", "uv": [3.5, 0, 5.0, 10.5]}, "east": {"texture": "#brass", "uv": [3.5, 0, 5.0, 10.5]}, "west": {"texture": "#brass", "uv": [3.5, 0, 5.0, 10.5]}}},
+    {"from": [3.5, 2, 11], "to": [5.0, 12.5, 12.5], "faces": {"up": {"texture": "#brass", "uv": [3.5, 0, 5.0, 1.5]}, "down": {"texture": "#brass", "uv": [3.5, 0, 5.0, 1.5]}, "north": {"texture": "#brass", "uv": [3.5, 0, 5.0, 10.5]}, "south": {"texture": "#brass", "uv": [3.5, 0, 5.0, 10.5]}, "east": {"texture": "#brass", "uv": [11, 0, 12.5, 10.5]}, "west": {"texture": "#brass", "uv": [11, 0, 12.5, 10.5]}}},
+    {"from": [11, 2, 3.5], "to": [12.5, 12.5, 5.0], "faces": {"up": {"texture": "#brass", "uv": [11, 0, 12.5, 1.5]}, "down": {"texture": "#brass", "uv": [11, 0, 12.5, 1.5]}, "north": {"texture": "#brass", "uv": [11, 0, 12.5, 10.5]}, "south": {"texture": "#brass", "uv": [11, 0, 12.5, 10.5]}, "east": {"texture": "#brass", "uv": [3.5, 0, 5.0, 10.5]}, "west": {"texture": "#brass", "uv": [3.5, 0, 5.0, 10.5]}}},
+    {"from": [11, 2, 11], "to": [12.5, 12.5, 12.5], "faces": {"up": {"texture": "#brass", "uv": [11, 0, 12.5, 1.5]}, "down": {"texture": "#brass", "uv": [11, 0, 12.5, 1.5]}, "north": {"texture": "#brass", "uv": [11, 0, 12.5, 10.5]}, "south": {"texture": "#brass", "uv": [11, 0, 12.5, 10.5]}, "east": {"texture": "#brass", "uv": [11, 0, 12.5, 10.5]}, "west": {"texture": "#brass", "uv": [11, 0, 12.5, 10.5]}}}
+  ]
+}

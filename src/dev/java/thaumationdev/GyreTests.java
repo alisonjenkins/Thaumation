@@ -442,7 +442,6 @@ public final class GyreTests {
                 case 1 -> h.setBlock(rings[random.nextInt(2)], random.nextInt(3) == 0 ? Blocks.AIR : Thaumation.STREAM_RING.get());
                 case 2 -> {
                     int i = random.nextInt(2);
-                    h.setBlock(ends[i], Blocks.AIR);
                     spouts.get(i).run();
                 }
                 case 3 -> MooringTests.reload(h, net.heart);
@@ -583,7 +582,7 @@ public final class GyreTests {
     }
 
     /** Keeps the chunks between two places loaded, or lets them go. The test's own stay either way. */
-    private record ChunkHold(GameTestHelper h, BlockPos from, BlockPos to) {
+    record ChunkHold(GameTestHelper h, BlockPos from, BlockPos to) {
         void hold(boolean keep) {
             ServerLevel level = h.getLevel();
             BlockPos here = h.absolutePos(BlockPos.ZERO);

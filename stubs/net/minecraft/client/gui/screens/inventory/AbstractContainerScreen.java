@@ -13,7 +13,7 @@ public abstract class AbstractContainerScreen<T extends net.minecraft.world.inve
     protected void init() { throw new AssertionError(); }
     protected void renderLabels(net.minecraft.client.gui.GuiGraphics a0, int a1, int a2) { throw new AssertionError(); }
     protected void renderTooltip(net.minecraft.client.gui.GuiGraphics a0, int a1, int a2) { throw new AssertionError(); }
-    public AbstractContainerScreen(T a0, net.minecraft.world.entity.player.Inventory a1, net.minecraft.network.chat.Component a2) { }
+    public AbstractContainerScreen(T a0, net.minecraft.world.entity.player.Inventory a1, net.minecraft.network.chat.Component a2) { super((net.minecraft.network.chat.Component) null); }
     public boolean keyPressed(int a0, int a1, int a2) { throw new AssertionError(); }
     public boolean mouseClicked(double a0, double a1, int a2) { throw new AssertionError(); }
     public boolean mouseDragged(double a0, double a1, int a2, double a3, double a4) { throw new AssertionError(); }

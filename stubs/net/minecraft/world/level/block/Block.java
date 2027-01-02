@@ -8,6 +8,7 @@ public class Block extends net.minecraft.world.level.block.state.BlockBehaviour 
     protected void spawnDestroyParticles(net.minecraft.world.level.Level a0, net.minecraft.world.entity.player.Player a1, net.minecraft.core.BlockPos a2, net.minecraft.world.level.block.state.BlockState a3) { throw new AssertionError(); }
     public Block(net.minecraft.world.level.block.state.BlockBehaviour.Properties a0) { }
     public final net.minecraft.world.level.block.state.BlockState defaultBlockState() { throw new AssertionError(); }
+    public final net.minecraft.world.level.block.state.BlockState withPropertiesOf(net.minecraft.world.level.block.state.BlockState a0) { throw new AssertionError(); }
     public net.minecraft.network.chat.MutableComponent getName() { throw new AssertionError(); }
     public net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext a0) { throw new AssertionError(); }
     public static final int UPDATE_ALL = (int) 3;

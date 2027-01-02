@@ -7,6 +7,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public boolean hasFoil() { throw new AssertionError(); }
     public boolean is(net.minecraft.core.Holder<net.minecraft.world.item.Item> a0) { throw new AssertionError(); }
     public boolean is(net.minecraft.tags.TagKey<net.minecraft.world.item.Item> a0) { throw new AssertionError(); }
+    public boolean is(net.minecraft.world.item.Item a0) { throw new AssertionError(); }
     public boolean isComponentsPatchEmpty() { throw new AssertionError(); }
     public boolean isCorrectToolForDrops(net.minecraft.world.level.block.state.BlockState a0) { throw new AssertionError(); }
     public boolean isEmpty() { throw new AssertionError(); }
@@ -24,10 +25,13 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public net.minecraft.world.item.ItemStack copyWithCount(int a0) { throw new AssertionError(); }
     public net.minecraft.world.item.ItemStack split(int a0) { throw new AssertionError(); }
     public static boolean isSameItemSameComponents(net.minecraft.world.item.ItemStack a0, net.minecraft.world.item.ItemStack a1) { throw new AssertionError(); }
+    public static boolean listMatches(java.util.List<net.minecraft.world.item.ItemStack> a0, java.util.List<net.minecraft.world.item.ItemStack> a1) { throw new AssertionError(); }
     public static boolean matches(net.minecraft.world.item.ItemStack a0, net.minecraft.world.item.ItemStack a1) { throw new AssertionError(); }
     public static com.mojang.serialization.Codec<net.minecraft.world.item.ItemStack> SINGLE_ITEM_CODEC;
     public static int hashItemAndComponents(net.minecraft.world.item.ItemStack a0) { throw new AssertionError(); }
+    public static int hashStackList(java.util.List<net.minecraft.world.item.ItemStack> a0) { throw new AssertionError(); }
     public static java.util.Optional<net.minecraft.world.item.ItemStack> parse(net.minecraft.core.HolderLookup.Provider a0, net.minecraft.nbt.Tag a1) { throw new AssertionError(); }
+    public static net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.ItemStack> OPTIONAL_STREAM_CODEC;
     public static net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.ItemStack> STREAM_CODEC;
     public static net.minecraft.world.item.ItemStack EMPTY;
     public static net.minecraft.world.item.ItemStack parseOptional(net.minecraft.core.HolderLookup.Provider a0, net.minecraft.nbt.CompoundTag a1) { throw new AssertionError(); }

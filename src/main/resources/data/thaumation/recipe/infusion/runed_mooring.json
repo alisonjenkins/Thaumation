@@ -1,0 +1,55 @@
+{
+  "type": "thaumaturge:infusion",
+  "category": "misc",
+  "catalyst": {
+    "item": "thaumation:brass_mooring"
+  },
+  "components": [
+    {
+      "tag": "c:plates/thaumium"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "tag": "c:gems/quicksilver"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "tag": "c:plates/thaumium"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "tag": "c:gems/quicksilver"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 50
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 25
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 25
+    }
+  ],
+  "instability": 3,
+  "result": {
+    "id": "thaumation:runed_mooring",
+    "count": 1
+  },
+  "research": {
+    "entry": "thaumation:runed_moorings"
+  }
+}
