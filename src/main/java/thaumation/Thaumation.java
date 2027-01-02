@@ -138,6 +138,7 @@ public final class Thaumation {
 
     public Thaumation(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         ENTITIES.register(bus);
