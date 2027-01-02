@@ -5,7 +5,9 @@ import dan200.computercraft.shared.computer.core.ServerContext;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -81,10 +83,25 @@ final class Minds {
         }
     }
 
-    static String said(MinecraftServer server, int id) {
-        Path out = folder(server, id).resolve("out");
+    static void move(MinecraftServer server, int id, String from, String to) {
         try {
-            return Files.exists(out) ? Files.readString(out) : "";
+            Files.move(folder(server, id).resolve(from), folder(server, id).resolve(to), StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    static String said(MinecraftServer server, int id) {
+        return read(server, id, "out");
+    }
+
+    /** Empty if there is no such file. */
+    static String read(MinecraftServer server, int id, String file) {
+        Path out = folder(server, id).resolve(file);
+        try {
+            return Files.readString(out);
+        } catch (NoSuchFileException e) {
+            return "";
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

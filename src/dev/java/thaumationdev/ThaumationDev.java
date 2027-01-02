@@ -14,6 +14,7 @@ public final class ThaumationDev {
                 event.register(LunarTests.class);
                 event.register(TurtleTests.class);
                 event.register(MindTests.class);
+                event.register(VoiceTests.class);
             });
         }
     }

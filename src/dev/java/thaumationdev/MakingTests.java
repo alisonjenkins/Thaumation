@@ -86,7 +86,7 @@ public final class MakingTests {
     }
 
     /** A Gyre, its makers, and every place where things can lie. */
-    private static final class Shop {
+    static final class Shop {
         final GameTestHelper h;
         final Net net;
         final List<BlockPos> spouts = new ArrayList<>();
@@ -221,8 +221,12 @@ public final class MakingTests {
         }
     }
 
-    private static Shop bakery(GameTestHelper h, int height) {
-        Shop shop = new Shop(h, height);
+    static Shop bakery(GameTestHelper h, int height) {
+        return bakery(h, new BlockPos(2, height, 2));
+    }
+
+    static Shop bakery(GameTestHelper h, BlockPos heart) {
+        Shop shop = new Shop(h, heart);
         shop.engine(8, 0, 0, TTAspects.FABRICO, new ItemStack(Items.SUGAR_CANE));
         shop.engine(-8, 0, 0, TTAspects.FABRICO, new ItemStack(Items.HAY_BLOCK));
         ItemStack milk = new ItemStack(Items.MILK_BUCKET);
