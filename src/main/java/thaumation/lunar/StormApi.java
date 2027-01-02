@@ -19,6 +19,7 @@ import thaumation.storage.Vault;
 /** {@code thaumation.storm}: what the storm that the mind was introduced to holds, and what it can make. */
 public final class StormApi extends Voice {
     private static final int MOST_FOUND = 64;
+    private static final int MOST_SENT = 1024;
     private static final int LOOKED_AT_PER_TICK = 2048;
 
     StormApi(IComputerSystem computer) {
@@ -59,6 +60,13 @@ public final class StormApi extends Voice {
         Item wanted = Names.item(item);
         Request request = new Request(this, wanted, Names.amount(amount.orElse(1), Config.MAKING_MOST.get()));
         return think(request, answer -> answer[0] == null ? answer : new Object[] {request.new Handle()});
+    }
+
+    /** Sends things to what stands at a Spout of that name, and waits until they are there. Answers how many were, and why not all. */
+    @LuaFunction
+    public final MethodResult send(String item, int amount, String spout) throws LuaException {
+        Item wanted = Names.item(item);
+        return think(new Sending(speaker, wanted, Names.amount(amount, MOST_SENT), spout));
     }
 
     private Vault<ItemKey> vault() throws Refusal {

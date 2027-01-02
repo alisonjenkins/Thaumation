@@ -34,7 +34,7 @@ public final class SpoutApi extends Voice {
     @LuaFunction(mainThread = true)
     public final Object[] list() {
         return tell(() -> {
-            List<SpoutBlockEntity> own = own();
+            List<SpoutBlockEntity> own = own(speaker);
             List<Spout> named = own.stream().filter(spout -> spout.name() != null).limit(MOST_TOLD).map(Spout::new).toList();
             return new Object[] {named, own.stream().filter(spout -> spout.name() == null).count()};
         });
@@ -43,15 +43,19 @@ public final class SpoutApi extends Voice {
     @LuaFunction(mainThread = true)
     public final Object[] find(String name) {
         return tell(() -> {
-            List<SpoutBlockEntity> called = own().stream().filter(spout -> isCalled(spout, name)).toList();
-            if (called.isEmpty()) {
-                throw new Refusal("no Spout of yours is called " + name);
-            }
-            if (called.size() > 1) {
-                throw new Refusal("more than one Spout is called " + name);
-            }
-            return new Object[] {new Spout(called.getFirst())};
+            return new Object[] {new Spout(called(speaker, name))};
         });
+    }
+
+    static SpoutBlockEntity called(Speaker speaker, String name) throws Refusal {
+        List<SpoutBlockEntity> called = own(speaker).stream().filter(spout -> isCalled(spout, name)).toList();
+        if (called.isEmpty()) {
+            throw new Refusal("no Spout of yours is called " + name);
+        }
+        if (called.size() > 1) {
+            throw new Refusal("more than one Spout is called " + name);
+        }
+        return called.getFirst();
     }
 
     private static boolean isCalled(SpoutBlockEntity spout, String name) {
@@ -59,14 +63,14 @@ public final class SpoutApi extends Voice {
         return called != null && called.getString().equals(name);
     }
 
-    private Streams streams() throws Refusal {
+    private static Streams streams(Speaker speaker) throws Refusal {
         speaker.knowing(Lore.SPOUTS, "how Spouts work");
         return speaker.storm().streams();
     }
 
-    private List<SpoutBlockEntity> own() throws Refusal {
+    private static List<SpoutBlockEntity> own(Speaker speaker) throws Refusal {
         Introduction introduction = speaker.introduction();
-        return streams().spouts(speaker.level()).stream().filter(spout -> spout.actsFor(introduction.by())).toList();
+        return streams(speaker).spouts(speaker.level()).stream().filter(spout -> spout.actsFor(introduction.by())).toList();
     }
 
     /** One item by its full name, or an aspect: {@code {name = "minecraft:wheat"}} or {@code {aspect = "herba"}}, or a list of such. */
@@ -116,7 +120,7 @@ public final class SpoutApi extends Voice {
         }
 
         private SpoutBlockEntity get() throws Refusal {
-            SpoutBlockEntity spout = streams().spout(speaker.level(), pos);
+            SpoutBlockEntity spout = streams(speaker).spout(speaker.level(), pos);
             if (spout == null || !isCalled(spout, name)) {
                 throw new Refusal("the Spout is gone");
             }

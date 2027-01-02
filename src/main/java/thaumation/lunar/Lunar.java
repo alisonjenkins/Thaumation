@@ -63,6 +63,7 @@ public final class Lunar {
             MINDS.clear();
             Tally.forget();
             Request.forget();
+            Sending.forget();
         });
     }
 

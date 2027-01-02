@@ -3,6 +3,7 @@ package thaumation.lunar;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectIndexAccess;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -66,6 +67,12 @@ final class Tally {
             sum += entry.count();
         }
         return sum;
+    }
+
+    /** The kind of that item of which there is most that nobody has been promised, or null. */
+    ItemKey most(Vault<ItemKey> vault, Item item) {
+        return byItem.getOrDefault(item, List.of()).stream().map(Vault.Entry::key).filter(key -> vault.free(key) > 0)
+                .max(Comparator.comparingLong(vault::free)).orElse(null);
     }
 
     /** Null if no more can be worked out in this tick. */
