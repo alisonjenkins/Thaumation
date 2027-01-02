@@ -35,7 +35,8 @@ final class Minds {
         static final Build WORKER = new Build("thaumation:lunar", "breakers", "walker", "hauler");
         static final Build FLYER = new Build("thaumation:lunar", "breakers", "flyer", "hauler");
         static final Build ARMLESS = new Build("thaumation:lunar", "basic", "walker", "none");
-        static final Build ORDINARY = new Build("thaumaturge:basic", "breakers", "walker", "hauler");
+        /** With plain arms, as breakers are too clumsy for the seal that collects. */
+        static final Build ORDINARY = new Build("thaumaturge:basic", "basic", "walker", "hauler");
     }
 
     /** A golem that looks south, not in the world yet. */

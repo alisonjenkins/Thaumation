@@ -1,0 +1,30 @@
+# Without ComputerCraft a Lunar Mind golem is an ordinary one: it is there, and it obeys its seal.
+# Play it with THAUMATION_OPTIONAL_MODS= (empty) and THAUMATION_GAME a folder that never had that mod.
+world plain new
+cmd gamerule sendCommandFeedback false
+cmd time set 3000
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+cmd setblock -4 -61 8 minecraft:gold_block
+cmd gamemode creative @a
+cmd item replace entity @a weapon.mainhand with thaumaturge:seal_pickup
+golem -4 -60 2 lunar-plain-arms -
+look -2 -59.5 9 110 30
+sleep 1
+use -4 -61 8
+sleep 1
+ground -4 -61 8
+cmd item replace entity @a weapon.mainhand with minecraft:air
+cmd summon minecraft:item -3.5 -60 8.5 {Motion:[0.0,0.0,0.0],Item:{id:"minecraft:wheat",count:5}}
+look -1 -58.5 6 110 30
+sleep 1
+shot plain-start
+sleep 7
+tell -4 -60 6
+ground -4 -61 8
+pat -4 -60 6
+sleep 1
+shot plain
+leave
+world plain
+sleep 3
+tell -4 -60 6

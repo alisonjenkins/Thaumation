@@ -1,6 +1,8 @@
 package thaumationdev;
 
+import com.leclowndu93150.thaumaturge.api.golems.GolemHelper;
 import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
+import com.leclowndu93150.thaumaturge.api.golems.seals.SealPos;
 import com.mojang.brigadier.StringReader;
 import com.mojang.logging.LogUtils;
 import java.nio.file.Files;
@@ -9,9 +11,11 @@ import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -24,11 +28,15 @@ final class Golems {
     private Golems() {
     }
 
-    /** x y z lunar|ordinary program|- [item count]... */
+    /** x y z lunar|lunar-plain-arms|ordinary program|- [item count]... */
     static void make(ServerLevel level, String[] a) throws Exception {
         UUID owner = level.getServer().getPlayerList().getPlayers().getFirst().getUUID();
         Mob golem = Minds.make(level, Vec3.atBottomCenterOf(Hands.pos(a, 0)),
-                a[3].equals("lunar") ? Minds.Build.WORKER : Minds.Build.ORDINARY, owner);
+                switch (a[3]) {
+                    case "lunar" -> Minds.Build.WORKER;
+                    case "lunar-plain-arms" -> Minds.Build.ARMLESS;
+                    default -> Minds.Build.ORDINARY;
+                }, owner);
         if (!a[4].equals("-")) {
             Minds.teach(golem, Files.readString(PROGRAMS.resolve(a[4] + ".lua")));
         }
@@ -46,6 +54,15 @@ final class Golems {
         LogUtils.getLogger().info("SCRIPT golem at {} holds {}, computer {} ({} running), said: {}", golem.position(),
                 ((IGolemAPI) golem).hands().contents(), id, id < 0 ? 0 : Minds.running(level.getServer(), id),
                 id < 0 ? "" : Minds.said(level.getServer(), id).replace("\n", "; "));
+    }
+
+    /** How many golems there are, what lies about, and whether the top of the block at x y z has a seal. */
+    static void ground(ServerLevel level, BlockPos pos) {
+        AABB around = new AABB(pos).inflate(64);
+        LogUtils.getLogger().info("SCRIPT {} golems, on the ground {}, seal {}",
+                level.getEntitiesOfClass(Mob.class, around, m -> m instanceof IGolemAPI).size(),
+                level.getEntitiesOfClass(ItemEntity.class, around).stream().map(ItemEntity::getItem).toList(),
+                GolemHelper.getSealEntity(level, new SealPos(pos, Direction.UP)));
     }
 
     /** Touches the golem nearest to x y z with an empty hand, as the player at the keyboard would. */
