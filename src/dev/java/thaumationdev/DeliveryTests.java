@@ -21,6 +21,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
 import thaumation.Config;
 import thaumation.Lore;
 import thaumation.Thaumation;
@@ -54,6 +55,7 @@ public final class DeliveryTests {
         final Talk talk;
         Mob golem;
         BlockPos chest;
+        int added;
 
         Scene(GameTestHelper h) {
             this(h, RING);
@@ -109,7 +111,7 @@ public final class DeliveryTests {
 
         private void nothingLost() {
             int lying = h.getEntities(EntityType.ITEM).stream().filter(ItemEntity::isAlive).mapToInt(e -> count(e.getItem())).sum();
-            equal(h, (long) WHEAT, net.stored(Items.WHEAT) + travelling() + held() + lying + (chest == null ? 0 : net.in(chest, Items.WHEAT)));
+            equal(h, (long) WHEAT + added, net.stored(Items.WHEAT) + travelling() + held() + lying + (chest == null ? 0 : net.in(chest, Items.WHEAT)));
         }
 
         void allHome() {
@@ -247,6 +249,64 @@ public final class DeliveryTests {
                     s.allHome();
                     h.assertTrue(s.net.spoutAt(HEART.east(4)).sigil() == Sigil.DRAW, "another Sigil");
                 }).thenSucceed();
+    }
+
+    private static final String SEND = "return storm.send('minecraft:wheat', 64, 'Larder')";
+    private static final BlockPos SPOUT = HEART.east(4);
+
+    /** Whatever happens to the Spout, or on the way to it, once it has set out. Its Sigil does not name what comes. */
+    private static void goesBackWhen(GameTestHelper h, String told, Consumer<Scene> mishap) {
+        Scene s = new Scene(h).spout(Sigil.KEEP, of(Items.BREAD));
+        h.startSequence().thenExecute(() -> s.talk.ask(SEND)).thenWaitUntil(() -> equal(h, 64, s.travelling())).thenExecute(() -> mishap.accept(s))
+                .thenWaitUntil(() -> equal(h, told, s.talk.answer())).thenWaitUntil(s::allHome).thenExecuteAfter(10, s::allHome).thenSucceed();
+    }
+
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = BATCH, timeoutTicks = PATIENCE)
+    public static void goesBackWhenTheSpoutBreaks(GameTestHelper h) {
+        goesBackWhen(h, "nil the stream was broken on the way", s -> s.net.breakSpout(SPOUT));
+    }
+
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = BATCH, timeoutTicks = PATIENCE)
+    public static void goesBackWhenTheChestBreaks(GameTestHelper h) {
+        goesBackWhen(h, "nil there is nothing at the Spout to put things in", s -> {
+            h.setBlock(s.chest, Blocks.AIR);
+            s.chest = null;
+        });
+    }
+
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = BATCH, timeoutTicks = PATIENCE)
+    public static void goesBackWhenTheSigilChanges(GameTestHelper h) {
+        goesBackWhen(h, "nil the Sigil in the Spout is not one that brings things", s -> s.net.spoutAt(SPOUT).setSigil(s.owner, Sigil.DRAW));
+    }
+
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = BATCH, timeoutTicks = PATIENCE)
+    public static void goesBackWhenTheStormIsLoadedAgain(GameTestHelper h) {
+        goesBackWhen(h, "nil that was asked of another storm", s -> MooringTests.reload(h, HEART));
+    }
+
+    /** What the chest has no more room for goes home, and the rest stays. */
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = BATCH, timeoutTicks = PATIENCE)
+    public static void goesBackInPartWhenTheChestFills(GameTestHelper h) {
+        Scene s = new Scene(h).spout(Sigil.KEEP, of(Items.BREAD));
+        h.startSequence().thenExecute(() -> s.talk.ask(SEND)).thenWaitUntil(() -> equal(h, 64, s.travelling())).thenExecute(() -> {
+            IItemHandler chest = s.net.items(s.chest);
+            chest.insertItem(0, new ItemStack(Items.WHEAT, 54), false);
+            s.added += 54;
+            for (int slot = 1; slot < chest.getSlots(); slot++) {
+                chest.insertItem(slot, new ItemStack(Items.STICK, 64), false);
+            }
+        }).thenWaitUntil(() -> equal(h, "10 there is no room at the Spout", s.talk.answer())).thenWaitUntil(() -> {
+            equal(h, 0, s.travelling());
+            equal(h, 64, s.net.in(s.chest, Items.WHEAT));
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = BATCH, timeoutTicks = PATIENCE)
+    public static void arrivesAtASpoutWithoutTheProgram(GameTestHelper h) {
+        Scene s = new Scene(h).spout(Sigil.KEEP, of(Items.BREAD));
+        h.startSequence().thenExecute(() -> s.talk.ask("parallel.waitForAny(function() storm.send('minecraft:wheat', 64, 'Larder') end, function() sleep(0.6) os.shutdown() end)"))
+                .thenWaitUntil(() -> equal(h, 64, s.net.in(s.chest, Items.WHEAT))).thenExecuteAfter(40, () -> equal(h, 64, s.net.in(s.chest, Items.WHEAT)))
+                .thenSucceed();
     }
 
     /** A program and a Spout share what one storm can move, and neither keeps the other waiting for ever. */
