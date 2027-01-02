@@ -82,7 +82,7 @@ final class LunarCarrying {
             forget();
         } else if (placed != null && placer.level() == event.getLevel() && isOwnedBy(entity, placer)
                 && placer.canInteractWithEntity(entity.getBoundingBox(), REACH)) {
-            if (LunarHolders.of(entity.getServer()).take(placed.number(), entity)) {
+            if (LunarHolders.of(entity.getServer()).take(placed.number(), entity.getUUID())) {
                 entity.setData(LunarHead.MEMORY.get(), placed);
             }
             forget();
@@ -96,7 +96,7 @@ final class LunarCarrying {
                 || !entity.getRemovalReason().shouldDestroy() || LunarHead.memory(entity).isNone()) {
             return;
         }
-        LunarHolders.of(entity.getServer()).letGo(LunarHead.memory(entity).number(), entity);
+        LunarHolders.of(entity.getServer()).letGo(LunarHead.memory(entity).number(), entity.getUUID());
     }
 
     private static boolean isOwnedBy(Entity entity, Player player) {

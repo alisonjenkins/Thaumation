@@ -9,12 +9,11 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.saveddata.SavedData;
 
 /**
- * Which golem has which number, also while it is in a chunk that is not loaded. Copies of a golem's item carry the same
- * number, and two computers with one number would write over each other's files.
+ * Which golem, or Lunar Mind on a desk, has which number, also while it is in a chunk that is not loaded. Copies of an
+ * item carry the same number, and two computers with one number would write over each other's files.
  */
 public final class LunarHolders extends SavedData {
     private static final String FILE = "thaumation_lunar_minds";
@@ -39,17 +38,17 @@ public final class LunarHolders extends SavedData {
         return tag;
     }
 
-    /** False when another golem has this number. */
-    public boolean take(int number, Entity golem) {
-        UUID holder = holders.putIfAbsent(Integer.toString(number), golem.getUUID());
-        if (holder == null) {
+    /** False when somebody else has this number. */
+    public boolean take(int number, UUID holder) {
+        UUID before = holders.putIfAbsent(Integer.toString(number), holder);
+        if (before == null) {
             setDirty();
         }
-        return holder == null || holder.equals(golem.getUUID());
+        return before == null || before.equals(holder);
     }
 
-    void letGo(int number, Entity golem) {
-        if (holders.remove(Integer.toString(number), golem.getUUID())) {
+    public void letGo(int number, UUID holder) {
+        if (holders.remove(Integer.toString(number), holder)) {
             setDirty();
         }
     }
