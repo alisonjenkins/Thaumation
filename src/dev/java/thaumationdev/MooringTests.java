@@ -42,7 +42,7 @@ import thaumation.storage.Vault;
 @PrefixGameTestTemplate(false)
 public final class MooringTests {
     static final Drunk ORDO = new Drunk(Essence.ORDO, 250);
-    private static final Drunk VACUOS = new Drunk(Essence.VACUOS, 250);
+    static final Drunk VACUOS = new Drunk(Essence.VACUOS, 250);
 
     private MooringTests() {
     }

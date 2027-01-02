@@ -29,6 +29,7 @@
   "message.thaumation.gyre.unfolded": "The storm lets go of the seed, and wakes",
   "message.thaumation.eddy.not_empty": "The Heart will not break while the storm has things in its care",
   "message.thaumation.mooring.in_use": "The storm will not let go of this Mooring yet",
+  "message.thaumation.mooring.needs_gyre": "An Eddy has not the strength to make use of a Runed Mooring",
   "message.thaumation.mooring.too_many": "The storm has no line to spare for another Mooring",
   "message.thaumation.mooring.no_heart": "There is no storm near enough to moor",
   "message.thaumation.mooring.obstructed": "The Mooring has no clear line to the Heart",

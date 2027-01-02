@@ -127,6 +127,14 @@ LETTERS = runes()
 ENGINE_TILES = {(0, 0): grain(0.6), (1, 0): leaf_glass, (2, 0): swirl}
 
 
+def runed_brass(x, y):
+    """Brass that thaumium has gone into, with letters that shine faintly out of it."""
+    k = brass(x, y)[0] / BRASS[0]
+    if (x, y) in LETTERS:
+        return shade((206, 178, 246), 1)
+    return shade((122, 92, 128), k)
+
+
 def engine_parts(x, y):
     """Tiles of 16: metal, glass and essence in the first row, and letters along the second."""
     if y < 16:
@@ -293,7 +301,8 @@ def moved(part, down=5):
     return out
 
 
-def brass_mooring(name="brass_mooring", essence=None, level=0):
+def mooring(name="brass_mooring", essence=None, level=0, metal="brass"):
+    """Brass as it comes from the workbench, or dark with runes cut into it after an infusion."""
     parts = [
         box([2, 0, 2], [14, 2, 14], "wood"),
         box([4, 2, 4], [12, 3, 12], "brass"),
@@ -307,7 +316,7 @@ def brass_mooring(name="brass_mooring", essence=None, level=0):
     for x in (3.5, 11):
         for z in (3.5, 11):
             parts.append(box([x, 2, z], [x + 1.5, 12.5, z + 1.5], "brass"))
-    model(name, {"particle": "brass", "wood": "arcane_wood", "brass": "brass", "glass": "mooring_glass",
+    model(name, {"particle": metal, "wood": "arcane_wood", "brass": metal, "glass": "mooring_glass",
                  "crystal": "crystal", **({"essence": f"essence_{essence}"} if essence else {})}, parts, render_type="minecraft:translucent")
 
 
@@ -504,7 +513,7 @@ def write_json(name, data):
     (ASSETS / f"{name}.json").write_text(json.dumps(data, indent=2) + "\n")
 
 
-for texture, paint in {"brass": brass, "arcane_wood": wood, "crystal": crystal, "mooring_glass": glass,
+for texture, paint in {"brass": brass, "runed_brass": runed_brass, "arcane_wood": wood, "crystal": crystal, "mooring_glass": glass,
                        "eddy_heart_top": heart, "old_brass": old_brass, "engine_stone": engine_stone, "engine_window": engine_window,
                        "essence_ordo": essence((214, 212, 236)),
                        "essence_vacuos": essence((92, 84, 112))}.items():
@@ -516,7 +525,6 @@ write_png("zephyr", air, 64, "entity")
 write_png("stream", stream, 64, "entity")
 eddy_heart()
 essentia_engine()
-brass_mooring()
 zephyr()
 stream_ring()
 spout()
@@ -531,10 +539,12 @@ for kind in SIGILS:
     write_png(f"sigil_{kind}", sigil_item(kind), 32, "item")
     write_png(f"sigil_{kind}", sigil_light(kind), 64, "entity")
     write_json(f"models/item/sigil_{kind}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"thaumation:item/sigil_{kind}"}})
-for kind in ("ordo", "vacuos"):
-    for height in range(1, 5):
-        brass_mooring(f"brass_mooring_{kind}_{height}", kind, height)
-variants = {f"essence={kind},level={height}": {"model": "thaumation:block/brass_mooring" + (
-    "" if kind == "none" or height == 0 else f"_{kind}_{height}")}
-            for kind in ("none", "ordo", "vacuos") for height in range(5)}
-write_json("blockstates/brass_mooring", {"variants": variants})
+for name, metal in {"brass_mooring": "brass", "runed_mooring": "runed_brass"}.items():
+    mooring(name, metal=metal)
+    for kind in ("ordo", "vacuos"):
+        for height in range(1, 5):
+            mooring(f"{name}_{kind}_{height}", kind, height, metal)
+    variants = {f"essence={kind},level={height}": {"model": f"thaumation:block/{name}" + (
+        "" if kind == "none" or height == 0 else f"_{kind}_{height}")}
+                for kind in ("none", "ordo", "vacuos") for height in range(5)}
+    write_json(f"blockstates/{name}", {"variants": variants})

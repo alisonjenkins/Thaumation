@@ -29,6 +29,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue CALLING_FLUX;
     public static final ModConfigSpec.IntValue MOORING_KINDS;
     public static final ModConfigSpec.LongValue MOORING_ITEMS;
+    public static final ModConfigSpec.IntValue RUNED_KINDS;
+    public static final ModConfigSpec.LongValue RUNED_ITEMS;
     public static final ModConfigSpec.IntValue MOORING_ESSENTIA;
     public static final ModConfigSpec.IntValue MOORING_REACH;
     public static final ModConfigSpec.IntValue MOORINGS;
@@ -100,6 +102,10 @@ public final class Config {
                 .defineInRange("kinds", 48, 0, StormContents.MAX_KINDS);
         MOORING_ITEMS = b.comment("Items that a Mooring full of Vacuos adds")
                 .defineInRange("items", 8192L, 0L, Long.MAX_VALUE);
+        RUNED_KINDS = b.comment("Kinds of item that a Runed Mooring full of Ordo adds to a Gyre")
+                .defineInRange("runed_kinds", 96, 0, StormContents.MAX_KINDS);
+        RUNED_ITEMS = b.comment("Items that a Runed Mooring full of Vacuos adds to a Gyre")
+                .defineInRange("runed_items", 32_768L, 0L, Long.MAX_VALUE);
         MOORING_ESSENTIA = b.comment("Essentia that fills a Mooring")
                 .defineInRange("essentia", IEssentiaJar.DEFAULT_CAPACITY, 1, 1_000_000);
         MOORING_REACH = b.comment("How many blocks from the Heart a Mooring can stand")

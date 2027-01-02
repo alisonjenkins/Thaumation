@@ -265,7 +265,7 @@ public final class StorageTests {
     @GameTest(template = "empty")
     public static void blockMoversLeaveItAlone(GameTestHelper h) {
         for (String tag : List.of("c:relocation_not_supported", "thaumaturgictinkerer:dislocator_immovable", "buildinggadgets2:deny")) {
-            for (Block block : List.of(Thaumation.EDDY_HEART.get(), Thaumation.BRASS_MOORING.get(), Thaumation.ESSENTIA_ENGINE.get())) {
+            for (Block block : List.of(Thaumation.EDDY_HEART.get(), Thaumation.BRASS_MOORING.get(), Thaumation.RUNED_MOORING.get(), Thaumation.ESSENTIA_ENGINE.get())) {
                 h.assertTrue(block.defaultBlockState().is(BlockTags.create(ResourceLocation.parse(tag))), block + " is not in " + tag);
             }
         }

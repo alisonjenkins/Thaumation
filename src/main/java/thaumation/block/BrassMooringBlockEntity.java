@@ -52,7 +52,7 @@ public final class BrassMooringBlockEntity extends BlockEntity implements IEssen
         return heart;
     }
 
-    boolean full() {
+    public boolean full() {
         return drunk.amount() >= Config.MOORING_ESSENTIA.get();
     }
 
@@ -63,6 +63,32 @@ public final class BrassMooringBlockEntity extends BlockEntity implements IEssen
     /** What it does for the storm: nothing until it is full. */
     private Essence gives() {
         return full() ? drunk.essence() : Essence.NONE;
+    }
+
+    public boolean runed() {
+        return getBlockState().getBlock() instanceof BrassMooringBlock block && block.runed();
+    }
+
+    /** Why a Runed Mooring cannot take its place now, or null. */
+    @Nullable
+    Component refusesRunes() {
+        if (heart == null) {
+            return null;
+        }
+        if (!level.isLoaded(heart) || !(level.getBlockEntity(heart) instanceof EddyHeartBlockEntity storm) || !storm.state().gyre()) {
+            return BrassMooringBlock.message("needs_gyre");
+        }
+        return storm.calling() != null ? storm.quiet() : null;
+    }
+
+    /** Becomes in one go what stood here before, so that the storm never misses it. */
+    void takeOver(BrassMooringBlockEntity before) {
+        drunk = before.drunk;
+        heart = before.heart;
+        moor();
+        changed = true;
+        setChanged();
+        show();
     }
 
     boolean drinks(@Nullable Holder<IAspect> aspect) {
@@ -123,7 +149,7 @@ public final class BrassMooringBlockEntity extends BlockEntity implements IEssen
     @Nullable
     Component moor() {
         if (heart != null) {
-            if (!level.isLoaded(heart) || level.getBlockEntity(heart) instanceof EddyHeartBlockEntity storm && storm.keep(worldPosition, gives())) {
+            if (!level.isLoaded(heart) || level.getBlockEntity(heart) instanceof EddyHeartBlockEntity storm && storm.keep(worldPosition, gives(), runed())) {
                 return null;
             }
             heart = null;
@@ -131,7 +157,8 @@ public final class BrassMooringBlockEntity extends BlockEntity implements IEssen
         }
         String problem = "no_heart";
         for (EddyHeartBlockEntity storm : heartsInReach()) {
-            String why = !clearTo(storm.getBlockPos()) ? "obstructed" : !storm.tie(worldPosition, gives()) ? "too_many" : null;
+            String why = runed() && !storm.state().gyre() ? "needs_gyre" : !clearTo(storm.getBlockPos()) ? "obstructed"
+                    : !storm.tie(worldPosition, gives(), runed()) ? "too_many" : null;
             if (why == null) {
                 heart = storm.getBlockPos();
                 setChanged();

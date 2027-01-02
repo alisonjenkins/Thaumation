@@ -44,7 +44,11 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     private static final int MOORING_CHECK_TICKS = 20;
 
     private final StormContents contents = new StormContents(this::limits);
-    private final Map<BlockPos, Essence> moorings = new LinkedHashMap<>();
+    /** What a Mooring does for the storm, known here so that it still counts while its chunk is not loaded. */
+    private record Line(Essence gives, boolean runed) {
+    }
+
+    private final Map<BlockPos, Line> moorings = new LinkedHashMap<>();
     private final Streams streams = new Streams(this);
     private final Flow flow = new Flow();
     private StormState state = StormState.DEFAULT;
@@ -193,34 +197,36 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
     private Vault.Limits limitsWithout(@Nullable BlockPos mooring) {
         long kinds = gyre() ? Config.GYRE_KINDS.get() : Config.HEART_KINDS.get();
         long items = gyre() ? Config.GYRE_ITEMS.get() : Config.HEART_ITEMS.get();
-        for (Map.Entry<BlockPos, Essence> line : moorings.entrySet()) {
-            if (line.getKey().equals(mooring)) {
+        for (Map.Entry<BlockPos, Line> entry : moorings.entrySet()) {
+            Line line = entry.getValue();
+            if (entry.getKey().equals(mooring) || line.runed && !state.gyre()) {
                 continue;
             }
-            if (line.getValue() == Essence.ORDO) {
-                kinds += Config.MOORING_KINDS.get();
-            } else if (line.getValue() == Essence.VACUOS) {
-                items = LongMath.saturatedAdd(items, Config.MOORING_ITEMS.get());
+            if (line.gives == Essence.ORDO) {
+                kinds += (line.runed ? Config.RUNED_KINDS : Config.MOORING_KINDS).get();
+            } else if (line.gives == Essence.VACUOS) {
+                items = LongMath.saturatedAdd(items, (line.runed ? Config.RUNED_ITEMS : Config.MOORING_ITEMS).get());
             }
         }
         return new Vault.Limits((int) Math.min(kinds, StormContents.MAX_KINDS), items);
     }
 
     /** False if it has no line to spare. */
-    boolean tie(BlockPos mooring, Essence gives) {
+    boolean tie(BlockPos mooring, Essence gives, boolean runed) {
         if (!moorings.containsKey(mooring) && moorings.size() >= (gyre() ? Config.GYRE_MOORINGS : Config.MOORINGS).get()) {
             return false;
         }
-        moorings.put(mooring.immutable(), gives);
+        moorings.put(mooring.immutable(), new Line(gives, runed));
         setChanged();
         return true;
     }
 
     /** False if it has no line to this Mooring. */
-    boolean keep(BlockPos mooring, Essence gives) {
-        Essence before = moorings.get(mooring);
-        if (before != null && before != gives) {
-            moorings.put(mooring.immutable(), gives);
+    boolean keep(BlockPos mooring, Essence gives, boolean runed) {
+        Line before = moorings.get(mooring);
+        Line now = new Line(gives, runed);
+        if (before != null && !before.equals(now)) {
+            moorings.put(mooring.immutable(), now);
             setChanged();
         }
         return before != null;
@@ -375,7 +381,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         for (Tag line : tag.getList("moorings", Tag.TAG_COMPOUND)) {
             CompoundTag mooring = (CompoundTag) line;
             NbtUtils.readBlockPos(mooring, "pos").ifPresent(pos ->
-                    moorings.put(pos, Essence.CODEC.byName(mooring.getString("essence"), Essence.NONE)));
+                    moorings.put(pos, new Line(Essence.CODEC.byName(mooring.getString("essence"), Essence.NONE), mooring.getBoolean("runed"))));
         }
         sendAll = true;
     }
@@ -392,10 +398,13 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
             tag.putBoolean("calling", true);
         }
         ListTag lines = new ListTag();
-        moorings.forEach((pos, essence) -> {
+        moorings.forEach((pos, line) -> {
             CompoundTag mooring = new CompoundTag();
             mooring.put("pos", NbtUtils.writeBlockPos(pos));
-            mooring.putString("essence", essence.getSerializedName());
+            mooring.putString("essence", line.gives.getSerializedName());
+            if (line.runed) {
+                mooring.putBoolean("runed", true);
+            }
             lines.add(mooring);
         });
         tag.put("moorings", lines);
