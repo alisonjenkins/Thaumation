@@ -4,7 +4,7 @@ An addon for [Thaumaturge](https://www.curseforge.com/projects/1628024), for Min
 It is in early development, and 0.1 is the first version to play.
 
 It adds a Thaumation tab to the Thaumonomicon. It appears once you have unlocked Thaumaturge's artifice and
-warded jars, and finished the entry that leads to it. In 0.5 it holds these things:
+warded jars, and finished the entry that leads to it. In 0.6 it holds these things:
 
 - **Eddy Heart**: a storm that carries what you give it, 64 kinds and 8,192 items. Everything you see flying is
   really in there. Use an item on it to store it, or an empty hand to call something back.
@@ -18,6 +18,12 @@ warded jars, and finished the entry that leads to it. In 0.5 it holds these thin
 - **Zephyr**: a breeze that gathers what the chests around it hold onto one screen, where you can take, store and craft.
 - **Brass Ring and Spouts**: streams of items between a Heart's storm and chests or Engines. Motus drives them. A
   Draw Spout takes, a Welcome Spout gives, and a Keep Spout holds a set number.
+- **Gyre**: an Eddy folded around a Void Seed. It holds 128 kinds and 32,768 items, bears eight Moorings, and its
+  streams reach 128 blocks. It sleeps, and keeps what it has safe, until it is called. Crouch and touch it with an
+  empty hand to take the seed back.
+- **The Calling**: wakes a sleeping storm. Touch it with a wand, near two filled Moorings and jars of Ordo, Vacuos and
+  Motus. Then answer each Mooring that the storm pulls at. Two slips are forgiven. The client config has
+  `reduced_effects` for less wind and fewer runes.
 
 The limits are in the server config. The graphics card works out the motion, so thousands of items cost very little
 time per frame, with shader packs too.
@@ -47,11 +53,14 @@ The jar is in `result/`. The build also runs the unit tests.
 | `dev/script.sh dev/scripts/works.txt` | Crushing, washing and cutting, and a whole chain from storm to Engine and back. `works-close.txt` is for looking at it |
 | `dev/scripts/works-pack.txt` | Only in the full modpack: the same work with its recipes, JEI and Complementary |
 | `dev/gains.py recipes.jsonl` | Checks that the Engine's recipes make nothing from nothing among all of a modpack's recipes, which `works-pack.txt` writes down. Needs Python with scipy |
+| `dev/script.sh dev/scripts/calling.txt` | An Eddy becomes a Gyre, is called, and wakes. `calling-lost.txt` loses the Calling, `calling-pages.txt` shows the book |
+| `dev/scripts/calling-pack.txt` | Only in the full modpack: a whole Calling, plain and with Complementary |
+| `dev/script.sh dev/scripts/gyre-bench.txt` | What a Gyre and a Calling cost in each frame, beside an Eddy of the same size |
 | `dev/script.sh dev/scripts/zephyr.txt` | The Zephyr beside a few chests: its air, what it carries, its screen, and what one look costs |
 | `dev/script.sh dev/scripts/zephyr-looks.txt` | The Zephyr with no shader pack, Complementary and Noble, by day and night. Needs those packs, or the full modpack |
 | `dev/scripts/zephyr-pack.txt` | Only in the full modpack: claimed land, modded chests, loot chests and JEI |
 | `dev/scripts/sort-buttons.txt` | Only with Inventory Profiles Next: its sorting buttons stay by the player's own items |
-| `dev/upgrade.sh` | Plays worlds with 0.1 to 0.4, opens them with this version, and compares every item, count and entry |
+| `dev/upgrade.sh` | Plays worlds with 0.1 to 0.5, opens them with this version, and compares every item, count and entry. The storm in each then becomes a Gyre |
 
 Worlds, downloads and pictures go to `~/.cache/thaumation`. Set `THAUMATION_WORK` to use another folder.
 
