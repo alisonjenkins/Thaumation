@@ -1,0 +1,37 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "vis": 25,
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 1
+    }
+  ],
+  "pattern": [
+    "N",
+    "I",
+    "B"
+  ],
+  "key": {
+    "N": {
+      "tag": "c:nuggets/thaumium"
+    },
+    "I": {
+      "item": "thaumaturge:mechanism_simple"
+    },
+    "B": {
+      "tag": "c:plates/brass"
+    }
+  },
+  "result": {
+    "id": "thaumation:sigil_make",
+    "count": 1
+  },
+  "research": {
+    "entry": "thaumation:greater_sigils"
+  }
+}

@@ -9,7 +9,7 @@
   "column": 4,
   "row": 7,
   "icons": [
-    "thaumation:greater_sigils"
+    "thaumation:sigil_make"
   ],
   "stages": [
     {
@@ -44,7 +44,11 @@
       ]
     },
     {
-      "text": "research.thaumation.greater_sigils.stage_1"
+      "text": "research.thaumation.greater_sigils.stage_1",
+      "recipes": [
+        "thaumation:arcane_workbench/sigil_offer",
+        "thaumation:arcane_workbench/sigil_make"
+      ]
     }
   ],
   "note_aspects": [

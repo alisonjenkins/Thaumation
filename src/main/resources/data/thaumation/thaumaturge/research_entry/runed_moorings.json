@@ -8,7 +8,7 @@
   "column": -2,
   "row": 7,
   "icons": [
-    "thaumation:runed_moorings"
+    "thaumation:runed_mooring"
   ],
   "stages": [
     {
@@ -35,7 +35,10 @@
       ]
     },
     {
-      "text": "research.thaumation.runed_moorings.stage_1"
+      "text": "research.thaumation.runed_moorings.stage_1",
+      "recipes": [
+        "thaumation:infusion/runed_mooring"
+      ]
     }
   ],
   "note_aspects": [
