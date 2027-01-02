@@ -582,7 +582,7 @@ public final class GyreTests {
     }
 
     /** Keeps the chunks between two places loaded, or lets them go. The test's own stay either way. */
-    private record ChunkHold(GameTestHelper h, BlockPos from, BlockPos to) {
+    record ChunkHold(GameTestHelper h, BlockPos from, BlockPos to) {
         void hold(boolean keep) {
             ServerLevel level = h.getLevel();
             BlockPos here = h.absolutePos(BlockPos.ZERO);

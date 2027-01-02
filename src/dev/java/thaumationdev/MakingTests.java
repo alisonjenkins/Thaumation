@@ -94,8 +94,12 @@ public final class MakingTests {
         final List<EssentiaEngineBlockEntity> engines = new ArrayList<>();
 
         Shop(GameTestHelper h, int height) {
+            this(h, new BlockPos(2, height, 2));
+        }
+
+        Shop(GameTestHelper h, BlockPos heart) {
             this.h = h;
-            net = new Net(h, new BlockPos(2, height, 2)).fuelled();
+            net = new Net(h, heart).fuelled();
             net.storm().become(GyreTests.GYRE);
         }
 
@@ -709,6 +713,37 @@ public final class MakingTests {
             equal(h, 40L, shop.net.stored(Items.SUGAR) + shop.net.stored(Items.SUGAR_CANE));
             h.assertTrue(shop.net.stored(Items.SUGAR) < 30, "it was made all the same");
         });
+    }
+
+    /** The whole workshop goes away with its Heart, and goes on from where it was. */
+    @GameTest(template = "empty", batch = "making_gone", timeoutTicks = 6000)
+    public static void theHeartIsUnloadedForAWhile(GameTestHelper h) {
+        BlockPos heart = new BlockPos(2, 60, -200);
+        GyreTests.ChunkHold all = new GyreTests.ChunkHold(h, heart.offset(-24, 0, -24), heart.offset(24, 0, 24));
+        all.hold(true);
+        Shop shop = new Shop(h, heart);
+        shop.engine(8, 0, 0, TTAspects.FABRICO, new ItemStack(Items.SUGAR_CANE));
+        shop.net.store(Items.SUGAR_CANE, 40);
+        long worth = shop.worth();
+        shop.knows(1, () -> shop.ask(Items.SUGAR, 30, job -> {
+            h.assertTrue(job != null, "no job");
+            shop.when(() -> shop.net.stored(Items.SUGAR) >= 3 && !job.tasks().getFirst().travelling().isEmpty(), () -> {
+                equal(h, worth, shop.worth());
+                all.hold(false);
+                shop.when(() -> !h.getLevel().isLoaded(h.absolutePos(heart)), () -> shop.after(40, () -> {
+                    all.hold(true);
+                    equal(h, worth, shop.worth());
+                    equal(h, 1, shop.making().jobs().all().size());
+                    shop.soon(4000, () -> {
+                        h.assertTrue(shop.quiet(), shop.told());
+                        equal(h, worth, shop.worth());
+                        equal(h, 30L, shop.net.stored(Items.SUGAR));
+                        equal(h, 10L, shop.net.stored(Items.SUGAR_CANE));
+                        all.hold(false);
+                    });
+                }));
+            });
+        }));
     }
 
     private static void whileAway(GameTestHelper h, int ticks, BiConsumer<FarShop, Job<ItemKey, BlockPos>> meanwhile, Consumer<Shop> after) {
