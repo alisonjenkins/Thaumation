@@ -138,7 +138,7 @@ public final class CallingTests {
             equal(h, state, net.storm().state());
             equal(h, before, all());
             h.assertTrue(!underWay(), "still under way");
-            equal(h, 0, h.getEntities(EntityType.ITEM, net.heart, 5).size());
+            equal(h, List.of(), h.getEntities(EntityType.ITEM, net.heart, 5).stream().map(drop -> drop.getItem().toString()).toList());
         }
     }
 
