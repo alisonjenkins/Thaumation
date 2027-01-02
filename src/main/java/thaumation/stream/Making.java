@@ -293,7 +293,8 @@ public final class Making {
         }
         Target target = spout.target();
         if (target != null && !serves(task) && known.containsKey(spout.getBlockPos())) {
-            return say("changed");
+            EngineState state = target.engine() == null ? null : target.engine().state();
+            return state == EngineState.OWNER_AWAY || state == EngineState.RESEARCH ? state.message() : say("changed");
         }
         if (spout.waitsFor().calls() && (target == null || target.engine() == null || spout.waitsFor() != Wait.SILENT)) {
             return spout.waitsFor().message();
