@@ -15,6 +15,7 @@ public abstract class Entity extends net.neoforged.neoforge.attachment.Attachmen
     public final double getX() { throw new AssertionError(); }
     public final double getY() { throw new AssertionError(); }
     public final double getZ() { throw new AssertionError(); }
+    public final net.minecraft.world.phys.AABB getBoundingBox() { throw new AssertionError(); }
     public final net.minecraft.world.phys.Vec3 getEyePosition() { throw new AssertionError(); }
     public final net.neoforged.neoforge.fluids.FluidType getEyeInFluidType() { throw new AssertionError(); }
     public final void setPos(net.minecraft.world.phys.Vec3 a0) { throw new AssertionError(); }
@@ -26,6 +27,8 @@ public abstract class Entity extends net.neoforged.neoforge.attachment.Attachmen
     public net.minecraft.core.RegistryAccess registryAccess() { throw new AssertionError(); }
     public net.minecraft.nbt.CompoundTag getPersistentData() { throw new AssertionError(); }
     public net.minecraft.network.chat.Component getDisplayName() { throw new AssertionError(); }
+    public net.minecraft.server.MinecraftServer getServer() { throw new AssertionError(); }
+    public net.minecraft.world.entity.Entity.RemovalReason getRemovalReason() { throw new AssertionError(); }
     public net.minecraft.world.entity.Pose getPose() { throw new AssertionError(); }
     public net.minecraft.world.entity.item.ItemEntity spawnAtLocation(net.minecraft.world.item.ItemStack a0) { throw new AssertionError(); }
     public net.minecraft.world.level.Level level() { throw new AssertionError(); }
@@ -41,4 +44,8 @@ public abstract class Entity extends net.neoforged.neoforge.attachment.Attachmen
     public void setPos(double a0, double a1, double a2) { throw new AssertionError(); }
     public void setShiftKeyDown(boolean a0) { throw new AssertionError(); }
     public void setYRot(float a0) { throw new AssertionError(); }
+    public enum RemovalReason {
+        ;
+        public boolean shouldDestroy() { throw new AssertionError(); }
+    }
 }
