@@ -1,0 +1,51 @@
+# A Calling from its beginning to the first item, by day and then by night. For looking at.
+include calling-hall.txt
+# A storm does not answer to a spectator, so the one who looks stands on something that cannot be seen.
+cmd setblock 9 -57 11 minecraft:barrier
+cmd setblock 7 -59 5 minecraft:barrier
+cmd setblock 4 -60 4 minecraft:barrier
+look 9.5 -56 11.5 facing 0 -58 0
+hud false
+sleep 4
+shot 1-asleep
+call 0 -60 0
+pulls 0 -60 0
+sleep 1.5
+shot 2-first-pull
+answer 0 -60 0 1
+sleep 0.7
+shot 3-drinking
+cmd time set 18000
+answer 0 -60 0 2
+pulls 0 -60 0
+sleep 2
+shot 4-night
+answer 0 -60 0 2
+look 7.5 -58 5.5 facing 1 -58.5 1
+pulls 0 -60 0
+sleep 1.5
+shot 5-close
+look 9.5 -56 11.5 facing 0 -58 0
+answer 0 -60 0 1
+pulls 0 -60 0
+sleep 2
+shot 6-last
+answer 0 -60 0 1
+sleep 0.4
+shot 7-won
+sleep 3
+shot 8-listening
+cmd time set 3000
+become 0 -60 0 gyre awake
+sleep 5
+shot 9-gyre
+become 0 -60 0 eddy awake
+sleep 6
+shot a-eddy
+become 0 -60 0 gyre awake
+look 4.5 -59 4.5 facing 0.5 -57.4 0.5
+sleep 6
+shot b-void
+cmd time set 18000
+sleep 2
+shot c-void-night

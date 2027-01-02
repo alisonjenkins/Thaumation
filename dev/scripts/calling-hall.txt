@@ -1,0 +1,20 @@
+# A hall with a sleeping Gyre, three Moorings and the jars for a Calling. For other scripts to include.
+world calling new
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd weather clear
+cmd time set 3000
+cmd fill -14 -61 -14 14 -61 14 minecraft:polished_andesite
+cmd fill -14 -60 -14 14 -50 -14 minecraft:stone_bricks
+cmd fill -15 -60 -14 -15 -50 14 minecraft:stone_bricks
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd gamemode creative @a
+mooring 5 -60 0
+mooring -5 -60 1
+mooring 1 -60 6
+jar 4 -60 -5 thaumaturge:ordo
+jar 5 -60 -5 thaumaturge:vacuos
+jar 6 -60 -5 thaumaturge:motus
+cmd thaumation fill 0 -60 0 120
+become 0 -60 0 gyre asleep

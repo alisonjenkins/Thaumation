@@ -215,6 +215,19 @@ public final class Driver {
             case "recipes" -> onServer(level -> RecipeLoops.write(level, Minecraft.getInstance().gameDirectory.toPath().resolve("recipes.jsonl")));
             // crash: ends the game at once, without saving, as a power cut does
             case "crash" -> Runtime.getRuntime().halt(1);
+            // x y z, a Mooring that is full of Ordo
+            case "mooring" -> onServer(level -> Callings.mooring(level, Hands.pos(a, 0)));
+            // x y z rank phase
+            case "become" -> onServer(level -> Callings.become(level, Hands.pos(a, 0), a[3], a[4]));
+            case "call" -> onServer(level -> Callings.begin(level, Hands.pos(a, 0)));
+            // pulls x y z: waits until the storm pulls at a Mooring
+            case "pulls" -> awaitPull(Hands.pos(a, 0));
+            // answer x y z times: touches each Mooring a second after the storm pulls at it
+            case "answer" -> {
+                for (int i = 0; i < Integer.parseInt(a[3]); i++) {
+                    answer(Hands.pos(a, 0));
+                }
+            }
             // ticks name seconds: how long the server works on each tick
             case "ticks" -> {
                 serverTicks.start(a[0]);
@@ -366,6 +379,26 @@ public final class Driver {
 
     private interface OnServer {
         void run(ServerLevel level) throws Exception;
+    }
+
+    private void answer(BlockPos heart) throws Exception {
+        boolean[] done = {false};
+        while (!done[0]) {
+            awaitPull(heart);
+            Thread.sleep(1000);
+            onServer(level -> done[0] = Callings.answer(level, heart));
+        }
+    }
+
+    private void awaitPull(BlockPos heart) throws Exception {
+        boolean[] pulled = {false};
+        for (int i = 0; i < 300 && !pulled[0]; i++) {
+            Thread.sleep(100);
+            onServer(level -> pulled[0] = !((EddyHeartBlockEntity) level.getBlockEntity(heart)).pulled().isEmpty());
+        }
+        if (!pulled[0]) {
+            throw new IllegalStateException("the storm pulled at nothing");
+        }
     }
 
     private void onServer(OnServer step) throws Exception {
