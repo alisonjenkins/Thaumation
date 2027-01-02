@@ -64,7 +64,8 @@ final class Stance {
         teeter = 0;
     }
 
-    private void settle() {
+    /** Makes the middle of the block that it is in the place to stay. */
+    void settle() {
         spot = Vec3.atBottomCenterOf(cell());
         from = spot;
     }

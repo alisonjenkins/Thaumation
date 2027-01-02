@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import thaumation.Thaumation;
 import thaumation.golem.LunarHead;
 
@@ -35,7 +36,8 @@ public final class LunarMind {
     private GolemComputer computer;
     private Order current;
     private boolean commands;
-    private boolean inHand;
+    private WrappedGoal seat;
+    private boolean acted;
     private int atPrompt;
     private int heldFast;
     private int pause;
@@ -93,16 +95,33 @@ public final class LunarMind {
         computer.keepAlive(level, body.blockPosition());
         lookAround();
         takeOrLeave();
-        if (commands && body.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() == goal)) {
-            body.goalSelector.addGoal(MindGoal.PRIORITY, goal);
-        }
-        if (inHand || current == null) {
+        keepGoal();
+        if (acted || current == null) {
             heldFast = 0;
         } else if (++heldFast > HELD_FAST_TICKS) {
             heldFast = 0;
+            stance.settle();
             answer(no("Something holds the golem fast"));
         }
+        acted = false;
         return true;
+    }
+
+    /**
+     * Thaumaturge throws all goals of a golem away and begins anew when its build changes or a bell calls it. One that
+     * ran is not told, and would keep the golem's legs from every other goal for good.
+     */
+    private void keepGoal() {
+        if (seat != null && !body.goalSelector.getAvailableGoals().contains(seat)) {
+            if (seat.isRunning()) {
+                seat.stop();
+            }
+            seat = null;
+        }
+        if (seat == null && commands) {
+            body.goalSelector.addGoal(MindGoal.PRIORITY, goal);
+            seat = body.goalSelector.getAvailableGoals().stream().filter(g -> g.getGoal() == goal).findFirst().orElseThrow();
+        }
     }
 
     private int id(ServerLevel level) {
@@ -143,7 +162,6 @@ public final class LunarMind {
     }
 
     void takeOver(boolean taken) {
-        inHand = taken;
         if (taken) {
             stance.take();
         } else {
@@ -152,6 +170,7 @@ public final class LunarMind {
     }
 
     void act() {
+        acted = true;
         if (pause > 0) {
             pause--;
             stance.hold();
