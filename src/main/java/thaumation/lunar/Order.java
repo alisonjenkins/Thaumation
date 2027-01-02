@@ -5,6 +5,7 @@ record Order(GolemApi from, int run, int id, Deed deed, Kind kind) {
     enum Kind {
         /** Done at once, and seals go on. */
         LOOK,
+        /** Takes the golem's time, and no vis. */
         TURN,
         /** Costs vis once it is done. */
         WORK

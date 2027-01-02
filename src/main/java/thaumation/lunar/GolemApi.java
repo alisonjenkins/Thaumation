@@ -22,15 +22,19 @@ public final class GolemApi implements ILuaAPI {
     private static final String DONE = "golem_done";
     /** As a turtle has, though a golem has only one hand or two: programs look through all of them. */
     private static final int SLOTS = 16;
+    /** No golem has more hands than would hold this. */
+    private static final int MOST_CALLED = 1024;
 
     private final IComputerSystem computer;
     private final LunarMind mind;
+    private final Speaker speaker;
     private final AtomicInteger asked = new AtomicInteger();
     private final AtomicInteger run = new AtomicInteger();
 
     GolemApi(IComputerSystem computer, LunarMind mind) {
         this.computer = computer;
         this.mind = mind;
+        speaker = new Speaker(computer);
     }
 
     @Override
@@ -177,6 +181,18 @@ public final class GolemApi implements ILuaAPI {
     @LuaFunction
     public final MethodResult inspectDown() {
         return ask(LOOK, mind -> mind.work().inspect(Way.DOWN));
+    }
+
+    /** Has the storm send something to the golem's hands, and waits for it. Answers how many came, and why not all. */
+    @LuaFunction
+    public final MethodResult call(String item, Optional<Integer> amount) throws LuaException {
+        return ask(TURN, new Errand.Call(speaker, Names.item(item), Names.amount(amount.orElse(1), MOST_CALLED)));
+    }
+
+    /** Sends all that the golem holds to the storm. Answers how many left, and why not all. */
+    @LuaFunction
+    public final MethodResult sendHome() {
+        return ask(TURN, new Errand.SendHome(speaker));
     }
 
     /** False for a hand that this golem does not have. */

@@ -1,6 +1,7 @@
 package thaumation.lunar;
 
 import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
+import com.leclowndu93150.thaumaturge.api.golems.IGolemHands;
 import dan200.computercraft.api.ComputerCraftAPI;
 import dan200.computercraft.api.component.ComputerComponent;
 import java.util.Queue;
@@ -64,6 +65,19 @@ public final class LunarMind {
 
     GolemWork work() {
         return work;
+    }
+
+    IGolemHands hands() {
+        return golem.hands();
+    }
+
+    Mob body() {
+        return body;
+    }
+
+    /** Whether the golem is in the world and still does this because a program waits for it. */
+    boolean isAt(Order.Deed deed) {
+        return body.isAlive() && !body.isRemoved() && current != null && current.deed() == deed && current.isWanted();
     }
 
     /** Whether a program has the golem in hand, and seals have to wait. */
