@@ -175,7 +175,7 @@ public final class Streams {
         clock++;
         making.tick(level);
         if (web.size() == 0 && traffic.isEmpty()) {
-            deliveries.clear();
+            deliveries.clear("the Heart has no Ring yet");
             return;
         }
         if (clock % SECOND == 0) {

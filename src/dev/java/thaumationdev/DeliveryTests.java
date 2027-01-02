@@ -134,7 +134,7 @@ public final class DeliveryTests {
         s.talk.once(then, "return golem.sendHome()", "128").thenExecute(() -> equal(h, 0, s.held())).thenWaitUntil(s::allHome);
         s.talk.once(then, "return golem.call('minecraft:wheat', 0)", "ask:1: Amount 0 out of range, from 1 to 1024")
                 .thenExecute(() -> h.setBlock(RING, Blocks.AIR));
-        s.talk.once(then, "return golem.call('minecraft:wheat')", "nil the streams of the storm are gone").thenSucceed();
+        s.talk.once(then, "return golem.call('minecraft:wheat')", "nil the Heart has no Ring yet").thenSucceed();
     }
 
     /** Whatever happens once it has set out. */

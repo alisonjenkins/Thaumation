@@ -86,9 +86,13 @@ final class Deliveries {
     }
 
     void clear() {
+        clear("the streams of the storm are gone");
+    }
+
+    void clear(String reason) {
         for (List<Delivery> all : List.of(waiting, List.copyOf(travelling.values()))) {
             all.forEach(delivery -> {
-                delivery.fail("the streams of the storm are gone");
+                delivery.fail(reason);
                 delivery.end(0);
             });
         }
