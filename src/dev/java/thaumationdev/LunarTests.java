@@ -788,14 +788,18 @@ public final class LunarTests {
                 golem.up() say('paid') while not fs.exists('go') do sleep(0.05) end say(golem.forward()) say('end')
                 """);
         BlockPos pos = h.absolutePos(START);
-        float[] vis = {0, 0};
+        float[] vis = {0};
         int[] sips = {0};
+        boolean[] weak = {false};
         int base = AuraHelper.getAuraBase(h.getLevel(), pos);
         // One by one, as more vis flows in from around than the golem sips.
         h.onEachTick(() -> {
             float now = AuraHelper.getVis(h.getLevel(), pos);
             sips[0] += Math.abs(vis[0] - now - 0.05F) < 0.005F ? 1 : 0;
-            vis[0] = now;
+            if (weak[0]) {
+                AuraHelper.drainVis(h.getLevel(), pos, now - base / 8F, false);
+            }
+            vis[0] = AuraHelper.getVis(h.getLevel(), pos);
         });
         h.startSequence()
                 .thenExecute(() -> {
@@ -807,17 +811,22 @@ public final class LunarTests {
                 .thenWaitUntil(() -> scene.saidAll("paid"))
                 .thenExecute(() -> {
                     h.assertTrue(sips[0] <= 40 && sips[0] > 30, "40 deeds cost " + sips[0] + " sips");
-                    AuraHelper.drainVis(h.getLevel(), pos, Float.MAX_VALUE, false);
-                    AuraHelper.addVis(h.getLevel(), pos, base / 8F);
-                    vis[1] = AuraHelper.getVis(h.getLevel(), pos);
+                    weak[0] = true;
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    sips[0] = 0;
                     Minds.write(scene.server, scene.id, "go", "");
                 })
                 .thenExecuteFor(100, () -> {
                     scene.saidAll("paid");
                     scene.stands(START);
-                    h.assertTrue(AuraHelper.getVis(h.getLevel(), pos) >= vis[1], "it sipped from a weak aura");
+                    equal(h, 0, sips[0]);
                 })
-                .thenExecute(() -> AuraHelper.addVis(h.getLevel(), pos, base))
+                .thenExecute(() -> {
+                    weak[0] = false;
+                    AuraHelper.addVis(h.getLevel(), pos, base);
+                })
                 .thenWaitUntil(() -> scene.saidAll("paid", "true", "end"))
                 .thenSucceed();
     }
