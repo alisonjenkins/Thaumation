@@ -3,7 +3,9 @@ package thaumationdev;
 import static thaumationdev.StorageTests.equal;
 
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
@@ -13,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import thaumation.Config;
 import thaumation.Lore;
@@ -20,8 +23,12 @@ import thaumation.engine.EngineMenu;
 import thaumation.engine.EngineState;
 import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.lunar.DeskMind;
+import thaumation.storage.ItemKey;
+import thaumation.stream.Choice;
+import thaumation.stream.Sigil;
+import thaumation.stream.SpoutBlockEntity;
 
-/** What programs on Lunar Minds can tell Engines. */
+/** What programs on Lunar Minds can tell Engines and Spouts. */
 @PrefixGameTestTemplate(false)
 public final class CommandTests {
     private static final int PATIENCE = 20_000;
@@ -123,5 +130,87 @@ public final class CommandTests {
             equal(h, 13, EngineState.UNFIT.ordinal());
             equal(h, 14, EngineState.STILLED.ordinal());
         }).thenSucceed();
+    }
+
+    private static Choice of(Item item) {
+        return Choice.of(ItemKey.of(new ItemStack(item)));
+    }
+
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = "lunar_voice", timeoutTicks = PATIENCE)
+    public static void tellsASpoutWhatToKeep(GameTestHelper h) {
+        StreamTests.Net net = new StreamTests.Net(h, HEART).fuelled();
+        net.store(Items.WHEAT, 64);
+        net.store(Items.BREAD, 64);
+        ServerPlayer owner = scholar(h, Lore.STREAMS, Lore.SPOUTS);
+        BlockPos chest = net.chest(5, 0, 0);
+        BlockPos at = net.reach(HEART.east(4), Direction.EAST, Sigil.KEEP, of(Items.WHEAT));
+        NameTagTests.name(h, owner, at, NameTagTests.tag("Larder", 1));
+        net.spoutAt(at).setAmount(owner, 5);
+        Talk talk = introduced(h, owner);
+        GameTestSequence then = h.startSequence().thenWaitUntil(() -> equal(h, 5, net.in(chest, Items.WHEAT)));
+        talk.once(then, "s = spouts.find('Larder') return s.keep('minecraft:wheat', 12)", "true")
+                .thenWaitUntil(() -> equal(h, 12, net.in(chest, Items.WHEAT)));
+        talk.until(then, "return s.keep('minecraft:bread')", "true").thenWaitUntil(() -> equal(h, 12, net.in(chest, Items.BREAD)));
+        talk.once(then, "local t = s.status() return t.sigil, t.amount, t.named[1].name, t.waits", "keep 12 minecraft:bread nil");
+        talk.once(then, "return s.draw({})", "nil the Spout does not have the Sigil of Drawing");
+        talk.once(then, "return s.keep('minecraft:bread', 10000)", "ask:1: Amount 10000 out of range, from 1 to 9999");
+        talk.once(then, "sleep(1) return s.keep('minecraft:bread', 1), s.keep('minecraft:bread', 2)",
+                "true nil the Spout has only just been told something else").thenExecute(() -> {
+                    equal(h, 64L, net.stored(Items.WHEAT) + net.in(chest, Items.WHEAT));
+                    equal(h, 64L, net.stored(Items.BREAD) + net.in(chest, Items.BREAD));
+                    equal(h, Sigil.KEEP, net.spoutAt(at).sigil());
+                    h.assertTrue(net.spoutAt(at).actsFor(owner.getUUID()), "it acts for somebody else");
+                }).thenSucceed();
+    }
+
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = "lunar_voice", timeoutTicks = PATIENCE)
+    public static void tellsASpoutWhatToDraw(GameTestHelper h) {
+        StreamTests.Net net = new StreamTests.Net(h, HEART).fuelled();
+        ServerPlayer owner = scholar(h, Lore.STREAMS, Lore.SPOUTS);
+        BlockPos chest = net.chest(5, 0, 0, new ItemStack(Items.WHEAT, 10), new ItemStack(Items.COBBLESTONE, 10), new ItemStack(Items.STICK, 10));
+        BlockPos at = net.reach(HEART.east(4), Direction.EAST, Sigil.DRAW, of(Items.DIAMOND));
+        net.spoutAt(at).setChoices(owner, List.of(of(Items.DIAMOND)));
+        NameTagTests.name(h, owner, at, NameTagTests.tag("Drain", 1));
+        Talk talk = introduced(h, owner);
+        GameTestSequence then = talk.once(h.startSequence(), "s = spouts.find('Drain') return s.draw({{name = 'minecraft:wheat'}, {aspect = 'terra'}})", "true")
+                .thenWaitUntil(() -> equal(h, 20L, net.stored(Items.WHEAT) + net.stored(Items.COBBLESTONE)));
+        talk.once(then, "local n = s.status().named return #n, n[1].name, n[2].aspect", "2 minecraft:wheat terra")
+                .thenExecute(() -> equal(h, 10, net.in(chest, Items.STICK)));
+        talk.once(then, "return s.draw({name = 'wheat', aspect = 'terra'})", "ask:1: A Spout is told either a name or an aspect at a time");
+        talk.once(then, "return s.welcome({})", "ask:1: Say what is welcome, by name or by aspect");
+        talk.until(then, "return s.draw({})", "true").thenWaitUntil(() -> equal(h, 10L, net.stored(Items.STICK))).thenSucceed();
+    }
+
+    /** Neither one of somebody else's, nor one that was never allowed to open what it stands at. */
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = "lunar_voice", timeoutTicks = PATIENCE)
+    public static void aSpoutKeepsToItsKeepersRights(GameTestHelper h) {
+        StreamTests.Net net = new StreamTests.Net(h, HEART).fuelled();
+        net.store(Items.WHEAT, 64);
+        ServerPlayer owner = scholar(h, Lore.STREAMS, Lore.SPOUTS);
+        ServerPlayer stranger = scholar(h, Lore.STREAMS, Lore.SPOUTS);
+        ServerPlayer novice = scholar(h, Lore.STREAMS);
+        BlockPos chest = net.chest(5, 0, 0);
+        BlockPos[] at = new BlockPos[1];
+        TurtleTests.during((PlayerInteractEvent.RightClickBlock e) -> e.setCanceled(e.getPos().equals(h.absolutePos(chest))),
+                PlayerInteractEvent.RightClickBlock.class, () -> {
+                    at[0] = net.reach(HEART.east(4), Direction.EAST, Sigil.KEEP, of(Items.WHEAT));
+                    net.spoutAt(at[0]).setChoices(owner, List.of(of(Items.WHEAT)));
+                });
+        NameTagTests.name(h, owner, at[0], NameTagTests.tag("Barred", 1));
+        Talk talk = introduced(h, owner);
+        GameTestSequence then = talk.until(h.startSequence(), "s = spouts.find('Barred') return s.status().waits", "forbidden");
+        talk.once(then, "return s.keep('minecraft:wheat', 9)", "true").thenIdle(100)
+                .thenExecute(() -> equal(h, 0, net.in(chest, Items.WHEAT)));
+        talk.once(then, "return s.status().waits", "forbidden").thenExecute(() -> {
+            SpoutBlockEntity spout = net.spoutAt(at[0]);
+            spout.setChoices(stranger, List.of(of(Items.WHEAT)));
+        });
+        talk.once(then, "return s.keep('minecraft:wheat', 10)", "nil the Spout acts for somebody else");
+        talk.once(then, "local all = spouts.list() return #all, spouts.find('Barred')", "0 nil no Spout of yours is called Barred")
+                .thenExecute(() -> {
+                    Talk.touch(h, novice, HEART);
+                    Talk.touch(h, novice, DESK);
+                });
+        talk.once(then, "return spouts.list()", "nil whoever introduced this mind has not learned how Spouts work").thenSucceed();
     }
 }

@@ -456,12 +456,12 @@ public final class Streams {
 
     /** Null if it is not loaded or not ours. */
     @Nullable
-    SpoutBlockEntity spout(ServerLevel level, BlockPos place) {
+    public SpoutBlockEntity spout(ServerLevel level, BlockPos place) {
         return web.contains(place) && level.isLoaded(place) && level.getBlockEntity(place) instanceof SpoutBlockEntity spout
                 && heart.getBlockPos().equals(spout.heart()) ? spout : null;
     }
 
-    List<SpoutBlockEntity> spouts(ServerLevel level) {
+    public List<SpoutBlockEntity> spouts(ServerLevel level) {
         List<SpoutBlockEntity> found = new ArrayList<>();
         for (BlockPos place : web.places()) {
             SpoutBlockEntity spout = web.isEnd(place) ? spout(level, place) : null;
@@ -475,6 +475,10 @@ public final class Streams {
     /** Lets every Spout look again soon. */
     public void wake() {
         due.clear();
+    }
+
+    void wake(BlockPos spout) {
+        due.remove(spout);
     }
 
     /** Gives a turn to the Spout that has waited longest, or to the one among those that work for a job. */

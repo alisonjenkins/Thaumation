@@ -99,7 +99,7 @@ public final class VoiceTests {
         Talk mind = new Talk(h).at(DESK.east(2), DeskMind.BLOCK.get());
         String all = "return aura ~= nil, storm ~= nil, engines ~= nil, spouts ~= nil, _G.thaumation";
         GameTestSequence then = plain.once(h.startSequence(), all, "false false false false nil");
-        mind.once(then, all, "true true true false nil").thenSucceed();
+        mind.once(then, all, "true true true true nil").thenSucceed();
     }
 
     /** Spoken to by wand, in the name of whoever held it, and only for as long as it is the same storm. */

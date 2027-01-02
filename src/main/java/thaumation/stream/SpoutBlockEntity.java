@@ -33,6 +33,7 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
     public static final int MAX_GIVES = 3;
     public static final int MAX_PORTION = 999;
     private static final int ASK_AGAIN_TICKS = 1200;
+    private static final int HEED_TICKS = 20;
     private static final Wait[] WAITS = Wait.values();
 
     private final SpoutWork work = new SpoutWork(this);
@@ -54,6 +55,8 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
     private boolean allowed;
     private String askedFor = "";
     private long askAgain;
+    /** Programs change their minds faster than a Spout could work. */
+    private long heedAgain;
 
     public SpoutBlockEntity(BlockPos pos, BlockState state) {
         super(Thaumation.SPOUT_ENTITY.get(), pos, state);
@@ -198,6 +201,35 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
     @Nullable
     UUID keeper() {
         return keeper;
+    }
+
+    public boolean actsFor(UUID player) {
+        return player.equals(keeper);
+    }
+
+    /**
+     * What a program may tell it, which is to name other things to the Sigil that it has. It goes on acting for its keeper, with
+     * the rights that it had. False if it was told something else only just before.
+     */
+    public boolean advise(List<Choice> choices, int amount) {
+        if (choices.equals(this.choices) && amount == this.amount) {
+            return true;
+        }
+        long now = level.getGameTime();
+        if (now < heedAgain) {
+            return false;
+        }
+        heedAgain = now + HEED_TICKS;
+        this.choices = List.copyOf(choices);
+        this.amount = Math.clamp(amount, 1, MAX_AMOUNT);
+        work.settingsChanged();
+        wait = Wait.NOTHING;
+        Streams streams = streams();
+        if (streams != null) {
+            streams.wake(worldPosition);
+        }
+        sync();
+        return true;
     }
 
     /** From now on it acts in the name of {@code player}. */
