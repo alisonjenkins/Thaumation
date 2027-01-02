@@ -1,0 +1,91 @@
+# A golem calls for bread and gets it along a ribbon of light, sends it home, and a desk sends wheat to a Spout by its name.
+world lunar-delivery new
+cmd gamerule sendCommandFeedback false
+cmd difficulty peaceful
+cmd weather clear
+cmd time set 3000
+cmd gamerule doDaylightCycle false
+cmd gamemode survival @a
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+cmd fill -20 -60 9 20 -52 9 minecraft:stone_bricks
+cmd setblock 0 -60 4 thaumation:eddy_heart
+jar 0 -61 4 thaumaturge:motus
+cmd setblock 0 -56 4 thaumation:stream_ring
+store 0 -60 4 minecraft:wheat 300
+store 0 -60 4 minecraft:bread 200
+cmd setblock -7 -60 5 minecraft:chest[facing=east]
+spout -6 -60 5 west keep 8 minecraft:bread
+link 0 -60 4 0 -56 4 -6 -60 5
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:streams
+cmd thaumaturge research @a grant thaumation:spouts
+hud true
+# It belongs to whoever plays.
+golem 5 -60 3 lunar -
+sleep 1
+cmd item replace entity @a weapon.mainhand with thaumaturge:wand
+look 2.5 -60 2 -90 30
+sleep 1
+use 0 -60 4
+pat 5 -60 3
+sleep 0.3
+shot 1-introduced
+cmd item replace entity @a weapon.mainhand with minecraft:air
+sleep 1
+pat 5 -60 3
+sleep 2
+type lua
+key 257
+sleep 1
+type golem.call("minecraft:bread", 100)
+key 257
+close
+look 2.5 -58.5 -4 0 20
+sleep 1.2
+shot 2-ribbon
+sleep 1
+shot 3-ribbon-later
+look 2.5 -60 2 -90 30
+sleep 5
+shot 4-bread-in-hand
+pat 5 -60 3
+sleep 1
+shot 5-answer
+type golem.sendHome()
+key 257
+close
+look 2.5 -58.5 -4 0 20
+sleep 1
+shot 6-going-home
+sleep 5
+shot 7-ribbon-gone
+look 2.5 -60 2 -90 30
+sleep 0.5
+pat 5 -60 3
+sleep 1
+type require("thaumation.storm").send("minecraft:wheat", 70, "Larder")
+key 257
+sleep 1
+shot 8-no-larder
+close
+cmd item replace entity @a weapon.mainhand with minecraft:name_tag[minecraft:custom_name='"Larder"'] 1
+look -5 -60 2 10 20
+sleep 0.5
+use -6 -60 5
+sleep 0.5
+cmd item replace entity @a weapon.mainhand with minecraft:air
+look 2.5 -60 2 -90 30
+sleep 0.5
+pat 5 -60 3
+sleep 1
+type require("thaumation.storm").send("minecraft:wheat", 70, "Larder")
+key 257
+sleep 8
+shot 9-sent
+close
+look -5 -60 2 10 20
+sleep 1
+use -7 -60 5
+sleep 1
+shot 10-chest
+close
