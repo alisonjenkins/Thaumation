@@ -4,19 +4,24 @@ import static thaumationdev.StorageTests.equal;
 
 import com.leclowndu93150.thaumaturge.api.golems.GolemHelper;
 import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
+import com.leclowndu93150.thaumaturge.api.golems.seals.SealPos;
 import com.leclowndu93150.thaumaturge.api.golems.tasks.Task;
+import com.leclowndu93150.thaumaturge.content.golem.EntityThaumaturgeGolem;
 import com.mojang.authlib.GameProfile;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.MenuProvider;
@@ -28,7 +33,10 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -43,6 +51,8 @@ import thaumationdev.Minds.Build;
 @PrefixGameTestTemplate(false)
 public final class LunarTests {
     private static final String LUNAR = "lunar";
+    /** The test server ticks as fast as it can, while computers start and run at their own pace. */
+    private static final int PATIENCE = 20_000;
     private static final BlockPos START = new BlockPos(5, 2, 5);
     private static final UUID OWNER = UUID.fromString("2b6f4f0e-51f4-4c2c-8a44-0d5f2f7e1a10");
 
@@ -122,7 +132,7 @@ public final class LunarTests {
         }
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 200)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void runsAFileOnTheGolemsOwnComputer(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, "say(os.getComputerID(), golem ~= nil, turtle ~= nil)").wake();
         h.succeedWhen(() -> {
@@ -131,7 +141,7 @@ public final class LunarTests {
         });
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 200)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void aNewGolemGetsANumberAndAnOrdinaryOneDoesNot(GameTestHelper h) {
         Scene lunar = new Scene(h, Build.WORKER, null).wake();
         Mob plain = Minds.make(h.getLevel(), h.absoluteVec(Vec3.atBottomCenterOf(START.east(3))), Build.ORDINARY, OWNER);
@@ -147,7 +157,7 @@ public final class LunarTests {
     }
 
     /** As the game does it: the golem is written down, goes, and a new one is made from what was written. */
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 400)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void oneComputerAfterReload(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, "say('up') while true do golem.turnLeft() end").wake();
         h.startSequence()
@@ -173,7 +183,7 @@ public final class LunarTests {
                 .thenSucceed();
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 200)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void opensForItsOwnerOnly(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, "").wake();
         int[] opened = {0};
@@ -204,7 +214,7 @@ public final class LunarTests {
         });
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 600)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void walksFromMiddleToMiddle(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, """
                 for i = 1, 3 do say(golem.forward()) end
@@ -220,7 +230,7 @@ public final class LunarTests {
         });
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 600)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void saysWhyItCannotGo(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, """
                 say(golem.detect()) say(golem.forward()) golem.turnRight()
@@ -239,7 +249,7 @@ public final class LunarTests {
         });
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 600)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void climbsSlabsAndNotBlocks(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, """
                 say(golem.forward()) say(golem.forward()) say(golem.forward()) say(golem.forward())
@@ -254,7 +264,7 @@ public final class LunarTests {
         });
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 800)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void fliesUpAndDown(GameTestHelper h) {
         Scene scene = new Scene(h, Build.FLYER, """
                 say(golem.up()) say(golem.up()) say(golem.forward()) say(golem.down()) say(golem.down()) say(golem.down())
@@ -266,7 +276,7 @@ public final class LunarTests {
         });
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 600)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void digsAndPlacesUnderItself(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, """
                 say(golem.digDown()) say(golem.getItemCount()) say(golem.getItemDetail().name)
@@ -284,7 +294,7 @@ public final class LunarTests {
         });
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 600)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void dropsWhatFullHandsCannotTake(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, "say(golem.dig()) say(golem.digUp()) say('end') sleep(1000)")
                 .holds(new ItemStack(Items.COBBLESTONE, 63), new ItemStack(Items.BRICKS, 64));
@@ -300,7 +310,7 @@ public final class LunarTests {
         });
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 600)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void spillsAChestAndKeepsNamedThings(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, "say(golem.dig()) say('end') sleep(1000)");
         h.setBlock(START.south(), Blocks.CHEST);
@@ -315,7 +325,7 @@ public final class LunarTests {
         });
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 600)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void saysWhyItCannotWork(GameTestHelper h) {
         Scene scene = new Scene(h, Build.ARMLESS, """
                 say(golem.dig()) say(golem.place()) say(golem.placeUp()) say(golem.getItemCount(1), golem.getItemCount(9), golem.select(9))
@@ -332,18 +342,26 @@ public final class LunarTests {
     }
 
     /** What a mod that protects land does. It must see the owner, and nothing may be lost by its no. */
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = "lunar_protected", timeoutTicks = 600)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = "lunar_protected", timeoutTicks = PATIENCE)
     public static void asksAsItsOwnerAndTakesNo(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, """
                 say(golem.dig()) say(golem.placeUp()) say(golem.getItemCount()) say("end") sleep(1000)
                 """).holds(new ItemStack(Items.BRICKS, 7));
         h.setBlock(START.south(), Blocks.COBBLESTONE);
         int[] asked = new int[2];
+        // Only here: other tests must not notice if this one fails.
+        AABB here = h.getBounds();
         Consumer<BlockEvent.BreakEvent> noBreaking = e -> {
+            if (!here.contains(Vec3.atCenterOf(e.getPos()))) {
+                return;
+            }
             asked[0] += e.getPlayer().getUUID().equals(OWNER) ? 1 : 0;
             e.setCanceled(true);
         };
         Consumer<BlockEvent.EntityPlaceEvent> noPlacing = e -> {
+            if (!here.contains(Vec3.atCenterOf(e.getPos()))) {
+                return;
+            }
             asked[1] += e.getEntity() != null && e.getEntity().getUUID().equals(OWNER) ? 1 : 0;
             e.setCanceled(true);
         };
@@ -365,7 +383,7 @@ public final class LunarTests {
     }
 
     /** Anything in any order, with the count taken on every tick. */
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 2400)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void neverLosesOrCopiesWhateverItDoes(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, """
                 math.randomseed(7)
@@ -386,7 +404,7 @@ public final class LunarTests {
         h.succeedWhen(() -> scene.saidAll("end"));
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 800)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void sealsWaitForTheProgram(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, "golem.turnLeft() sleep(5) say('end')").wake();
         Task task = Task.atBlock(null, h.absolutePos(START.south(5)));
@@ -403,7 +421,7 @@ public final class LunarTests {
                 .thenSucceed();
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = 1000)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void letsGoOfATaskWhenAProgramStarts(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, "sleep(3) golem.turnLeft() sleep(3) say('end')").wake();
         Task task = Task.atBlock(null, h.absolutePos(new BlockPos(20, 2, 5)));
@@ -418,6 +436,80 @@ public final class LunarTests {
                 .thenIdle(3)
                 .thenExecute(() -> h.assertFalse(task.isClaimed() || task.isCompleted(), "the task is stuck with the golem"))
                 .thenWaitUntil(() -> scene.saidAll("end"))
+                .thenWaitUntil(() -> h.assertTrue(task.isCompleted(), "the task is not done"))
+                .thenSucceed();
+    }
+
+    /** The same with a real seal, which finds work for golems by itself. */
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
+    public static void collectsForASealOnceTheProgramEnds(GameTestHelper h) {
+        Scene scene = new Scene(h, Build.ARMLESS, "golem.turnLeft() sleep(6) say('end')").wake();
+        BlockPos sealed = START.south(4).below();
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(scene.commands(), "the program does not have the golem"))
+                .thenExecute(() -> {
+                    FakePlayer player = new FakePlayer(h.getLevel(), new GameProfile(OWNER, "owner"));
+                    player.setPos(h.absoluteVec(Vec3.atCenterOf(START.south(6))));
+                    ItemStack seal = GolemHelper.getSealStack(ResourceLocation.parse("thaumaturge:pickup"));
+                    player.setItemInHand(InteractionHand.MAIN_HAND, seal);
+                    BlockPos at = h.absolutePos(sealed);
+                    seal.onItemUseFirst(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                            new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false)));
+                    h.assertTrue(GolemHelper.getSealEntity(h.getLevel(), new SealPos(at, Direction.UP)) != null, "no seal");
+                    h.spawnItem(Items.WHEAT, Vec3.atBottomCenterOf(sealed.above()));
+                })
+                .thenExecuteFor(90, () -> equal(h, 1, scene.onGround(Items.WHEAT)))
+                .thenWaitUntil(() -> scene.saidAll("end"))
+                .thenWaitUntil(() -> {
+                    equal(h, 0, scene.onGround(Items.WHEAT));
+                    equal(h, 1, scene.all(Items.WHEAT));
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
+    public static void answersThoughAFetterHoldsIt(GameTestHelper h) {
+        Scene scene = new Scene(h, Build.WORKER, """
+                golem.turnLeft() sleep(2) say(golem.forward()) sleep(2) say(golem.forward()) say("end") sleep(1000)
+                """);
+        h.setBlock(START.below(), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("thaumaturge:golem_fetter")));
+        scene.wake();
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(scene.commands(), "the program does not have the golem"))
+                .thenIdle(10)
+                .thenExecute(() -> h.setBlock(START.below(2), Blocks.REDSTONE_BLOCK))
+                .thenWaitUntil(() -> scene.saidAll("false Something holds the golem fast"))
+                .thenExecute(() -> {
+                    scene.stands(START);
+                    h.setBlock(START.below(2), Blocks.STONE);
+                })
+                .thenWaitUntil(() -> {
+                    scene.saidAll("false Something holds the golem fast", "true", "end");
+                    scene.stands(START.east());
+                })
+                .thenSucceed();
+    }
+
+    /** The bell makes a golem follow its owner, for which Thaumaturge throws all its goals away and begins anew. */
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
+    public static void outlastsTheBell(GameTestHelper h) {
+        Scene scene = new Scene(h, Build.WORKER, "for i = 1, 20 do golem.turnLeft() end say('end')").wake();
+        EntityThaumaturgeGolem golem = (EntityThaumaturgeGolem) scene.golem;
+        Task task = Task.atBlock(null, h.absolutePos(START.south(5)));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(scene.commands(), "the program does not have the golem"))
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    golem.setFollowingOwner(true);
+                    golem.applyBuild(golem.properties());
+                })
+                .thenIdle(10)
+                .thenExecute(() -> {
+                    golem.setFollowingOwner(false);
+                    golem.applyBuild(golem.properties());
+                })
+                .thenWaitUntil(() -> scene.saidAll("end"))
+                .thenExecute(() -> GolemHelper.addGolemTask(h.getLevel(), task))
                 .thenWaitUntil(() -> h.assertTrue(task.isCompleted(), "the task is not done"))
                 .thenSucceed();
     }
