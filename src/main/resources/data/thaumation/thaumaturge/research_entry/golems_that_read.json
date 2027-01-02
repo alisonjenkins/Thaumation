@@ -48,6 +48,14 @@
       "text": "research.thaumation.golems_that_read.stage_1"
     }
   ],
+  "addenda": [
+    {
+      "text": "research.thaumation.golems_that_read.addendum_0",
+      "required_research": [
+        "thaumation:streams"
+      ]
+    }
+  ],
   "note_aspects": [
     {
       "aspect": "thaumaturge:cognitio",

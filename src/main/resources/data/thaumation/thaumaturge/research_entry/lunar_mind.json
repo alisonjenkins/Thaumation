@@ -35,6 +35,29 @@
       "text": "research.thaumation.lunar_mind.stage_1"
     }
   ],
+  "addenda": [
+    {
+      "text": "research.thaumation.lunar_mind.addendum_0",
+      "required_research": [
+        "thaumation:streams"
+      ]
+    },
+    {
+      "text": "research.thaumation.lunar_mind.addendum_1",
+      "required_research": [
+        "thaumation:streams",
+        "thaumation:spouts"
+      ]
+    },
+    {
+      "text": "research.thaumation.lunar_mind.addendum_2",
+      "required_research": [
+        "thaumation:streams",
+        "thaumation:spouts",
+        "thaumation:greater_sigils"
+      ]
+    }
+  ],
   "note_aspects": [
     {
       "aspect": "thaumaturge:cognitio",
