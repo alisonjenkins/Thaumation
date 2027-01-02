@@ -16,7 +16,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import thaumation.Thaumation;
 
 /** How the storm would make what a player asked for, or what became of it. */
-public record PlanPayload(int containerId, int id, int amount, Answer answer, List<Line> lines) implements CustomPacketPayload {
+public record PlanPayload(int containerId, int serial, int id, int amount, Answer answer, List<Line> lines) implements CustomPacketPayload {
     public enum Answer {
         READY, MISSING, NO_WAY, TOO_LARGE,
         /** The player agreed, and it has begun. */
@@ -52,6 +52,7 @@ public record PlanPayload(int containerId, int id, int amount, Answer answer, Li
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PlanPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, PlanPayload::containerId,
+            ByteBufCodecs.VAR_INT, PlanPayload::serial,
             ByteBufCodecs.VAR_INT, PlanPayload::id,
             ByteBufCodecs.VAR_INT, PlanPayload::amount,
             Answer.STREAM_CODEC, PlanPayload::answer,

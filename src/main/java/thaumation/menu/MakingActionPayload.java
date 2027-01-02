@@ -14,7 +14,7 @@ import thaumation.Thaumation;
 
 /** What a player wants made, agrees to, or calls off. */
 public record MakingActionPayload(int containerId, Action action, int id, int amount) implements CustomPacketPayload {
-    /** To plan and to begin take the id of what can be made, and to call off takes that of a job. */
+    /** To plan takes the id of what can be made, to begin the serial of the plan that was shown, and to call off the id of a job. */
     public enum Action {
         PLAN, BEGIN, CALL_OFF;
 

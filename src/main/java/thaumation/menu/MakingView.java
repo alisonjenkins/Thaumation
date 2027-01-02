@@ -34,6 +34,7 @@ public final class MakingView {
     private List<JobsPayload.Row> jobs = List.of();
     @Nullable
     private PlanPayload shown;
+    private boolean changed;
     private int revision;
 
     private int told;
@@ -42,6 +43,7 @@ public final class MakingView {
     @Nullable
     private Plan<ItemKey, BlockPos> plan;
     private int planned;
+    private int serial;
     private boolean planning;
     @Nullable
     private MakingActionPayload next;
@@ -67,8 +69,14 @@ public final class MakingView {
         return shown;
     }
 
+    /** Whether the plan shown takes the place of one that the player agreed to, but that no longer held. */
+    public boolean changed() {
+        return changed;
+    }
+
     public void forgetPlan() {
         shown = null;
+        changed = false;
     }
 
     /** Changes whenever {@link #makeable} does. */
@@ -90,6 +98,7 @@ public final class MakingView {
 
     void receive(PlanPayload payload) {
         shown = payload;
+        changed |= payload.answer() == Answer.CHANGED;
     }
 
     // ---- what the server tells ----
@@ -180,7 +189,7 @@ public final class MakingView {
         }
         plan = null;
         if (key == null) {
-            send(player, new PlanPayload(menu.containerId, wish.id(), amount, Answer.NO_WAY, List.of()));
+            tell(player, wish.id(), amount, Answer.NO_WAY, List.of());
             return;
         }
         planning = true;
@@ -197,22 +206,29 @@ public final class MakingView {
             }
             plan = found;
             planned = wish.id();
-            send(player, new PlanPayload(menu.containerId, wish.id(), amount, answer(found.outcome()), lines(player.serverLevel(), making, found)));
+            serial++;
+            tell(player, wish.id(), amount, answer(found.outcome()), lines(player.serverLevel(), making, found));
         });
     }
 
     private void begin(ServerPlayer player, Making making, MakingActionPayload wish) {
-        if (planning || plan == null || planned != wish.id() || plan.amount() != wish.amount() || plan.outcome() != Plan.Outcome.READY) {
+        // Another plan has been sent, or soon will be, and the player has not agreed to that one.
+        if (planning || plan == null || serial != wish.id() || plan.outcome() != Plan.Outcome.READY) {
             return;
         }
+        int amount = (int) plan.amount();
         Answer answer = making.tooBusy() ? Answer.BUSY : making.begin(plan, player.getUUID(), null) != null ? Answer.BEGUN : Answer.CHANGED;
-        send(player, new PlanPayload(menu.containerId, wish.id(), wish.amount(), answer, List.of()));
+        tell(player, planned, amount, answer, List.of());
         if (answer == Answer.BEGUN) {
             plan = null;
             tellJobs(player, making);
         } else if (answer == Answer.CHANGED) {
-            plan(player, making, wish);
+            plan(player, making, new MakingActionPayload(menu.containerId, MakingActionPayload.Action.PLAN, planned, amount));
         }
+    }
+
+    private void tell(ServerPlayer player, int id, int amount, Answer answer, List<Line> lines) {
+        send(player, new PlanPayload(menu.containerId, serial, id, amount, answer, lines));
     }
 
     private static Answer answer(Plan.Outcome outcome) {

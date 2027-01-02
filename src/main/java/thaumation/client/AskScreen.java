@@ -34,11 +34,11 @@ final class AskScreen extends PagedScreen {
         super(parent, menu, stack.getHoverName());
         this.id = id;
         this.stack = stack;
-        menu.making().forgetPlan();
         ask();
     }
 
     private void ask() {
+        menu.making().forgetPlan();
         waited = 0;
         send(Action.PLAN, id, amount);
     }
@@ -54,9 +54,16 @@ final class AskScreen extends PagedScreen {
                 ask();
             }).bounds(left + LEFT + i * STEP_WIDTH + (i >= STEPS.length / 2 ? COUNT_WIDTH : 0), top + STEPS_Y, STEP_WIDTH - 2, BUTTON).build());
         }
-        begin = addRenderableWidget(Button.builder(Component.translatable("screen.thaumation.making.begin"), pressed -> send(Action.BEGIN, id, amount))
+        begin = addRenderableWidget(Button.builder(Component.translatable("screen.thaumation.making.begin"), pressed -> agree())
                 .bounds(left + LEFT, top + BOTTOM, 100, BUTTON).build());
         begin.active = false;
+    }
+
+    private void agree() {
+        PlanPayload answer = answer();
+        if (answer != null) {
+            send(Action.BEGIN, answer.serial(), amount);
+        }
     }
 
     /** What the storm has said about just this, or null. */
@@ -128,7 +135,9 @@ final class AskScreen extends PagedScreen {
         String count = Integer.toString(amount);
         graphics.drawString(font, count, left + LEFT + STEPS.length / 2 * STEP_WIDTH + (COUNT_WIDTH - 2 - font.width(count)) / 2, top + STEPS_Y + 6, TEXT, false);
         PlanPayload answer = answer();
-        String state = answer == null || answer.amount() != amount ? "thinks" : answer.answer().name().toLowerCase(Locale.ROOT);
+        boolean changed = menu.making().changed();
+        String state = changed ? "changed" : answer == null || answer.amount() != amount || answer.answer() == Answer.BEGUN ? "thinks"
+                : answer.answer().name().toLowerCase(Locale.ROOT);
         graphics.drawWordWrap(font, Component.translatable("screen.thaumation.making." + state), left + LEFT, top + STATE_Y, WIDTH - 2 * LEFT,
                 state.equals("thinks") || state.equals("ready") ? TEXT : TEXT_TROUBLE);
     }
