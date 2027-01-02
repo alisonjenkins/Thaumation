@@ -1,0 +1,180 @@
+# What golems cost on each tick of the server: none, one and twenty that walk by a program without a stop, twenty whose
+# computers only wait at the prompt, and twenty ordinary ones. Everything is measured twice, after the game has warmed up.
+world lunar-bench new
+cmd gamerule sendCommandFeedback false
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+look 0 -50 -14 0 45
+golem -9 -60 -6 lunar pacer
+golem -7 -60 -6 lunar pacer
+golem -5 -60 -6 lunar pacer
+golem -3 -60 -6 lunar pacer
+golem -1 -60 -6 lunar pacer
+golem 1 -60 -6 lunar pacer
+golem 3 -60 -6 lunar pacer
+golem 5 -60 -6 lunar pacer
+golem 7 -60 -6 lunar pacer
+golem 9 -60 -6 lunar pacer
+golem -9 -60 2 lunar pacer
+golem -7 -60 2 lunar pacer
+golem -5 -60 2 lunar pacer
+golem -3 -60 2 lunar pacer
+golem -1 -60 2 lunar pacer
+golem 1 -60 2 lunar pacer
+golem 3 -60 2 lunar pacer
+golem 5 -60 2 lunar pacer
+golem 7 -60 2 lunar pacer
+golem 9 -60 2 lunar pacer
+sleep 20
+shot bench
+cmd kill @e[type=thaumaturge:golem]
+sleep 1
+ticks none-1 5
+golem -9 -60 -6 lunar pacer
+sleep 2
+ticks one-at-work-1 5
+golem -7 -60 -6 lunar pacer
+golem -5 -60 -6 lunar pacer
+golem -3 -60 -6 lunar pacer
+golem -1 -60 -6 lunar pacer
+golem 1 -60 -6 lunar pacer
+golem 3 -60 -6 lunar pacer
+golem 5 -60 -6 lunar pacer
+golem 7 -60 -6 lunar pacer
+golem 9 -60 -6 lunar pacer
+golem -9 -60 2 lunar pacer
+golem -7 -60 2 lunar pacer
+golem -5 -60 2 lunar pacer
+golem -3 -60 2 lunar pacer
+golem -1 -60 2 lunar pacer
+golem 1 -60 2 lunar pacer
+golem 3 -60 2 lunar pacer
+golem 5 -60 2 lunar pacer
+golem 7 -60 2 lunar pacer
+golem 9 -60 2 lunar pacer
+sleep 2
+ticks twenty-at-work-1 5
+cmd kill @e[type=thaumaturge:golem]
+sleep 1
+golem -9 -60 -6 lunar -
+golem -7 -60 -6 lunar -
+golem -5 -60 -6 lunar -
+golem -3 -60 -6 lunar -
+golem -1 -60 -6 lunar -
+golem 1 -60 -6 lunar -
+golem 3 -60 -6 lunar -
+golem 5 -60 -6 lunar -
+golem 7 -60 -6 lunar -
+golem 9 -60 -6 lunar -
+golem -9 -60 2 lunar -
+golem -7 -60 2 lunar -
+golem -5 -60 2 lunar -
+golem -3 -60 2 lunar -
+golem -1 -60 2 lunar -
+golem 1 -60 2 lunar -
+golem 3 -60 2 lunar -
+golem 5 -60 2 lunar -
+golem 7 -60 2 lunar -
+golem 9 -60 2 lunar -
+sleep 2
+ticks twenty-at-the-prompt-1 5
+cmd kill @e[type=thaumaturge:golem]
+sleep 1
+golem -9 -60 -6 ordinary -
+golem -7 -60 -6 ordinary -
+golem -5 -60 -6 ordinary -
+golem -3 -60 -6 ordinary -
+golem -1 -60 -6 ordinary -
+golem 1 -60 -6 ordinary -
+golem 3 -60 -6 ordinary -
+golem 5 -60 -6 ordinary -
+golem 7 -60 -6 ordinary -
+golem 9 -60 -6 ordinary -
+golem -9 -60 2 ordinary -
+golem -7 -60 2 ordinary -
+golem -5 -60 2 ordinary -
+golem -3 -60 2 ordinary -
+golem -1 -60 2 ordinary -
+golem 1 -60 2 ordinary -
+golem 3 -60 2 ordinary -
+golem 5 -60 2 ordinary -
+golem 7 -60 2 ordinary -
+golem 9 -60 2 ordinary -
+sleep 2
+ticks twenty-ordinary-1 5
+cmd kill @e[type=thaumaturge:golem]
+sleep 1
+ticks none-2 5
+golem -9 -60 -6 lunar pacer
+sleep 2
+ticks one-at-work-2 5
+golem -7 -60 -6 lunar pacer
+golem -5 -60 -6 lunar pacer
+golem -3 -60 -6 lunar pacer
+golem -1 -60 -6 lunar pacer
+golem 1 -60 -6 lunar pacer
+golem 3 -60 -6 lunar pacer
+golem 5 -60 -6 lunar pacer
+golem 7 -60 -6 lunar pacer
+golem 9 -60 -6 lunar pacer
+golem -9 -60 2 lunar pacer
+golem -7 -60 2 lunar pacer
+golem -5 -60 2 lunar pacer
+golem -3 -60 2 lunar pacer
+golem -1 -60 2 lunar pacer
+golem 1 -60 2 lunar pacer
+golem 3 -60 2 lunar pacer
+golem 5 -60 2 lunar pacer
+golem 7 -60 2 lunar pacer
+golem 9 -60 2 lunar pacer
+sleep 2
+ticks twenty-at-work-2 5
+cmd kill @e[type=thaumaturge:golem]
+sleep 1
+golem -9 -60 -6 lunar -
+golem -7 -60 -6 lunar -
+golem -5 -60 -6 lunar -
+golem -3 -60 -6 lunar -
+golem -1 -60 -6 lunar -
+golem 1 -60 -6 lunar -
+golem 3 -60 -6 lunar -
+golem 5 -60 -6 lunar -
+golem 7 -60 -6 lunar -
+golem 9 -60 -6 lunar -
+golem -9 -60 2 lunar -
+golem -7 -60 2 lunar -
+golem -5 -60 2 lunar -
+golem -3 -60 2 lunar -
+golem -1 -60 2 lunar -
+golem 1 -60 2 lunar -
+golem 3 -60 2 lunar -
+golem 5 -60 2 lunar -
+golem 7 -60 2 lunar -
+golem 9 -60 2 lunar -
+sleep 2
+ticks twenty-at-the-prompt-2 5
+cmd kill @e[type=thaumaturge:golem]
+sleep 1
+golem -9 -60 -6 ordinary -
+golem -7 -60 -6 ordinary -
+golem -5 -60 -6 ordinary -
+golem -3 -60 -6 ordinary -
+golem -1 -60 -6 ordinary -
+golem 1 -60 -6 ordinary -
+golem 3 -60 -6 ordinary -
+golem 5 -60 -6 ordinary -
+golem 7 -60 -6 ordinary -
+golem 9 -60 -6 ordinary -
+golem -9 -60 2 ordinary -
+golem -7 -60 2 ordinary -
+golem -5 -60 2 ordinary -
+golem -3 -60 2 ordinary -
+golem -1 -60 2 ordinary -
+golem 1 -60 2 ordinary -
+golem 3 -60 2 ordinary -
+golem 5 -60 2 ordinary -
+golem 7 -60 2 ordinary -
+golem 9 -60 2 ordinary -
+sleep 2
+ticks twenty-ordinary-2 5
+cmd kill @e[type=thaumaturge:golem]
+sleep 1
