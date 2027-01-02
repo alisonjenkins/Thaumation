@@ -567,6 +567,37 @@ public final class MakingTests {
         }));
     }
 
+    /** Writes what twenty jobs at once cost the server in each tick. Alone in its batch, so that nothing else is counted. */
+    @GameTest(template = "empty", batch = "making_speed", timeoutTicks = 12_000)
+    public static void twentyJobsAtOnce(GameTestHelper h) {
+        Shop shop = bakery(h, 260);
+        shop.net.store(Items.SUGAR_CANE, 400);
+        shop.net.store(Items.HAY_BLOCK, 200);
+        ServerTicks ticks = new ServerTicks();
+        long worth = shop.worth();
+        shop.knows(3, () -> {
+            ticks.start("none");
+            shop.after(200, () -> {
+                ticks.finish();
+                for (int i = 0; i < 20; i++) {
+                    Item item = List.of(Items.CAKE, Items.SUGAR, Items.WHEAT).get(i % 3);
+                    shop.ask(item, item == Items.CAKE ? 1 : item == Items.SUGAR ? 5 : 18, job -> h.assertTrue(job != null, "no job for " + item));
+                }
+                shop.after(5, () -> {
+                    equal(h, 20, shop.making().jobs().all().size());
+                    ticks.start("twenty-jobs");
+                });
+                shop.after(205, ticks::finish);
+                shop.after(210, () -> shop.soon(10_000, () -> {
+                    shop.refuel();
+                    h.assertTrue(shop.quiet(), shop.told());
+                    equal(h, worth, shop.worth());
+                    equal(h, 7L, shop.net.stored(Items.CAKE));
+                }));
+            });
+        });
+    }
+
     private static EddyMenu look(Shop shop) {
         Net net = shop.net;
         net.afresh();
