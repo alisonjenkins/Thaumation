@@ -93,7 +93,7 @@ public final class Config {
                 .define("wobbles", true);
         GYRE_WOBBLE_FLUX = b.comment("Flux a minute for each full Mooring that has none opposite it")
                 .defineInRange("wobble_flux", 0.25, 0.0, 1000.0);
-        GYRE_WOBBLE_MOST = b.comment("It gives off none while the flux there has reached this share of the aura's natural vis, as nothing else clears it away")
+        GYRE_WOBBLE_MOST = b.comment("It gives off none while the flux there has reached this share of the aura's natural vis, as flux does not go away by itself")
                 .defineInRange("wobble_most", 0.05, 0.0, 10.0);
         b.pop().push("calling");
         CALLING_MOORINGS = b.comment("Full Moorings that a Calling needs")
