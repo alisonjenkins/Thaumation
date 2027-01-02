@@ -1,0 +1,196 @@
+package thaumation.lunar;
+
+import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
+import dan200.computercraft.api.ComputerCraftAPI;
+import dan200.computercraft.api.component.ComputerComponent;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
+import thaumation.Thaumation;
+import thaumation.golem.LunarHead;
+
+/** The mind of one golem while it is in the world: its computer, what that has asked for, and whether it has the golem in hand. */
+public final class LunarMind {
+    static final ComputerComponent<LunarMind> COMPONENT = ComputerComponent.create(Thaumation.ID, "lunar_mind");
+    static final Object[] YES = {true};
+
+    private static final int MOST_ORDERS = 16;
+    /** How long a cursor must blink before the program counts as over. */
+    private static final int PROMPT_TICKS = 10;
+    /** How long a program waits for a golem that cannot move, as on a fetter that has power. */
+    private static final int HELD_FAST_TICKS = 100;
+    private static final double REACH_SQUARED = 8 * 8;
+
+    private final IGolemAPI golem;
+    private final Mob body;
+    private final Stance stance;
+    private final GolemWork work;
+    private final MindGoal goal = new MindGoal(this);
+    private final Queue<Order> orders = new ConcurrentLinkedQueue<>();
+    private final AtomicInteger waiting = new AtomicInteger();
+
+    private GolemComputer computer;
+    private Order current;
+    private boolean commands;
+    private boolean inHand;
+    private int atPrompt;
+    private int heldFast;
+    private int pause;
+
+    LunarMind(IGolemAPI golem, Mob body) {
+        this.golem = golem;
+        this.body = body;
+        stance = new Stance(golem, body);
+        work = new GolemWork(golem, body, stance);
+    }
+
+    static Object[] no(String why) {
+        return new Object[] {false, why};
+    }
+
+    Stance stance() {
+        return stance;
+    }
+
+    GolemWork work() {
+        return work;
+    }
+
+    /** Whether a program has the golem in hand, and seals have to wait. */
+    public boolean commands() {
+        return commands;
+    }
+
+    public boolean isOn() {
+        return computer != null && computer.isOn();
+    }
+
+    /** Called by programs, on ComputerCraft's own threads. */
+    boolean ask(Order order) {
+        if (waiting.incrementAndGet() > MOST_ORDERS) {
+            waiting.decrementAndGet();
+            return false;
+        }
+        orders.add(order);
+        return true;
+    }
+
+    /** Returns false when the golem has lost its Lunar Mind. */
+    boolean tick() {
+        if (!LunarHead.isWornBy(golem)) {
+            return false;
+        }
+        ServerLevel level = (ServerLevel) body.level();
+        if (!level.isPositionEntityTicking(body.blockPosition())) {
+            return true;
+        }
+        if (computer == null || !computer.isThere()) {
+            computer = new GolemComputer(level, body.blockPosition(), id(level), this);
+        }
+        computer.keepAlive(level, body.blockPosition());
+        lookAround();
+        takeOrLeave();
+        if (commands && body.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() == goal)) {
+            body.goalSelector.addGoal(MindGoal.PRIORITY, goal);
+        }
+        if (inHand || current == null) {
+            heldFast = 0;
+        } else if (++heldFast > HELD_FAST_TICKS) {
+            heldFast = 0;
+            answer(no("Something holds the golem fast"));
+        }
+        return true;
+    }
+
+    private int id(ServerLevel level) {
+        int id = body.getData(LunarHead.COMPUTER.get());
+        if (id < 0) {
+            id = ComputerCraftAPI.createUniqueNumberedSaveDir(level.getServer(), "computer");
+            body.setData(LunarHead.COMPUTER.get(), id);
+        }
+        return id;
+    }
+
+    /** Takes the next order, and answers at once those that only look. */
+    private void lookAround() {
+        if (current != null && !current.isWanted()) {
+            drop();
+        }
+        while (current == null && (current = orders.poll()) != null) {
+            if (!current.isWanted()) {
+                drop();
+            } else if (!current.acts()) {
+                answer(current.deed().go(this));
+            }
+        }
+    }
+
+    /** A program has the golem from the first thing it makes it do until it ends, which shows as a cursor that waits for typing. */
+    private void takeOrLeave() {
+        if (current != null) {
+            commands = true;
+            atPrompt = 0;
+        } else if (!computer.isOn()) {
+            commands = false;
+        } else if (!computer.waitsForTyping()) {
+            atPrompt = 0;
+        } else if (++atPrompt > PROMPT_TICKS) {
+            commands = false;
+        }
+    }
+
+    void takeOver(boolean taken) {
+        inHand = taken;
+        if (taken) {
+            stance.take();
+        } else {
+            stance.leave();
+        }
+    }
+
+    void act() {
+        if (pause > 0) {
+            pause--;
+            stance.hold();
+        } else if (current == null) {
+            stance.hold();
+        } else {
+            Object[] result = current.deed().go(this);
+            if (result != null) {
+                pause = work.pause();
+                stance.hold();
+                answer(result);
+            }
+        }
+        stance.face();
+    }
+
+    private void answer(Object[] result) {
+        Order done = current;
+        drop();
+        done.from().answer(done.id(), result);
+    }
+
+    private void drop() {
+        current = null;
+        waiting.decrementAndGet();
+    }
+
+    void open(ServerPlayer player) {
+        if (computer != null && computer.isThere()) {
+            computer.turnOn();
+            computer.open(player, body.getDisplayName(),
+                    p -> !body.isRemoved() && p.level() == body.level() && p.distanceToSqr(body) < REACH_SQUARED);
+        }
+    }
+
+    void close() {
+        commands = false;
+        if (computer != null) {
+            computer.close();
+        }
+    }
+}

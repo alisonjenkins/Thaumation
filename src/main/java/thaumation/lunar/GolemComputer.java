@@ -1,0 +1,65 @@
+package thaumation.lunar;
+
+import dan200.computercraft.shared.ModRegistry;
+import dan200.computercraft.shared.computer.core.ComputerFamily;
+import dan200.computercraft.shared.computer.core.ComputerState;
+import dan200.computercraft.shared.computer.core.ServerComputer;
+import dan200.computercraft.shared.computer.core.ServerContext;
+import dan200.computercraft.shared.computer.inventory.ComputerMenuWithoutInventory;
+import dan200.computercraft.shared.network.container.ComputerContainerData;
+import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * The computer in a golem's head. ComputerCraft's API has no way to put one in an entity, so this uses the classes
+ * behind it, {@code dan200.computercraft.shared}. They may change in any release: nothing else here may use them.
+ */
+final class GolemComputer {
+    private final ServerComputer computer;
+
+    GolemComputer(ServerLevel level, BlockPos pos, int id, LunarMind mind) {
+        computer = new ServerComputer(level, pos,
+                ServerComputer.properties(id, ComputerFamily.ADVANCED).addComponent(LunarMind.COMPONENT, mind));
+        computer.register();
+        computer.turnOn();
+    }
+
+    /** False once ComputerCraft has put it away, which it does when {@link #keepAlive} has not been called for five seconds. */
+    boolean isThere() {
+        return ServerContext.get(computer.getLevel().getServer()).registry().get(computer.getInstanceUUID()) == computer;
+    }
+
+    void keepAlive(ServerLevel level, BlockPos pos) {
+        computer.setPosition(level, pos);
+        computer.keepAlive();
+    }
+
+    boolean isOn() {
+        return computer.isOn();
+    }
+
+    void turnOn() {
+        computer.turnOn();
+    }
+
+    /** At the prompt of its shell, or wherever else a cursor blinks for somebody to type. */
+    boolean waitsForTyping() {
+        return computer.getState() == ComputerState.BLINKING;
+    }
+
+    void open(ServerPlayer player, Component title, Predicate<Player> mayUse) {
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) ->
+                new ComputerMenuWithoutInventory(ModRegistry.Menus.COMPUTER.get(), id, inventory, mayUse, computer), title),
+                new ComputerContainerData(computer, ItemStack.EMPTY)::toBytes);
+    }
+
+    void close() {
+        computer.close();
+    }
+}

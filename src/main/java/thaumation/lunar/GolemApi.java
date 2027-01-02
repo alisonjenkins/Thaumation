@@ -1,0 +1,213 @@
+package thaumation.lunar;
+
+import dan200.computercraft.api.detail.VanillaDetailRegistries;
+import dan200.computercraft.api.lua.IComputerSystem;
+import dan200.computercraft.api.lua.ILuaAPI;
+import dan200.computercraft.api.lua.ILuaCallback;
+import dan200.computercraft.api.lua.LuaException;
+import dan200.computercraft.api.lua.LuaFunction;
+import dan200.computercraft.api.lua.MethodResult;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.world.item.ItemStack;
+
+/** What a program can ask of its golem. Goes by the name of {@code turtle} too, so that programs for those work. */
+public final class GolemApi implements ILuaAPI {
+    private static final String DONE = "golem_done";
+    /** As a turtle has, though a golem has only one hand or two: programs look through all of them. */
+    private static final int SLOTS = 16;
+
+    private final IComputerSystem computer;
+    private final LunarMind mind;
+    private final AtomicInteger asked = new AtomicInteger();
+    private final AtomicInteger run = new AtomicInteger();
+
+    GolemApi(IComputerSystem computer, LunarMind mind) {
+        this.computer = computer;
+        this.mind = mind;
+    }
+
+    @Override
+    public String[] getNames() {
+        return new String[] {"golem", "turtle"};
+    }
+
+    @Override
+    public String getModuleName() {
+        return "thaumation.golem";
+    }
+
+    @Override
+    public void shutdown() {
+        run.incrementAndGet();
+    }
+
+    int run() {
+        return run.get();
+    }
+
+    void answer(int id, Object[] results) {
+        Object[] event = new Object[results.length + 1];
+        event[0] = id;
+        System.arraycopy(results, 0, event, 1, results.length);
+        computer.queueEvent(DONE, event);
+    }
+
+    private MethodResult ask(boolean acts, Order.Deed deed) {
+        int id = asked.incrementAndGet();
+        if (!mind.ask(new Order(this, run.get(), id, deed, acts))) {
+            return MethodResult.of(false, "Too many things asked of the golem at once");
+        }
+        return new Answer(id).pull;
+    }
+
+    private static final class Answer implements ILuaCallback {
+        private final MethodResult pull = MethodResult.pullEvent(DONE, this);
+        private final int id;
+
+        private Answer(int id) {
+            this.id = id;
+        }
+
+        @Override
+        public MethodResult resume(Object[] event) {
+            return event.length > 1 && event[1] instanceof Number n && n.intValue() == id
+                    ? MethodResult.of(Arrays.copyOfRange(event, 2, event.length)) : pull;
+        }
+    }
+
+    @LuaFunction
+    public final MethodResult forward() {
+        return ask(true, new Stride(Way.FORWARD));
+    }
+
+    @LuaFunction
+    public final MethodResult back() {
+        return ask(true, new Stride(Way.BACK));
+    }
+
+    @LuaFunction
+    public final MethodResult up() {
+        return ask(true, new Stride(Way.UP));
+    }
+
+    @LuaFunction
+    public final MethodResult down() {
+        return ask(true, new Stride(Way.DOWN));
+    }
+
+    @LuaFunction
+    public final MethodResult turnLeft() {
+        return ask(true, new Turn(false));
+    }
+
+    @LuaFunction
+    public final MethodResult turnRight() {
+        return ask(true, new Turn(true));
+    }
+
+    @LuaFunction
+    public final MethodResult dig() {
+        return ask(true, mind -> mind.work().dig(Way.FORWARD));
+    }
+
+    @LuaFunction
+    public final MethodResult digUp() {
+        return ask(true, mind -> mind.work().dig(Way.UP));
+    }
+
+    @LuaFunction
+    public final MethodResult digDown() {
+        return ask(true, mind -> mind.work().dig(Way.DOWN));
+    }
+
+    @LuaFunction
+    public final MethodResult place() {
+        return ask(true, mind -> mind.work().place(Way.FORWARD));
+    }
+
+    @LuaFunction
+    public final MethodResult placeUp() {
+        return ask(true, mind -> mind.work().place(Way.UP));
+    }
+
+    @LuaFunction
+    public final MethodResult placeDown() {
+        return ask(true, mind -> mind.work().place(Way.DOWN));
+    }
+
+    @LuaFunction
+    public final MethodResult detect() {
+        return ask(false, mind -> mind.work().detect(Way.FORWARD));
+    }
+
+    @LuaFunction
+    public final MethodResult detectUp() {
+        return ask(false, mind -> mind.work().detect(Way.UP));
+    }
+
+    @LuaFunction
+    public final MethodResult detectDown() {
+        return ask(false, mind -> mind.work().detect(Way.DOWN));
+    }
+
+    @LuaFunction
+    public final MethodResult inspect() {
+        return ask(false, mind -> mind.work().inspect(Way.FORWARD));
+    }
+
+    @LuaFunction
+    public final MethodResult inspectUp() {
+        return ask(false, mind -> mind.work().inspect(Way.UP));
+    }
+
+    @LuaFunction
+    public final MethodResult inspectDown() {
+        return ask(false, mind -> mind.work().inspect(Way.DOWN));
+    }
+
+    /** False for a hand that this golem does not have. */
+    @LuaFunction(mainThread = true)
+    public final boolean select(int slot) throws LuaException {
+        return mind.work().select(checked(slot));
+    }
+
+    @LuaFunction(mainThread = true)
+    public final int getSelectedSlot() {
+        return mind.work().selected() + 1;
+    }
+
+    @LuaFunction(mainThread = true)
+    public final int getItemCount(Optional<Integer> slot) throws LuaException {
+        return held(slot).getCount();
+    }
+
+    @LuaFunction(mainThread = true)
+    public final Map<String, Object> getItemDetail(Optional<Integer> slot, Optional<Boolean> detailed) throws LuaException {
+        ItemStack stack = held(slot);
+        if (stack.isEmpty()) {
+            return null;
+        }
+        return detailed.orElse(false) ? VanillaDetailRegistries.ITEM_STACK.getDetails(stack)
+                : VanillaDetailRegistries.ITEM_STACK.getBasicDetails(stack);
+    }
+
+    /** Golems do not burn fuel, and programs ask. */
+    @LuaFunction
+    public final String getFuelLevel() {
+        return "unlimited";
+    }
+
+    private ItemStack held(Optional<Integer> slot) throws LuaException {
+        return mind.work().held(slot.isPresent() ? checked(slot.get()) : mind.work().selected());
+    }
+
+    private static int checked(int slot) throws LuaException {
+        if (slot < 1 || slot > SLOTS) {
+            throw new LuaException("Slot number " + slot + " out of range");
+        }
+        return slot - 1;
+    }
+}
