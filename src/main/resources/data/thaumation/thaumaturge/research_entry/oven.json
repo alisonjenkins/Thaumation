@@ -1,0 +1,46 @@
+{
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.oven.title",
+  "parents": [
+    "thaumation:base_thaumation",
+    "thaumaturge:infernal_furnace"
+  ],
+  "column": -4,
+  "row": -2,
+  "icons": [
+    "thaumation:oven"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumation.oven.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.oven.stage_1",
+      "recipes": [
+        "thaumation:dust_trigger/oven"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:victus",
+      "amount": 2
+    }
+  ],
+  "complexity": 1
+}
