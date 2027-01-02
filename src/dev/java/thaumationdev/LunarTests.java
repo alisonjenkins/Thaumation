@@ -2,6 +2,7 @@ package thaumationdev;
 
 import static thaumationdev.StorageTests.equal;
 
+import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import com.leclowndu93150.thaumaturge.api.golems.GolemHelper;
 import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
 import com.leclowndu93150.thaumaturge.api.golems.seals.SealPos;
@@ -775,6 +776,49 @@ public final class LunarTests {
                     equal(h, h.absolutePos(START.south(4)), scene.golem.getRestrictCenter());
                     equal(h, h.absolutePos(START.south(4)), scene.golem.blockPosition());
                 })
+                .thenSucceed();
+    }
+
+    /** Alone, as others would sip from the same aura. */
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = "lunar_vis", timeoutTicks = PATIENCE)
+    public static void sipsVisAndWaitsWhenThereIsLittle(GameTestHelper h) {
+        Scene scene = new Scene(h, Build.WORKER, """
+                for i = 1, 20 do assert(golem.digDown()) assert(golem.placeDown()) end
+                for i = 1, 20 do golem.turnLeft() golem.detect() end
+                golem.up() say('paid') while not fs.exists('go') do sleep(0.05) end say(golem.forward()) say('end')
+                """);
+        BlockPos pos = h.absolutePos(START);
+        float[] vis = {0, 0};
+        int[] sips = {0};
+        int base = AuraHelper.getAuraBase(h.getLevel(), pos);
+        // One by one, as more vis flows in from around than the golem sips.
+        h.onEachTick(() -> {
+            float now = AuraHelper.getVis(h.getLevel(), pos);
+            sips[0] += Math.abs(vis[0] - now - 0.05F) < 0.005F ? 1 : 0;
+            vis[0] = now;
+        });
+        h.startSequence()
+                .thenExecute(() -> {
+                    h.assertTrue(base > 20, "no aura here");
+                    AuraHelper.drainVis(h.getLevel(), pos, Float.MAX_VALUE, false);
+                    AuraHelper.addVis(h.getLevel(), pos, base);
+                    scene.wake();
+                })
+                .thenWaitUntil(() -> scene.saidAll("paid"))
+                .thenExecute(() -> {
+                    h.assertTrue(sips[0] <= 40 && sips[0] > 30, "40 deeds cost " + sips[0] + " sips");
+                    AuraHelper.drainVis(h.getLevel(), pos, Float.MAX_VALUE, false);
+                    AuraHelper.addVis(h.getLevel(), pos, base / 8F);
+                    vis[1] = AuraHelper.getVis(h.getLevel(), pos);
+                    Minds.write(scene.server, scene.id, "go", "");
+                })
+                .thenExecuteFor(100, () -> {
+                    scene.saidAll("paid");
+                    scene.stands(START);
+                    h.assertTrue(AuraHelper.getVis(h.getLevel(), pos) >= vis[1], "it sipped from a weak aura");
+                })
+                .thenExecute(() -> AuraHelper.addVis(h.getLevel(), pos, base))
+                .thenWaitUntil(() -> scene.saidAll("paid", "true", "end"))
                 .thenSucceed();
     }
 }

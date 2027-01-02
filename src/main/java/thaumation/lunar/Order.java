@@ -1,7 +1,15 @@
 package thaumation.lunar;
 
 /** One thing that a program has asked of its golem, and waits for. */
-record Order(GolemApi from, int run, int id, Deed deed, boolean acts) {
+record Order(GolemApi from, int run, int id, Deed deed, Kind kind) {
+    enum Kind {
+        /** Done at once, and seals go on. */
+        LOOK,
+        TURN,
+        /** Costs vis once it is done. */
+        WORK
+    }
+
     /** Called on every tick until it returns what the program is told. */
     interface Deed {
         Object[] go(LunarMind mind);

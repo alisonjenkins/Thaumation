@@ -1,5 +1,9 @@
 package thaumation.lunar;
 
+import static thaumation.lunar.Order.Kind.LOOK;
+import static thaumation.lunar.Order.Kind.TURN;
+import static thaumation.lunar.Order.Kind.WORK;
+
 import dan200.computercraft.api.detail.VanillaDetailRegistries;
 import dan200.computercraft.api.lua.IComputerSystem;
 import dan200.computercraft.api.lua.ILuaAPI;
@@ -56,9 +60,9 @@ public final class GolemApi implements ILuaAPI {
         computer.queueEvent(DONE, event);
     }
 
-    private MethodResult ask(boolean acts, Order.Deed deed) {
+    private MethodResult ask(Order.Kind kind, Order.Deed deed) {
         int id = asked.incrementAndGet();
-        if (!mind.ask(new Order(this, run.get(), id, deed, acts))) {
+        if (!mind.ask(new Order(this, run.get(), id, deed, kind))) {
             return MethodResult.of(false, "Too many things asked of the golem at once");
         }
         return new Answer(id).pull;
@@ -81,98 +85,98 @@ public final class GolemApi implements ILuaAPI {
 
     @LuaFunction
     public final MethodResult forward() {
-        return ask(true, new Stride(Way.FORWARD));
+        return ask(WORK, new Stride(Way.FORWARD));
     }
 
     @LuaFunction
     public final MethodResult back() {
-        return ask(true, new Stride(Way.BACK));
+        return ask(WORK, new Stride(Way.BACK));
     }
 
     @LuaFunction
     public final MethodResult up() {
-        return ask(true, new Stride(Way.UP));
+        return ask(WORK, new Stride(Way.UP));
     }
 
     @LuaFunction
     public final MethodResult down() {
-        return ask(true, new Stride(Way.DOWN));
+        return ask(WORK, new Stride(Way.DOWN));
     }
 
     @LuaFunction
     public final MethodResult turnLeft() {
-        return ask(true, new Turn(false));
+        return ask(TURN, new Turn(false));
     }
 
     @LuaFunction
     public final MethodResult turnRight() {
-        return ask(true, new Turn(true));
+        return ask(TURN, new Turn(true));
     }
 
     /** Makes this the place that the golem goes back to when nobody wants anything from it. */
     @LuaFunction
     public final MethodResult stay() {
-        return ask(false, LunarMind::stay);
+        return ask(LOOK, LunarMind::stay);
     }
 
     @LuaFunction
     public final MethodResult dig() {
-        return ask(true, mind -> mind.work().dig(Way.FORWARD));
+        return ask(WORK, mind -> mind.work().dig(Way.FORWARD));
     }
 
     @LuaFunction
     public final MethodResult digUp() {
-        return ask(true, mind -> mind.work().dig(Way.UP));
+        return ask(WORK, mind -> mind.work().dig(Way.UP));
     }
 
     @LuaFunction
     public final MethodResult digDown() {
-        return ask(true, mind -> mind.work().dig(Way.DOWN));
+        return ask(WORK, mind -> mind.work().dig(Way.DOWN));
     }
 
     @LuaFunction
     public final MethodResult place() {
-        return ask(true, mind -> mind.work().place(Way.FORWARD));
+        return ask(WORK, mind -> mind.work().place(Way.FORWARD));
     }
 
     @LuaFunction
     public final MethodResult placeUp() {
-        return ask(true, mind -> mind.work().place(Way.UP));
+        return ask(WORK, mind -> mind.work().place(Way.UP));
     }
 
     @LuaFunction
     public final MethodResult placeDown() {
-        return ask(true, mind -> mind.work().place(Way.DOWN));
+        return ask(WORK, mind -> mind.work().place(Way.DOWN));
     }
 
     @LuaFunction
     public final MethodResult detect() {
-        return ask(false, mind -> mind.work().detect(Way.FORWARD));
+        return ask(LOOK, mind -> mind.work().detect(Way.FORWARD));
     }
 
     @LuaFunction
     public final MethodResult detectUp() {
-        return ask(false, mind -> mind.work().detect(Way.UP));
+        return ask(LOOK, mind -> mind.work().detect(Way.UP));
     }
 
     @LuaFunction
     public final MethodResult detectDown() {
-        return ask(false, mind -> mind.work().detect(Way.DOWN));
+        return ask(LOOK, mind -> mind.work().detect(Way.DOWN));
     }
 
     @LuaFunction
     public final MethodResult inspect() {
-        return ask(false, mind -> mind.work().inspect(Way.FORWARD));
+        return ask(LOOK, mind -> mind.work().inspect(Way.FORWARD));
     }
 
     @LuaFunction
     public final MethodResult inspectUp() {
-        return ask(false, mind -> mind.work().inspect(Way.UP));
+        return ask(LOOK, mind -> mind.work().inspect(Way.UP));
     }
 
     @LuaFunction
     public final MethodResult inspectDown() {
-        return ask(false, mind -> mind.work().inspect(Way.DOWN));
+        return ask(LOOK, mind -> mind.work().inspect(Way.DOWN));
     }
 
     /** False for a hand that this golem does not have. */

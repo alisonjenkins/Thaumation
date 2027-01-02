@@ -41,6 +41,7 @@ public final class LunarMind {
     private boolean commands;
     private WrappedGoal seat;
     private boolean acted;
+    private boolean begun;
     private int atPrompt;
     private int heldFast;
     private int pause;
@@ -161,7 +162,7 @@ public final class LunarMind {
         while (current == null && (current = orders.poll()) != null) {
             if (!current.isWanted()) {
                 drop();
-            } else if (!current.acts()) {
+            } else if (current.kind() == Order.Kind.LOOK) {
                 answer(current.deed().go(this));
             }
         }
@@ -194,11 +195,15 @@ public final class LunarMind {
         if (pause > 0) {
             pause--;
             stance.hold();
-        } else if (current == null) {
+        } else if (current == null || !begun && current.kind() == Order.Kind.WORK && !Fare.isThere(body)) {
             stance.hold();
         } else {
+            begun = true;
             Object[] result = current.deed().go(this);
             if (result != null) {
+                if (current.kind() == Order.Kind.WORK && Boolean.TRUE.equals(result[0])) {
+                    Fare.pay(body);
+                }
                 pause = work.pause();
                 stance.hold();
                 answer(result);
@@ -215,6 +220,7 @@ public final class LunarMind {
 
     private void drop() {
         current = null;
+        begun = false;
         waiting.decrementAndGet();
     }
 

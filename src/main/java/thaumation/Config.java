@@ -55,6 +55,8 @@ public final class Config {
     public static final ModConfigSpec.IntValue STREAM_JOURNEYS;
     public static final ModConfigSpec.IntValue SPOUT_QUICK;
     public static final ModConfigSpec.IntValue SPOUT_QUIET;
+    public static final ModConfigSpec.IntValue GOLEM_DEEDS_PER_VIS;
+    public static final ModConfigSpec.DoubleValue GOLEM_VIS_FLOOR;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -154,6 +156,11 @@ public final class Config {
                 .defineInRange("quick", 4, 1, 1200);
         SPOUT_QUIET = b.comment("Ticks between two looks of a Spout at a chest where nothing happens. It gets there step by step")
                 .defineInRange("quiet", 100, 1, 72_000);
+        b.pop().push("golem");
+        GOLEM_DEEDS_PER_VIS = b.comment("Steps, blocks dug and blocks placed by a program that cost a Lunar Mind golem one vis. 0 makes them free")
+                .defineInRange("deeds_per_vis", 20, 0, 1_000_000);
+        GOLEM_VIS_FLOOR = b.comment("Such a golem waits while vis is at or below this share of the aura's natural vis")
+                .defineInRange("vis_floor", 0.25, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }
