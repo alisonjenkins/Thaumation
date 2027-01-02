@@ -295,6 +295,11 @@ public final class Driver {
             case "expect" -> expect(a);
             // seconds, then an expectation that takes longer than usual
             case "await" -> expect(Arrays.copyOfRange(a, 1, a.length), Integer.parseInt(a[0]));
+            // x y z lunar|ordinary program|- [item count]...; programs are in the folder lua beside the script
+            case "golem" -> onServer(level -> Golems.make(level, a));
+            // x y z of the nearest golem
+            case "tell" -> onServer(level -> Golems.tell(level, Hands.pos(a, 0)));
+            case "pat" -> hands(h -> Golems.touch(Hands.pos(a, 0)));
             default -> throw new IllegalArgumentException("unknown step " + name);
         }
     }

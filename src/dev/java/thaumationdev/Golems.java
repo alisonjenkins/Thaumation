@@ -1,0 +1,63 @@
+package thaumationdev;
+
+import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
+import com.mojang.brigadier.StringReader;
+import com.mojang.logging.LogUtils;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import net.minecraft.commands.arguments.item.ItemParser;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import thaumation.golem.LunarHead;
+
+/** Golems for scripts, owned by whoever plays. */
+final class Golems {
+    private static final Path PROGRAMS = Path.of(System.getProperty("thaumation.script", ".")).resolveSibling("lua");
+
+    private Golems() {
+    }
+
+    /** x y z lunar|ordinary program|- [item count]... */
+    static void make(ServerLevel level, String[] a) throws Exception {
+        UUID owner = level.getServer().getPlayerList().getPlayers().getFirst().getUUID();
+        Mob golem = Minds.make(level, Vec3.atBottomCenterOf(Hands.pos(a, 0)),
+                a[3].equals("lunar") ? Minds.Build.WORKER : Minds.Build.ORDINARY, owner);
+        if (!a[4].equals("-")) {
+            Minds.teach(golem, Files.readString(PROGRAMS.resolve(a[4] + ".lua")));
+        }
+        for (int i = 5; i + 1 < a.length; i += 2) {
+            ((IGolemAPI) golem).hands().hold(new ItemStack(
+                    new ItemParser(level.registryAccess()).parse(new StringReader(a[i])).item(), Integer.parseInt(a[i + 1])));
+        }
+        level.addFreshEntity(golem);
+    }
+
+    /** What the golem nearest to x y z has in its hands and has said. */
+    static void tell(ServerLevel level, BlockPos pos) {
+        Mob golem = nearest(level, pos);
+        int id = golem.getData(LunarHead.COMPUTER.get());
+        LogUtils.getLogger().info("SCRIPT golem at {} holds {}, computer {} ({} running), said: {}", golem.position(),
+                ((IGolemAPI) golem).hands().contents(), id, id < 0 ? 0 : Minds.running(level.getServer(), id),
+                id < 0 ? "" : Minds.said(level.getServer(), id).replace("\n", "; "));
+    }
+
+    /** Touches the golem nearest to x y z with an empty hand, as the player at the keyboard would. */
+    static void touch(BlockPos pos) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.gameMode.interact(mc.player, mc.level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(16), m -> m instanceof IGolemAPI)
+                .stream().min((m, n) -> Double.compare(m.distanceToSqr(Vec3.atCenterOf(pos)), n.distanceToSqr(Vec3.atCenterOf(pos))))
+                .orElseThrow(), InteractionHand.MAIN_HAND);
+    }
+
+    private static Mob nearest(ServerLevel level, BlockPos pos) {
+        return level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(64), m -> m instanceof IGolemAPI).stream()
+                .min((m, n) -> Double.compare(m.distanceToSqr(Vec3.atCenterOf(pos)), n.distanceToSqr(Vec3.atCenterOf(pos)))).orElseThrow();
+    }
+}
