@@ -28,13 +28,14 @@ final class Golems {
     private Golems() {
     }
 
-    /** x y z lunar|lunar-plain-arms|ordinary program|- [item count]... */
+    /** x y z lunar|lunar-plain-arms|ordinary|thaumium-flyer program|- [item count]... */
     static void make(ServerLevel level, String[] a) throws Exception {
         UUID owner = level.getServer().getPlayerList().getPlayers().getFirst().getUUID();
-        Mob golem = Minds.make(level, Vec3.atBottomCenterOf(Hands.pos(a, 0)),
+        Mob golem = Minds.make(level, Vec3.atBottomCenterOf(Hands.pos(a, 0)), a[3].startsWith("thaumium") ? "thaumium" : "iron",
                 switch (a[3]) {
                     case "lunar" -> Minds.Build.WORKER;
                     case "lunar-plain-arms" -> Minds.Build.ARMLESS;
+                    case "thaumium-flyer" -> new Minds.Build("thaumaturge:smart_armored", "claws", "flyer", "fighter");
                     default -> Minds.Build.ORDINARY;
                 }, owner);
         if (!a[4].equals("-")) {

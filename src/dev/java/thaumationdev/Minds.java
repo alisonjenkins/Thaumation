@@ -42,13 +42,17 @@ final class Minds {
 
     /** A golem that looks south, not in the world yet. */
     static Mob make(ServerLevel level, Vec3 at, Build build, UUID owner) {
+        return make(level, at, "iron", build, owner);
+    }
+
+    static Mob make(ServerLevel level, Vec3 at, String material, Build build, UUID owner) {
         Mob golem = (Mob) BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("thaumaturge:golem")).create(level);
         golem.moveTo(at.x, at.y, at.z, 0, 0);
         CompoundTag tag = golem.saveWithoutId(new CompoundTag());
         tag.putByte("v", (byte) 1);
         tag.putUUID("Owner", owner);
         CompoundTag props = new CompoundTag();
-        props.putString("material", "thaumaturge:iron");
+        props.putString("material", "thaumaturge:" + material);
         props.putString("head", build.head);
         props.putString("arms", "thaumaturge:" + build.arms);
         props.putString("legs", "thaumaturge:" + build.legs);

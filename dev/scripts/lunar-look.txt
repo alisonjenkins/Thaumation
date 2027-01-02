@@ -1,0 +1,74 @@
+# What a Lunar Mind looks like: as a golem's head on several builds beside ordinary golems, and as a block, under several
+# moons. The pictures are for looking at.
+world lunar-look new
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd weather clear
+cmd time set 3000
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+cmd fill -20 -60 -6 20 -56 -6 minecraft:stone_bricks
+cmd gamemode spectator @a
+hud false
+cmd summon thaumaturge:golem -3.5 -60 0.5 {v:1b,NoAI:1b,props:{material:"thaumaturge:iron",head:"thaumaturge:basic",arms:"thaumaturge:basic",legs:"thaumaturge:walker",addon:"thaumaturge:none"}}
+cmd summon thaumaturge:golem -2 -60 0.5 {v:1b,NoAI:1b,props:{material:"thaumaturge:iron",head:"thaumation:lunar",arms:"thaumaturge:basic",legs:"thaumaturge:walker",addon:"thaumaturge:none"}}
+cmd summon thaumaturge:golem -0.5 -60 0.5 {v:1b,NoAI:1b,props:{material:"thaumaturge:brass",head:"thaumation:lunar",arms:"thaumaturge:breakers",legs:"thaumaturge:walker",addon:"thaumaturge:hauler"}}
+cmd summon thaumaturge:golem 1 -60 0.5 {v:1b,NoAI:1b,props:{material:"thaumaturge:thaumium",head:"thaumation:lunar",arms:"thaumaturge:claws",legs:"thaumaturge:climber",addon:"thaumaturge:fighter"}}
+cmd summon thaumaturge:golem 2.5 -60 0.5 {v:1b,NoAI:1b,props:{material:"thaumaturge:thaumium",head:"thaumaturge:smart_armored",arms:"thaumaturge:claws",legs:"thaumaturge:climber",addon:"thaumaturge:fighter"}}
+cmd summon thaumaturge:golem 4 -60 0.5 {v:1b,NoAI:1b,props:{material:"thaumaturge:wood",head:"thaumation:lunar",arms:"thaumaturge:fine",legs:"thaumaturge:flyer",addon:"thaumaturge:none"}}
+cmd setblock -3 -60 -3 minecraft:polished_andesite
+cmd setblock -3 -59 -3 thaumation:lunar_mind[facing=south]
+cmd setblock -1 -60 -3 minecraft:polished_andesite
+cmd setblock -1 -59 -3 thaumation:lunar_mind[facing=east]
+cmd setblock 1 -60 -3 minecraft:polished_andesite
+cmd setblock 1 -59 -3 computercraft:computer_advanced[facing=south]
+cmd setblock 3 -60 -3 minecraft:polished_andesite
+cmd setblock 3 -59 -3 thaumation:lunar_mind[facing=north]
+sleep 2
+look 0.3 -60.6 4.6 180 10
+sleep 1
+shot row
+look -1.25 -60.9 2 180 12
+sleep 1
+shot near
+look -2 -60.75 1.5 180 14
+sleep 1
+shot face
+look -0.6 -60.3 1.3 200 32
+sleep 1
+shot side
+look 1 -60.75 -0.6 0 14
+sleep 1
+shot back
+look -2.5 -60.05 -1.3 180 12
+sleep 1
+shot desk-full
+look -1.2 -59.9 -1.3 160 20
+sleep 1
+shot desk-side
+# Under a half, a new and a growing moon.
+cmd time set 51000
+look -2 -60.75 1.5 180 14
+sleep 1
+shot face-half
+cmd time set 99000
+sleep 1
+shot face-new
+cmd time set 114000
+look -2.5 -60.05 -1.3 180 12
+sleep 1
+shot desk-night
+# The same moon in the sky, to compare: it is high at midnight.
+cmd time set 66000
+look 8 -59 8 90 -88
+sleep 1
+shot sky-half
+look -2.5 -60.05 -1.3 180 12
+sleep 1
+shot desk-sky-half
+cmd gamemode creative @a
+hud true
+cmd time set 3000
+look 0.5 -60 8 180 10
+cmd item replace entity @a weapon.mainhand with thaumation:lunar_mind
+sleep 1
+shot hand
