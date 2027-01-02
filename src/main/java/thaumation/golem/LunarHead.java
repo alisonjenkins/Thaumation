@@ -33,10 +33,13 @@ public final class LunarHead {
     private static final DeferredRegister<MapCodec<? extends ICondition>> CONDITIONS =
             DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, Thaumation.ID);
 
+    /** No research has this name. Without it a Golem Press would offer the head to everybody, and for nothing. */
+    private static final ResourceLocation NOT_PRESSED = id("not_made_in_a_press");
+
     private static IGolemPartAbility mind = golem -> { };
 
     public static final Supplier<GolemHead> HEAD = HEADS.register("lunar", () -> new GolemHead(
-            List.of(), id("textures/golem/head_lunar.png"),
+            List.of(NOT_PRESSED), id("textures/golem/head_lunar.png"),
             new GolemPartModel(id("models/mesh/golem_head_lunar.ttmesh"), null, GolemPartModel.AttachPoint.HEAD),
             List.of(), golem -> mind.tick(golem), List.of()));
     public static final Supplier<AttachmentType<LunarMemory>> MEMORY = ATTACHMENTS.register("lunar_memory",
