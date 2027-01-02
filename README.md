@@ -32,10 +32,78 @@ warded jars, and finished the entry that leads to it. In 0.7 it holds these thin
   Motus. Then answer each Mooring that the storm pulls at. Two slips are forgiven. The client config has
   `reduced_effects` for less wind and fewer runes.
 
+With [CC: Tweaked](https://modrinth.com/mod/cc-tweaked) 1.123 there is also the **Lunar Mind**: a computer that woke, on a
+desk or as the head of a golem. Its programs can talk to your storm, as the next part shows.
+
 The limits are in the server config. The graphics card works out the motion, so thousands of items cost very little
 time per frame, with shader packs too.
 
 It needs Thaumaturge 1.2.1 or newer, and the mods that Thaumaturge needs (Curios and Lithostitched).
+
+## Programs for a Lunar Mind
+
+Touch the Heart or a Ring with your wand, and then the Lunar Mind, or your golem that has one. From then on its programs
+act in your name: they can do what you have researched, with what is yours. Ordinary computers find none of this.
+
+| `require(...)` | What it can do |
+|---|---|
+| `thaumation.aura` | `vis()`, `flux()`, `pollution()` from 0 to 1, `moon()`. Needs no introduction |
+| `thaumation.storm` | `count(item)`, `total()`, `limits()`, `find{name=, aspect=}`, `make(item, amount)`, `send(item, amount, spout)` |
+| `thaumation.engines` | `list()`, `find(name)`, and of what you find `work()`, `rest()`, `status()` |
+| `thaumation.spouts` | `list()`, `find(name)`, and of what you find `keep(item, amount)`, `welcome(filter)`, `draw(filter)`, `status()` |
+| `golem` (no `require`) | `call(item, amount)` and `sendHome()`, besides walking and working as a turtle does |
+
+`make` answers with a job that has `status()`, `wait()` and `cancel()`. Name an Engine or a Spout with a name tag. The moon
+is `full`, `waning gibbous`, `third quarter`, `waning crescent`, `new`, `waxing crescent`, `first quarter` or `waxing gibbous`.
+What cannot be done answers `nil` and the reason. Everything costs the Motus and the time that it costs without a program.
+
+Keep 64 loaves in the storm of a Gyre that knows how to make bread:
+
+```lua
+local storm = require("thaumation.storm")
+while true do
+  local have, why = storm.count("minecraft:bread")
+  if have and have < 64 then
+    local job, done
+    job, why = storm.make("minecraft:bread", 64 - have)
+    if job then done, why = job.wait() end
+  end
+  if why then print(why) end
+  sleep(30)
+end
+```
+
+Let the Engine named Smith rest while the air is foul, before its Governor has to:
+
+```lua
+local aura = require("thaumation.aura")
+local engines = require("thaumation.engines")
+while true do
+  local smith, why = engines.find("Smith")
+  if not smith then
+    print(why)
+  elseif aura.pollution() > 0.2 then
+    smith.rest()
+  elseif aura.pollution() < 0.1 then
+    smith.work()
+  end
+  sleep(10)
+end
+```
+
+Have a golem lay a dozen bricks as it walks backwards, and send home what is left:
+
+```lua
+for brick = 1, 12 do
+  if golem.getItemCount() == 0 then
+    local got, why = golem.call("minecraft:bricks", 64)
+    if not got then print(why) break end
+  end
+  if not golem.back() then break end
+  golem.place()
+end
+golem.sendHome()
+```
 
 ## Build
 

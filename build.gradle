@@ -71,6 +71,7 @@ neoForge {
             type = 'gameTestServer'
             gameDirectory = file("$gameDir/gametest")
             systemProperty 'neoforge.enabledGameTestNamespaces', 'thaumation'
+            systemProperty 'thaumation.readme', file('README.md').path
         }
     }
 }
