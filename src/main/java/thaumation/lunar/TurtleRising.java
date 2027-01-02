@@ -1,5 +1,6 @@
 package thaumation.lunar;
 
+import com.leclowndu93150.thaumaturge.api.capability.PlayerResearchAccess;
 import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
 import com.leclowndu93150.thaumaturge.api.golems.parts.GolemAddon;
 import com.leclowndu93150.thaumaturge.api.golems.parts.GolemArm;
@@ -38,6 +39,7 @@ import thaumation.golem.LunarHead;
 
 /** Salis Mundus on a turtle: it stands up as a Lunar Mind golem, with the same computer. */
 public record TurtleRising(Optional<ResearchGate> researchGate) implements Dusting {
+    private static final ResourceLocation CLAWS = part("golem_combat_adv");
     static final RecipeSerializer<TurtleRising> SERIALIZER = Serializer.of(TurtleRising::new, TurtleRising::researchGate);
 
     @Override
@@ -61,7 +63,7 @@ public record TurtleRising(Optional<ResearchGate> researchGate) implements Dusti
                 tools.add(upgrade.getUpgradeItem().copy());
             }
         }
-        String arms = takeArms(tools);
+        String arms = takeArms(tools, player);
         Mob body = make(level, pos, turtle.getDirection(), player.getUUID(), GolemComputer.isAdvancedTurtle(level, pos), arms);
         if (body == null) {
             return false;
@@ -84,7 +86,8 @@ public record TurtleRising(Optional<ResearchGate> researchGate) implements Dusti
         return true;
     }
 
-    private static String takeArms(List<ItemStack> tools) {
+    /** Breakers belong to what the entry asks for. Claws are learned elsewhere, and without that a sword stays a sword. */
+    private static String takeArms(List<ItemStack> tools, Player player) {
         for (ItemStack tool : tools) {
             if (tool.is(ItemTags.PICKAXES) || tool.is(ItemTags.AXES) || tool.is(ItemTags.SHOVELS)) {
                 tools.remove(tool);
@@ -92,7 +95,7 @@ public record TurtleRising(Optional<ResearchGate> researchGate) implements Dusti
             }
         }
         for (ItemStack tool : tools) {
-            if (tool.is(ItemTags.SWORDS)) {
+            if (tool.is(ItemTags.SWORDS) && PlayerResearchAccess.of(player).hasCompleted(CLAWS)) {
                 tools.remove(tool);
                 return "claws";
             }

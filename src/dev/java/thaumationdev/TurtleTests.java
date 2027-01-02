@@ -225,16 +225,20 @@ public final class TurtleTests {
 
     @GameTest(template = "room", templateNamespace = "thaumation", batch = BATCH, timeoutTicks = PATIENCE)
     public static void toolsBecomeArms(GameTestHelper h) {
-        record Case(String left, String right, String arms, String dropped) {
+        record Case(boolean fighter, String left, String right, String arms, String dropped) {
         }
         for (Case c : List.of(
-                new Case("minecraft:diamond_sword", "minecraft:diamond_axe", "breakers", "minecraft:diamond_sword"),
-                new Case("minecraft:diamond_shovel", "minecraft:diamond_pickaxe", "breakers", "minecraft:diamond_pickaxe"),
-                new Case("minecraft:diamond_sword", "minecraft:diamond_hoe", "claws", "minecraft:diamond_hoe"),
-                new Case(null, "minecraft:diamond_hoe", "basic", "minecraft:diamond_hoe"),
-                new Case(null, null, "basic", null))) {
+                new Case(true, "minecraft:diamond_sword", "minecraft:diamond_axe", "breakers", "minecraft:diamond_sword"),
+                new Case(false, "minecraft:diamond_shovel", "minecraft:diamond_pickaxe", "breakers", "minecraft:diamond_pickaxe"),
+                new Case(true, "minecraft:diamond_sword", "minecraft:diamond_hoe", "claws", "minecraft:diamond_hoe"),
+                new Case(false, "minecraft:diamond_sword", null, "basic", "minecraft:diamond_sword"),
+                new Case(false, null, "minecraft:diamond_hoe", "basic", "minecraft:diamond_hoe"),
+                new Case(false, null, null, "basic", null))) {
             Scene scene = new Scene(h, "turtle_normal", (c.left == null ? "" : upgrade("Left", c.left))
                     + (c.right == null ? "" : upgrade("Right", c.right)), "");
+            if (c.fighter) {
+                ResearchTests.learned(scene.player, "golem_combat_adv");
+            }
             equal(h, 1, scene.dust());
             equal(h, "iron thaumation:lunar " + c.arms + " walker hauler", parts(scene.golem()));
             equal(h, c.dropped == null ? Map.of() : Map.of(c.dropped, 1), scene.things());
@@ -298,11 +302,13 @@ public final class TurtleTests {
         ServerPlayer player = StorageTests.player(h, GameType.SURVIVAL);
         ResourceLocation moon = ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "moons_tongue");
         h.assertTrue(!ResearchManager.unlock(player, moon), "the moon spoke before its category");
-        ResearchTests.learned(player, "mind_clockwork");
+        ResearchTests.learned(player, "mind_clockwork", "golem_breaker");
         ResourceLocation base = ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "base_thaumation");
         PlayerResearchAccess.of(player).learn(base);
         ResearchManager.complete(player, base);
 
+        h.assertTrue(!ResearchManager.unlock(player, moon), "the moon spoke to one who cannot take notes of it");
+        ResearchTests.learned(player, "nodes");
         h.assertTrue(ResearchManager.unlock(player, moon), "could not start " + moon);
         h.assertTrue(!ResearchManager.unlock(player, RESEARCH), "golems read before the moon spoke");
         player.getInventory().add(moon(CelestialBody.MOON_1));
@@ -334,6 +340,8 @@ public final class TurtleTests {
         ResearchTests.advance(h, player, mind);
         ResearchTests.done(h, player, mind);
 
+        h.assertTrue(!ResearchManager.unlock(player, RESEARCH), "a brass golem for one who knows no brass");
+        ResearchTests.learned(player, "mat_stud_brass");
         h.assertTrue(ResearchManager.unlock(player, RESEARCH), "could not start " + RESEARCH);
         PlayerResearchAccess.of(player).learn(ResearchNoteData.learnKey(RESEARCH, 0));
         ResearchTests.stuck(h, player, RESEARCH);

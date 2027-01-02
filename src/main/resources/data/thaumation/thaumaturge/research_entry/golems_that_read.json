@@ -8,7 +8,9 @@
   "name": "research.thaumation.golems_that_read.title",
   "parents": [
     "thaumation:lunar_mind",
-    "thaumaturge:mind_clockwork"
+    "thaumaturge:mind_clockwork",
+    "thaumaturge:golem_breaker",
+    "thaumaturge:mat_stud_brass"
   ],
   "column": 0,
   "row": -4,

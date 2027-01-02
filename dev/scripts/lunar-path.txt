@@ -15,6 +15,10 @@ cmd setblock -4 -60 4 computercraft:computer_advanced[facing=north]
 cmd setblock 0 -60 4 computercraft:turtle_advanced[facing=south]{Fuel:500,LeftUpgrade:{id:"minecraft:diamond_pickaxe"},RightUpgrade:{id:"minecraft:diamond_sword"},Items:[{Slot:0b,id:"minecraft:bricks",count:64},{Slot:1b,id:"minecraft:cobblestone",count:10},{Slot:2b,id:"minecraft:diamond",count:64},{Slot:3b,id:"minecraft:iron_ingot",count:64},{Slot:4b,id:"minecraft:gold_ingot",count:64},{Slot:5b,id:"minecraft:redstone",count:64},{Slot:6b,id:"minecraft:emerald",count:64},{Slot:7b,id:"minecraft:coal",count:64},{Slot:8b,id:"minecraft:oak_log",count:64},{Slot:9b,id:"minecraft:sand",count:64},{Slot:10b,id:"minecraft:gravel",count:64},{Slot:11b,id:"minecraft:wheat",count:64},{Slot:12b,id:"minecraft:bread",count:64},{Slot:13b,id:"minecraft:string",count:64},{Slot:14b,id:"minecraft:bone",count:64},{Slot:15b,id:"minecraft:feather",count:64}]}
 cmd thaumaturge research @a grant thaumaturge:unlock_artifice
 cmd thaumaturge research @a grant thaumaturge:mind_clockwork
+cmd thaumaturge research @a grant thaumaturge:nodes
+cmd thaumaturge research @a grant thaumaturge:golem_breaker
+cmd thaumaturge research @a grant thaumaturge:mat_stud_brass
+cmd thaumaturge research @a grant thaumaturge:golem_combat_adv
 cmd thaumaturge research @a grant thaumation:unlock_thaumation
 cmd thaumaturge research @a grant thaumation:base_thaumation
 cmd thaumaturge research @a grant thaumation:essentia_engine
