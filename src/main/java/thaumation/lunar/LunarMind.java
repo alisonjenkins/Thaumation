@@ -27,6 +27,10 @@ public final class LunarMind {
     private static final int PROMPT_TICKS = 10;
     /** How long a program waits for a golem that cannot move, as on a fetter that has power. */
     private static final int HELD_FAST_TICKS = 100;
+    /** How long seals wait for a program that starts, so that it begins where the golem was left. */
+    private static final int WAKING_TICKS = 100;
+    /** How long a computer must be off before seals may have the golem. One that starts again is off for a moment too. */
+    private static final int NAP_TICKS = 20;
     private static final double REACH_SQUARED = 8 * 8;
 
     private final IGolemAPI golem;
@@ -45,6 +49,10 @@ public final class LunarMind {
     private boolean acted;
     private boolean begun;
     private int atPrompt;
+    /** Whether the program has made the golem do something, or is over, since the computer was turned on. */
+    private boolean heard;
+    private final Patience waking = new Patience(WAKING_TICKS);
+    private final Patience nap = new Patience(NAP_TICKS);
     private int heldFast;
     private int pause;
 
@@ -185,17 +193,31 @@ public final class LunarMind {
         }
     }
 
-    /** A program has the golem from the first thing it makes it do until it ends, which shows as a cursor that waits for typing. */
+    /**
+     * A program has the golem from the first thing it makes it do until it ends, which shows as a cursor that waits for
+     * typing. One that has just started has it for a while in any case.
+     */
     private void takeOrLeave() {
+        if (current == null && LunarHead.memory(body).asleep()) {
+            atPrompt = 0;
+            heard = false;
+            waking.renew();
+            commands = commands && !nap.runsOut();
+            return;
+        }
+        nap.renew();
         if (current != null) {
+            atPrompt = 0;
+            heard = true;
             commands = true;
+        } else if (computer.isOn() && computer.waitsForTyping()) {
+            if (++atPrompt > PROMPT_TICKS) {
+                heard = true;
+                commands = false;
+            }
+        } else {
             atPrompt = 0;
-        } else if (!computer.isOn()) {
-            commands = false;
-        } else if (!computer.waitsForTyping()) {
-            atPrompt = 0;
-        } else if (++atPrompt > PROMPT_TICKS) {
-            commands = false;
+            commands = heard ? commands && computer.isOn() : !waking.runsOut();
         }
     }
 

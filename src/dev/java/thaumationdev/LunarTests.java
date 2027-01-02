@@ -57,9 +57,12 @@ import thaumationdev.Minds.Build;
 /** Golems that do as a Lua program tells them, and as seals tell them when it does not. */
 @PrefixGameTestTemplate(false)
 public final class LunarTests {
+    /** Tests that post work have batches of their own, or golems of other tests go and do it. */
     private static final String LUNAR = "lunar";
     /** The test server ticks as fast as it can, while computers start and run at their own pace. */
     private static final int PATIENCE = 20_000;
+    /** For tests that wait until a golem no longer waits for its program, which takes five seconds by the clock. */
+    private static final int LONG_PATIENCE = 200_000;
     private static final BlockPos START = new BlockPos(5, 2, 5);
     private static final UUID OWNER = UUID.fromString("2b6f4f0e-51f4-4c2c-8a44-0d5f2f7e1a10");
 
@@ -147,6 +150,11 @@ public final class LunarTests {
 
         LunarMind mind() {
             return Lunar.of(golem);
+        }
+
+        /** For programs that say so after their first order. Before that they have the golem only until they have woken. */
+        void begun() {
+            h.assertTrue(commands() && said().startsWith("begun\n"), "the program does not have the golem");
         }
 
         boolean commands() {
@@ -417,50 +425,97 @@ public final class LunarTests {
         h.succeedWhen(() -> scene.saidAll("end"));
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR + "_work_1", timeoutTicks = PATIENCE)
     public static void sealsWaitForTheProgram(GameTestHelper h) {
-        Scene scene = new Scene(h, Build.WORKER, "golem.turnLeft() sleep(5) say('end')").wake();
+        Scene scene = new Scene(h, Build.WORKER, "golem.turnLeft() say('begun') sleep(5) say('end')").wake();
         Task task = Task.atBlock(null, h.absolutePos(START.south(5)));
         h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue(scene.commands(), "the program does not have the golem"))
+                .thenWaitUntil(scene::begun)
                 .thenExecute(() -> GolemHelper.addGolemTask(h.getLevel(), task))
                 .thenExecuteFor(70, () -> {
                     h.assertTrue(scene.commands(), "the program lost the golem in its sleep");
                     h.assertFalse(task.isClaimed() || task.isCompleted(), "took a task while a program had it");
                 })
-                .thenWaitUntil(() -> scene.saidAll("end"))
+                .thenWaitUntil(() -> scene.saidAll("begun", "end"))
                 .thenWaitUntil(() -> h.assertTrue(task.isCompleted(), "the task is not done"))
                 .thenExecute(() -> h.assertFalse(scene.commands(), "a program still has the golem"))
                 .thenSucceed();
     }
 
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR + "_work_2", timeoutTicks = LONG_PATIENCE)
     public static void letsGoOfATaskWhenAProgramStarts(GameTestHelper h) {
-        Scene scene = new Scene(h, Build.WORKER, "while not fs.exists('go') do sleep(0.05) end golem.turnLeft() sleep(3) say('end')").wake();
+        Scene scene = new Scene(h, Build.WORKER, "while not fs.exists('go') do sleep(0.05) end golem.turnLeft() say('begun') sleep(3) say('end')").wake();
         Task task = Task.atBlock(null, h.absolutePos(new BlockPos(20, 2, 5)));
         for (BlockPos pos : BlockPos.betweenClosed(12, 1, 0, 22, 1, 11)) {
             h.setBlock(pos, Blocks.SOUL_SAND);
         }
         h.startSequence()
-                .thenIdle(30)
+                .thenWaitUntil(() -> h.assertTrue(scene.mind() != null && scene.mind().isOn() && !scene.commands(), "the golem still waits for its program"))
                 .thenExecute(() -> GolemHelper.addGolemTask(h.getLevel(), task))
                 .thenWaitUntil(() -> h.assertTrue(task.isClaimed(), "the task is not taken"))
                 .thenExecute(() -> Minds.write(scene.server, scene.id, "go", ""))
-                .thenWaitUntil(() -> h.assertTrue(scene.commands(), "the program does not have the golem"))
+                .thenWaitUntil(scene::begun)
                 .thenWaitUntil(() -> h.assertFalse(task.isClaimed() || task.isCompleted(), "the task is stuck with the golem"))
                 .thenExecute(() -> h.assertTrue(scene.commands(), "the program was over before the golem let go"))
-                .thenWaitUntil(() -> scene.saidAll("end"))
+                .thenWaitUntil(() -> scene.saidAll("begun", "end"))
                 .thenWaitUntil(() -> h.assertTrue(task.isCompleted(), "the task is not done"))
                 .thenSucceed();
     }
 
+    /** A golem that is loaded again must not be called away before its program has said a word, or that begins elsewhere. */
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR + "_waking", timeoutTicks = LONG_PATIENCE)
+    public static void staysWhileItsProgramStarts(GameTestHelper h) {
+        Task task = Task.atBlock(null, h.absolutePos(START.south(5)));
+        Task later = Task.atBlock(null, h.absolutePos(START.south(5)));
+        GolemHelper.addGolemTask(h.getLevel(), task);
+        Scene scene = new Scene(h, Build.WORKER, "while true do sleep(0.05) end").wake();
+        h.startSequence()
+                .thenExecuteFor(60, () -> {
+                    h.assertFalse(task.isClaimed() || task.isCompleted(), "called away before its program could speak");
+                    scene.stands(START);
+                })
+                .thenWaitUntil(() -> h.assertFalse(scene.commands(), "a program that wants nothing of it keeps it from its work"))
+                .thenExecute(() -> GolemHelper.addGolemTask(h.getLevel(), later))
+                .thenWaitUntil(() -> h.assertTrue(later.isCompleted(), "the task is not done"))
+                .thenSucceed();
+    }
+
+    /** What is under it must be what was under it when the world was left. */
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR + "_near_work", timeoutTicks = PATIENCE)
+    public static void digsWhereItWasLeftThoughWorkIsNear(GameTestHelper h) {
+        GolemHelper.addGolemTask(h.getLevel(), Task.atBlock(null, h.absolutePos(START.south(5))));
+        digsAndPlacesUnderItself(h);
+    }
+
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR + "_again", timeoutTicks = PATIENCE)
+    public static void staysWhileItsProgramStartsAgain(GameTestHelper h) {
+        Scene scene = new Scene(h, Build.WORKER, """
+                if fs.exists("again") then sleep(1) say(golem.turnLeft()) sleep(1000) end
+                fs.open("again", "w").close()
+                golem.turnLeft() say("begun")
+                while not fs.exists("go") do sleep(0.05) end
+                os.reboot()
+                """).wake();
+        Task task = Task.atBlock(null, h.absolutePos(START.south(5)));
+        h.startSequence()
+                .thenWaitUntil(scene::begun)
+                .thenExecute(() -> {
+                    GolemHelper.addGolemTask(h.getLevel(), task);
+                    h.onEachTick(() -> h.assertFalse(task.isClaimed() || task.isCompleted(), "called away while its program starts again"));
+                    Minds.write(scene.server, scene.id, "go", "");
+                })
+                .thenWaitUntil(() -> scene.saidAll("begun", "true"))
+                .thenExecute(() -> scene.stands(START))
+                .thenSucceed();
+    }
+
     /** The same with a real seal, which finds work for golems by itself. */
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR + "_work_3", timeoutTicks = PATIENCE)
     public static void collectsForASealOnceTheProgramEnds(GameTestHelper h) {
-        Scene scene = new Scene(h, Build.ARMLESS, "golem.turnLeft() sleep(6) say('end')").wake();
+        Scene scene = new Scene(h, Build.ARMLESS, "golem.turnLeft() say('begun') sleep(6) say('end')").wake();
         BlockPos sealed = START.south(4).below();
         h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue(scene.commands(), "the program does not have the golem"))
+                .thenWaitUntil(scene::begun)
                 .thenExecute(() -> {
                     FakePlayer player = new FakePlayer(h.getLevel(), new GameProfile(OWNER, "owner"));
                     player.setPos(h.absoluteVec(Vec3.atCenterOf(START.south(6))));
@@ -473,7 +528,7 @@ public final class LunarTests {
                     h.spawnItem(Items.WHEAT, Vec3.atBottomCenterOf(sealed.above()));
                 })
                 .thenExecuteFor(90, () -> equal(h, 1, scene.onGround(Items.WHEAT)))
-                .thenWaitUntil(() -> scene.saidAll("end"))
+                .thenWaitUntil(() -> scene.saidAll("begun", "end"))
                 .thenWaitUntil(() -> {
                     equal(h, 0, scene.onGround(Items.WHEAT));
                     equal(h, 1, scene.all(Items.WHEAT));
@@ -484,34 +539,34 @@ public final class LunarTests {
     @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
     public static void answersThoughAFetterHoldsIt(GameTestHelper h) {
         Scene scene = new Scene(h, Build.WORKER, """
-                golem.turnLeft() sleep(2) say(golem.forward()) sleep(2) say(golem.forward()) say("end") sleep(1000)
+                golem.turnLeft() say('begun') sleep(2) say(golem.forward()) sleep(2) say(golem.forward()) say("end") sleep(1000)
                 """);
         h.setBlock(START.below(), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("thaumaturge:golem_fetter")));
         scene.wake();
         h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue(scene.commands(), "the program does not have the golem"))
+                .thenWaitUntil(scene::begun)
                 .thenIdle(10)
                 .thenExecute(() -> h.setBlock(START.below(2), Blocks.REDSTONE_BLOCK))
-                .thenWaitUntil(() -> scene.saidAll("false Something holds the golem fast"))
+                .thenWaitUntil(() -> scene.saidAll("begun", "false Something holds the golem fast"))
                 .thenExecute(() -> {
                     scene.stands(START);
                     h.setBlock(START.below(2), Blocks.STONE);
                 })
                 .thenWaitUntil(() -> {
-                    scene.saidAll("false Something holds the golem fast", "true", "end");
+                    scene.saidAll("begun", "false Something holds the golem fast", "true", "end");
                     scene.stands(START.east());
                 })
                 .thenSucceed();
     }
 
     /** The bell makes a golem follow its owner, for which Thaumaturge throws all its goals away and begins anew. */
-    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR, timeoutTicks = PATIENCE)
+    @GameTest(template = "room", templateNamespace = "thaumation", batch = LUNAR + "_work_4", timeoutTicks = PATIENCE)
     public static void outlastsTheBell(GameTestHelper h) {
-        Scene scene = new Scene(h, Build.WORKER, "for i = 1, 20 do golem.turnLeft() end say('end')").wake();
+        Scene scene = new Scene(h, Build.WORKER, "golem.turnLeft() say('begun') for i = 1, 19 do golem.turnLeft() end say('end')").wake();
         EntityThaumaturgeGolem golem = (EntityThaumaturgeGolem) scene.golem;
         Task task = Task.atBlock(null, h.absolutePos(START.south(5)));
         h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue(scene.commands(), "the program does not have the golem"))
+                .thenWaitUntil(scene::begun)
                 .thenIdle(10)
                 .thenExecute(() -> {
                     golem.setFollowingOwner(true);
@@ -522,7 +577,7 @@ public final class LunarTests {
                     golem.setFollowingOwner(false);
                     golem.applyBuild(golem.properties());
                 })
-                .thenWaitUntil(() -> scene.saidAll("end"))
+                .thenWaitUntil(() -> scene.saidAll("begun", "end"))
                 .thenExecute(() -> GolemHelper.addGolemTask(h.getLevel(), task))
                 .thenWaitUntil(() -> h.assertTrue(task.isCompleted(), "the task is not done"))
                 .thenSucceed();
