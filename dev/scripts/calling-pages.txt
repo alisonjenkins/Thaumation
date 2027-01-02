@@ -46,6 +46,10 @@ shot 9-gyre-more
 close
 cmd thaumaturge research @a grant thaumation:essentia_engine
 sleep 1
+book thaumation:thaumation
+sleep 1
+shot 0-tab
+close
 entry thaumation:essentia_engine
 sleep 1
 shot a-engine

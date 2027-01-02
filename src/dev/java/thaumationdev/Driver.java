@@ -50,6 +50,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.opengl.GL11C;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import thaumation.ClientConfig;
 import thaumation.Thaumation;
 import thaumation.block.EddyHeartBlockEntity;
 
@@ -242,6 +243,8 @@ public final class Driver {
                 command("ftbteams server create strangers");
                 onServer(level -> Breezes.claim(level, a[0], a[1]));
             }
+            // true|false
+            case "calm" -> onGame(() -> ClientConfig.REDUCED_EFFECTS.set(Boolean.parseBoolean(a[0])));
             case "set" -> onGame(() -> StormHooks.set(a[0], a[1]));
             case "note" -> {
                 int asked = Naive.asked;
