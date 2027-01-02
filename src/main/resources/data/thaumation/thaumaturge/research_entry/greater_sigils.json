@@ -1,0 +1,65 @@
+{
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.greater_sigils.title",
+  "parents": [
+    "thaumation:spouts",
+    "thaumation:gyre",
+    "~thaumation:essentia_engine"
+  ],
+  "column": 4,
+  "row": 7,
+  "icons": [
+    "thaumation:greater_sigils"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumation.greater_sigils.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        }
+      ],
+      "obtain": [
+        {
+          "items": [
+            "thaumaturge:phial"
+          ],
+          "amount": 1,
+          "components": {
+            "thaumaturge:aspects": [
+              {
+                "aspect": "thaumaturge:cognitio",
+                "amount": 10
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.greater_sigils.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 3
+    }
+  ],
+  "complexity": 2
+}

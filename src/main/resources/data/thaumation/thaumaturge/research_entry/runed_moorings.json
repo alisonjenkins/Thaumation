@@ -1,0 +1,56 @@
+{
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.runed_moorings.title",
+  "parents": [
+    "thaumation:gyre",
+    "~thaumation:brass_mooring"
+  ],
+  "column": -2,
+  "row": 7,
+  "icons": [
+    "thaumation:runed_moorings"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumation.runed_moorings.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        }
+      ],
+      "obtain": [
+        {
+          "items": [
+            "thaumaturge:ingot_thaumium"
+          ],
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.runed_moorings.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 4
+    }
+  ],
+  "complexity": 2
+}
