@@ -88,6 +88,8 @@ void main() {
     vec4 tint = texelFetch(data, line);
     vec4 more = texelFetch(data, line + 1);
     float busy = tint.w;
+    // A solid ribbon as wide and strong as a busy one is a white band with dark edges.
+    float bold = solid ? busy * .15 : busy;
     float far = centre.w;
     float ends = smoothstep(0., .5, min(far, more.x - far));
     vec3 at = base + centre.xyz;
@@ -103,18 +105,18 @@ void main() {
         float angle = far * 1.5 * way + TURN * float(kind) / 3. - t * (.8 + 1.6 * busy);
         float r = (.035 + .24 * busy) * (.25 + .75 * ends);
         vec3 on = at + (across.xyz * cos(angle) + third * sin(angle)) * r;
-        outPos = on + normalize(cross(along.xyz, on)) * spot.x * (.018 + .045 * busy);
+        outPos = on + normalize(cross(along.xyz, on)) * spot.x * (.018 + .045 * bold);
         outUv = vec2(far * .3 - t * .5 * way, .625 + spot.x * .11);
-        outColor = paint(mix(colour, vec3(1.), .3), more.y * (.55 + .45 * busy));
+        outColor = paint(mix(colour, vec3(1.), .3), more.y * (.55 + .45 * bold));
     } else {
         float way = spot.w > 1.5 ? -1. : 1.;
         float life = fract(spot.z + t * (.25 + .35 * busy));
         float angle = spot.z * 40. + life * 3.;
         float r = (.05 + .3 * busy) * (.4 + .6 * fract(spot.z * 7.3));
         vec3 on = at + along.xyz * (life - .5) * 1.6 * way * ends + (across.xyz * cos(angle) + third * sin(angle)) * r;
-        outPos = facing(on, (.022 + .04 * busy) * sin(life * 3.14159));
+        outPos = facing(on, (.022 + .04 * bold) * sin(life * 3.14159));
         outUv = dotUv();
-        outColor = paint(mix(colour, vec3(1.), .6), more.y * (.35 + .65 * busy));
+        outColor = paint(mix(colour, vec3(1.), .6), more.y * (.35 + .65 * bold));
     }
     outLight = uint(more.z) | uint(more.w) << 16;
     outTangent = snorm(vec4(along.xyz, 1.));
