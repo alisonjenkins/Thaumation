@@ -220,6 +220,9 @@ public final class Making {
         }
         int before = jobs.revision();
         for (Job<ItemKey, BlockPos> job : List.copyOf(jobs.all())) {
+            if (job.keeper() != null && !job.ending() && outdated(level, job)) {
+                cancel(level, job);
+            }
             if (job.ending()) {
                 job.tasks().stream().filter(task -> !level.isLoaded(task.craft().maker())).forEach(task -> jobs.outOfSight(task, streams.clock()));
             }
@@ -242,6 +245,17 @@ public final class Making {
         if (jobs.revision() != before) {
             streams.heart().setChanged();
         }
+    }
+
+    /** Whether a Spout that asked for this by itself no longer wants it so. Players decide for themselves. */
+    private boolean outdated(ServerLevel level, Job<ItemKey, BlockPos> job) {
+        if (level.isLoaded(job.keeper())) {
+            SpoutBlockEntity keeper = streams.spout(level, job.keeper());
+            if (keeper == null || keeper.sigil() != Sigil.MAKE || keeper.stock() == 0) {
+                return true;
+            }
+        }
+        return job.tasks().stream().anyMatch(task -> known.containsKey(task.craft().maker()) && !serves(task));
     }
 
     @Nullable
