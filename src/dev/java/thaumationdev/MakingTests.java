@@ -15,8 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,11 +30,11 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -47,14 +49,16 @@ import thaumation.making.Plan;
 import thaumation.menu.EddyMenu;
 import thaumation.menu.MakingActionPayload;
 import thaumation.menu.MakingActionPayload.Action;
+import thaumation.menu.MakingView;
 import thaumation.menu.PlanPayload;
 import thaumation.menu.PlanPayload.Answer;
 import thaumation.menu.PlanPayload.Part;
+import thaumation.menu.SearchActionPayload;
 import thaumation.storage.ItemKey;
+import thaumation.stream.Choice;
 import thaumation.stream.Making;
 import thaumation.stream.Portion;
 import thaumation.stream.Sigil;
-import thaumation.stream.SigilItem;
 import thaumation.stream.SpoutMenu;
 import thaumation.stream.Wait;
 import thaumationdev.StreamTests.Net;
@@ -208,7 +212,8 @@ public final class MakingTests {
 
         String told() {
             return making().jobs().save() + " " + net.storm().streams().traffic().size() + " under way, "
-                    + spouts.stream().map(spout -> net.spoutAt(spout).waitsFor()).toList() + engines.stream().map(e -> e.state()).toList();
+                    + spouts.stream().map(spout -> net.spoutAt(spout).waitsFor()).toList()
+                    + engines.stream().map(e -> e.state() + " " + e.amount() + " " + IntStream.range(0, e.handler().getSlots()).mapToObj(i -> e.handler().getStackInSlot(i)).filter(x -> !x.isEmpty()).toList()).toList() + " worth " + worth();
         }
     }
 
@@ -459,8 +464,7 @@ public final class MakingTests {
         Shop shop = bakery(h, 206);
         shop.knows(3, () -> atEveryStage(shop, 0, s -> {
             List<BlockPos> spouts = List.copyOf(s.spouts);
-            spouts.forEach(h::destroyBlock);
-            h.getEntities(EntityType.ITEM, s.net.heart, 12).stream().filter(drop -> drop.getItem().getItem() instanceof SigilItem).forEach(Entity::discard);
+            spouts.forEach(s.net::breakSpout);
             List.copyOf(s.making().jobs().all()).forEach(job -> {
                 job.tasks().forEach(task -> equal(h, "message.thaumation.making.gone", said(s.making().why(h.getLevel(), job, task))));
                 s.making().cancel(h.getLevel(), job);
@@ -620,7 +624,7 @@ public final class MakingTests {
             new MakingActionPayload(1, Action.PLAN, cake, 9).run(shop.net.player);
             new MakingActionPayload(1, Action.PLAN, cake, 1).run(shop.net.player);
             new MakingActionPayload(1, Action.PLAN, cake, 2).run(shop.net.player);
-            new MakingActionPayload(1, Action.BEGIN, cake, 9).run(shop.net.player);
+            new MakingActionPayload(1, Action.BEGIN, 1, 0).run(shop.net.player);
             shop.when(() -> menu.making().shown() != null, () -> {
                 PlanPayload plan = menu.making().shown();
                 equal(h, 2, plan.amount());
@@ -629,9 +633,9 @@ public final class MakingTests {
                         .map(line -> line.count() + " " + line.stack().getHoverName().getString()).collect(Collectors.toSet()));
                 equal(h, 4L, plan.lines().stream().filter(line -> line.part() == Part.TAKES).count());
                 h.assertTrue(shop.making().jobs().isEmpty(), "began by itself");
-                new MakingActionPayload(1, Action.BEGIN, cake, 3).run(shop.net.player);
+                new MakingActionPayload(1, Action.BEGIN, plan.serial() - 1, 0).run(shop.net.player);
                 h.assertTrue(shop.making().jobs().isEmpty(), "began something else");
-                new MakingActionPayload(1, Action.BEGIN, cake, 2).run(shop.net.player);
+                new MakingActionPayload(1, Action.BEGIN, plan.serial(), 0).run(shop.net.player);
                 equal(h, Answer.BEGUN, menu.making().shown().answer());
                 equal(h, 1, menu.making().jobs().size());
                 shop.after(40, () -> {
@@ -642,6 +646,169 @@ public final class MakingTests {
                 });
             });
         });
+    }
+
+    /** A workshop so far from its storm that either can be unloaded while the other goes on. */
+    private static final class FarShop {
+        private static final int AWAY = 112;
+
+        final Shop shop;
+        final BlockPos engine;
+
+        FarShop(GameTestHelper h) {
+            shop = new Shop(h, 60);
+            engine = shop.net.heart.offset(-AWAY, 0, 0);
+            load(engine, true);
+            EssentiaEngineBlockEntity there = EngineTests.ready(h, engine, TTAspects.FABRICO);
+            EngineTests.show(h, there, new ItemStack(Items.SUGAR_CANE));
+            shop.engines.add(there);
+            shop.places.add(engine);
+            shop.net.afresh();
+            BlockPos before = shop.net.heart;
+            for (int x = 14; x < AWAY; x += 14) {
+                load(shop.net.heart.offset(-x, 0, 0), true);
+                BlockPos ring = shop.net.ring(-x, 0, -1);
+                shop.net.touch(before, ring);
+                before = ring;
+            }
+            shop.net.set(engine.north(), Direction.SOUTH, Sigil.MAKE);
+            shop.net.afresh();
+            shop.net.touch(before, engine.north());
+            shop.spouts.add(engine.north());
+            shop.net.store(Items.SUGAR_CANE, 40);
+        }
+
+        void load(BlockPos place, boolean loaded) {
+            ChunkPos chunk = new ChunkPos(shop.h.absolutePos(place));
+            shop.h.getLevel().setChunkForced(chunk.x, chunk.z, loaded);
+        }
+
+        /** The Engine's chunk, and those around it that would keep it awake. */
+        void leave() {
+            for (int x = -32; x <= 32; x += 16) {
+                load(engine.offset(x, 0, 0), false);
+            }
+        }
+
+        boolean there() {
+            return shop.h.getLevel().isLoaded(shop.h.absolutePos(engine));
+        }
+    }
+
+    /** The far end goes away in the middle of a job and comes back, and the job goes on. */
+    @GameTest(template = "empty", batch = "making_far", timeoutTicks = 6000)
+    public static void theDeviceIsUnloadedForAWhile(GameTestHelper h) {
+        whileAway(h, 20, (far, job) -> {
+        }, shop -> equal(h, 30L, shop.net.stored(Items.SUGAR)));
+    }
+
+    /** Called off while the far end is away: what lies there comes home once it is back. */
+    @GameTest(template = "empty", batch = "making_far_off", timeoutTicks = 6000)
+    public static void calledOffWhileTheDeviceIsAway(GameTestHelper h) {
+        whileAway(h, 1000, (far, job) -> far.shop.making().cancel(h.getLevel(), job), shop -> {
+            equal(h, 40L, shop.net.stored(Items.SUGAR) + shop.net.stored(Items.SUGAR_CANE));
+            h.assertTrue(shop.net.stored(Items.SUGAR) < 30, "it was made all the same");
+        });
+    }
+
+    private static void whileAway(GameTestHelper h, int ticks, BiConsumer<FarShop, Job<ItemKey, BlockPos>> meanwhile, Consumer<Shop> after) {
+        FarShop far = new FarShop(h);
+        Shop shop = far.shop;
+        long worth = shop.worth();
+        shop.knows(1, () -> shop.ask(Items.SUGAR, 30, job -> {
+            h.assertTrue(job != null, "no job");
+            shop.when(() -> shop.net.stored(Items.SUGAR) >= 3, () -> {
+                equal(h, worth, shop.worth());
+                far.leave();
+                shop.when(() -> !far.there(), () -> {
+                    meanwhile.accept(far, job);
+                    shop.after(ticks, () -> {
+                        h.assertTrue(!shop.making().jobs().isEmpty(), "the job was given up");
+                        far.load(far.engine, true);
+                        shop.soon(4000, () -> {
+                            h.assertTrue(far.there() && shop.quiet(), shop.told());
+                            equal(h, worth, shop.worth());
+                            after.accept(shop);
+                        });
+                    });
+                });
+            });
+        }));
+    }
+
+    /** What the plan counted on goes before the player agrees, so they see another plan first. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2000)
+    public static void anotherPlanNeedsAnotherYes(GameTestHelper h) {
+        Shop shop = new Shop(h, 280);
+        shop.engine(8, 0, 0, TTAspects.FABRICO, new ItemStack(Items.SUGAR_CANE));
+        shop.net.store(Items.SUGAR_CANE, 5);
+        shop.knows(1, () -> {
+            EddyMenu menu = look(shop);
+            MakingView view = menu.making();
+            int sugar = menu.makeable().keySet().iterator().next();
+            new MakingActionPayload(1, Action.PLAN, sugar, 5).run(shop.net.player);
+            shop.when(() -> view.shown() != null, () -> {
+                int first = view.shown().serial();
+                shop.net.storm().extract(shop.net.storm().contents().vault().entry(key(Items.SUGAR_CANE)).id(), 1);
+                new MakingActionPayload(1, Action.BEGIN, first, 0).run(shop.net.player);
+                equal(h, Answer.CHANGED, view.shown().answer());
+                new MakingActionPayload(1, Action.BEGIN, first, 0).run(shop.net.player);
+                shop.when(() -> view.shown().answer() == Answer.MISSING, () -> {
+                    h.assertTrue(view.changed(), "nobody is told");
+                    shop.net.store(Items.SUGAR_CANE, 1);
+                    new MakingActionPayload(1, Action.BEGIN, view.shown().serial(), 0).run(shop.net.player);
+                    new MakingActionPayload(1, Action.BEGIN, first, 0).run(shop.net.player);
+                    h.assertTrue(shop.making().jobs().isEmpty(), "it began");
+                    h.succeed();
+                });
+            });
+        });
+    }
+
+    /** A Spout that keeps a number in stock gives up what its Engine no longer makes, and keeps the new thing instead. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void anEngineShownSomethingElse(GameTestHelper h) {
+        Shop shop = new Shop(h, 290);
+        EssentiaEngineBlockEntity engine = shop.engine(8, 0, 0, TTAspects.FABRICO, new ItemStack(Items.SUGAR_CANE));
+        shop.net.store(Items.SUGAR_CANE, 30);
+        shop.net.store(Items.HAY_BLOCK, 5);
+        shop.net.spoutAt(shop.spouts.getFirst()).setMaking(shop.net.player, List.of(), List.of(), 20);
+        long worth = shop.worth();
+        shop.when(() -> shop.net.stored(Items.SUGAR) >= 2, () -> {
+            EngineTests.show(h, shop.net.player, engine, new ItemStack(Items.HAY_BLOCK));
+            shop.soon(2500, () -> {
+                equal(h, 27L, shop.net.stored(Items.WHEAT));
+                h.assertTrue(shop.quiet(), shop.told());
+                equal(h, worth, shop.worth() + shop.net.player.getInventory().countItem(Items.SUGAR_CANE));
+            });
+        });
+    }
+
+    /** What is promised to a job goes to nobody else, and whoever reaches for it is told. */
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void promisedItemsStayPromised(GameTestHelper h) {
+        Shop shop = new Shop(h, 300);
+        shop.engine(8, 0, 0, TTAspects.FABRICO, new ItemStack(Items.SUGAR_CANE));
+        shop.net.store(Items.SUGAR_CANE, 22);
+        BlockPos chest = shop.net.chest(0, 0, 6);
+        shop.places.add(chest);
+        shop.knows(1, () -> shop.ask(Items.SUGAR, 20, job -> {
+            h.assertTrue(job != null, "no job");
+            BlockPos keeper = shop.net.reach(chest.above(), Direction.DOWN, Sigil.KEEP, Choice.of(key(Items.SUGAR_CANE)));
+            shop.net.spoutAt(keeper).setAmount(shop.net.player, 30);
+            EddyMenu menu = look(shop);
+            int cane = shop.net.storm().contents().vault().entry(key(Items.SUGAR_CANE)).id();
+            shop.when(() -> shop.net.spoutAt(keeper).waitsFor() == Wait.PROMISED, () -> {
+                menu.broadcastChanges();
+                menu.act(SearchActionPayload.Action.TAKE_STACK, cane);
+                equal(h, 0, shop.net.player.getInventory().countItem(Items.SUGAR_CANE));
+                shop.soon(2500, () -> {
+                    h.assertTrue(shop.quiet(), shop.told());
+                    equal(h, 2, shop.net.in(chest, Items.SUGAR_CANE));
+                    equal(h, 20L, shop.net.stored(Items.SUGAR));
+                });
+            });
+        }));
     }
 
     @GameTest(template = "empty", batch = BATCH, timeoutTicks = 200)

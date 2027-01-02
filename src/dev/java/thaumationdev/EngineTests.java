@@ -462,7 +462,11 @@ public final class EngineTests {
 
     /** Through the same buttons as the screen. */
     static void show(GameTestHelper h, EssentiaEngineBlockEntity engine, ItemStack... items) {
-        ServerPlayer player = StorageTests.player(h, GameType.SURVIVAL);
+        show(h, StorageTests.player(h, GameType.SURVIVAL), engine, items);
+    }
+
+    /** The player gets back what no longer fits. */
+    static void show(GameTestHelper h, ServerPlayer player, EssentiaEngineBlockEntity engine, ItemStack... items) {
         EngineMenu menu = new EngineMenu(0, player.getInventory(), engine.getBlockPos());
         for (int i = 0; i < 9; i++) {
             menu.setCarried(i < items.length ? items[i].copy() : ItemStack.EMPTY);
