@@ -24,3 +24,22 @@ sleep 0.5
 shot near-one
 sleep 0.2
 shot near-two
+# The same of one on a desk: still, then at its prompt, then busy.
+cmd gamemode creative @a
+cmd setblock 1 -60 5 thaumation:lunar_mind[facing=north]
+look 1.5 -60 3 0 35
+sleep 1
+hold 0.1
+sleep 2
+close
+sleep 2
+hold 0.1
+sleep 1
+type lua
+key 257
+sleep 0.5
+type while true do sleep(1) end
+key 257
+sleep 1
+close
+sleep 2

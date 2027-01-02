@@ -134,7 +134,7 @@ shot 29-golem-given
 tell -8 -60 4
 ground -8 -61 4
 cmd clear @a
-look -5 -59 4.5 90 0
+look -4.5 -60 4.5 90 -28
 sleep 6
 shot 30-golem-up
 tell -8 -60 4
