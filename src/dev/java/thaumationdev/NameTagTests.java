@@ -61,7 +61,7 @@ public final class NameTagTests {
         name(h, player, ENGINE.offset(1, 1, 1), tags);
         equal(h, 2, tags.getCount());
         equal(h, "Loaves", engine.name().getString());
-        equal(h, "Loaves", engine.readout().getFirst().getString());
+        equal(h, "Loaves", engine.readout().getLast().getString());
         name(h, player, ENGINE, tags);
         equal(h, 2, tags.getCount());
         name(h, player, ENGINE, tag(null, 1));
@@ -88,7 +88,7 @@ public final class NameTagTests {
         SpoutBlockEntity spout = net.spoutAt(at);
         name(h, net.player, at, tag("Larder", 1));
         equal(h, "Larder", spout.name().getString());
-        equal(h, "Larder", spout.readout().getFirst().getString());
+        equal(h, "Larder", spout.readout().getLast().getString());
         h.assertTrue(net.player.getMainHandItem().isEmpty(), "kept the tag");
         spout.loadWithComponents(spout.saveWithoutMetadata(h.getLevel().registryAccess()), h.getLevel().registryAccess());
         equal(h, "Larder", spout.name().getString());

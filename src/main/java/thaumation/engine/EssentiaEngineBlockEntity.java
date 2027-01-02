@@ -827,14 +827,14 @@ public final class EssentiaEngineBlockEntity extends BlockEntity implements IGog
         return stilled && !state.resting() && state != EngineState.WORKING ? EngineState.STILLED : state;
     }
 
-    /** What goggles show above it. */
+    /** What goggles show above it, from below. */
     @Override
     public List<Component> readout() {
         List<Component> lines = new ArrayList<>();
+        lines.add(shownState().message());
         if (name() != null) {
             lines.add(name());
         }
-        lines.add(shownState().message());
         return lines;
     }
 

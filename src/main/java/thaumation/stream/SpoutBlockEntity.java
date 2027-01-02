@@ -124,13 +124,10 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
         return new Vec3(0, 0.65, 0);
     }
 
-    /** Its name, its word, then what it waits for. */
+    /** From below: its word, what it waits for, what the storm says, and its name on top. */
     @Override
     public List<Component> readout() {
         List<Component> lines = new ArrayList<>();
-        if (name() != null) {
-            lines.add(name());
-        }
         if (sigil != null) {
             lines.add(SigilItem.of(sigil).getDescription().copy().withColor(sigil.colour()));
         }
@@ -139,6 +136,9 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
             lines.add(why.calls() ? why.message().copy().withColor(AMBER) : why.message());
         }
         lines.addAll(super.readout());
+        if (name() != null) {
+            lines.add(name());
+        }
         return lines;
     }
 

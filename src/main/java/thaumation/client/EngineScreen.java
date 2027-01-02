@@ -51,6 +51,7 @@ public final class EngineScreen extends AbstractContainerScreen<EngineMenu> {
     private static final int COUNT_X = 120;
     private static final int STATE_Y = 125;
     private static final int ROUSE_WIDTH = 50;
+    private static final int ROUSE_HEIGHT = 13;
     /** The first row of shapes in sight. */
     private int firstRow;
     private Button rouse;
@@ -71,7 +72,7 @@ public final class EngineScreen extends AbstractContainerScreen<EngineMenu> {
                     .bounds(leftPos + STEP_X[i], topPos + KEEP_Y, STEP_WIDTH, STEP_HEIGHT).build());
         }
         rouse = addRenderableWidget(Button.builder(Component.translatable("screen.thaumation.engine.rouse"), pressed -> press(EngineMenu.ROUSE))
-                .bounds(leftPos + imageWidth - 8 - ROUSE_WIDTH, topPos + 3, ROUSE_WIDTH, STEP_HEIGHT)
+                .bounds(leftPos + imageWidth - 8 - ROUSE_WIDTH, topPos + 4, ROUSE_WIDTH, ROUSE_HEIGHT)
                 .tooltip(Tooltip.create(Component.translatable("screen.thaumation.engine.rouse.hint"))).build());
         rouse.visible = stilled();
     }
