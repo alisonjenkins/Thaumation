@@ -6,7 +6,8 @@ import net.minecraft.util.StringRepresentable;
 public enum Sigil implements StringRepresentable {
     DRAW("draw", 0x5FE0D6),
     KEEP("keep", 0xFFC24A),
-    WELCOME("welcome", 0xA6DD4F);
+    WELCOME("welcome", 0xA6DD4F),
+    OFFER("offer", 0xC48CFF);
 
     public static final StringRepresentable.EnumCodec<Sigil> CODEC = StringRepresentable.fromEnum(Sigil::values);
 
@@ -21,6 +22,16 @@ public enum Sigil implements StringRepresentable {
     @Override
     public String getSerializedName() {
         return name;
+    }
+
+    /** Whether it brings things out of the storm. */
+    boolean brings() {
+        return this == KEEP || this == WELCOME;
+    }
+
+    /** Whether an Eddy is too weak to understand it. */
+    boolean needsGyre() {
+        return this == OFFER;
     }
 
     public int colour() {

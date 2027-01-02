@@ -20,7 +20,7 @@ public final class EddyScreen extends SearchScreen<EddyMenu> {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
-        drawLimit(graphics, "screen.thaumation.kinds", menu.amounts().size(), menu.limits().kinds(), 113);
+        drawLimit(graphics, "screen.thaumation.kinds", menu.kinds(), menu.limits().kinds(), 113);
         drawLimit(graphics, "screen.thaumation.amount", menu.total(), menu.limits().items(), 124);
     }
 

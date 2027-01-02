@@ -3,6 +3,7 @@ package thaumation.stream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,6 +22,8 @@ final class SpoutWork {
     private static final int MAX_REFUSED = 8;
     private static final int MAX_TRIES = 16;
     private static final int BACK_OFF_TICKS = 600;
+    /** Between two looks at what is offered, while a player looks at the storm. */
+    private static final int WATCHED_TICKS = 20;
 
     private final SpoutBlockEntity spout;
     private int rest = 1;
@@ -54,9 +57,15 @@ final class SpoutWork {
     /** Returns after how many ticks to ask again. */
     int poll(ServerLevel level, Streams streams) {
         int before = streams.traffic().size();
+        int shown = streams.offers().revision();
         Wait wait = work(level, streams);
         spout.setWait(wait);
-        rest = streams.traffic().size() > before ? Config.SPOUT_QUICK.get()
+        if (spout.sigil() != Sigil.OFFER || wait != Wait.NOTHING) {
+            streams.offers().drop(spout.getBlockPos());
+        } else if (streams.watched()) {
+            return rest = WATCHED_TICKS;
+        }
+        rest = streams.traffic().size() > before || streams.offers().revision() != shown ? Config.SPOUT_QUICK.get()
                 : Math.min(Config.SPOUT_QUIET.get(), Math.max(Config.SPOUT_QUICK.get(), rest * 3 / 2 + 1));
         return rest;
     }
@@ -69,7 +78,10 @@ final class SpoutWork {
         if (!streams.heart().awake()) {
             return Wait.ASLEEP;
         }
-        if (sigil != Sigil.DRAW && spout.choices().isEmpty()) {
+        if (sigil.needsGyre() && !streams.heart().gyre()) {
+            return Wait.NEEDS_GYRE;
+        }
+        if (sigil.brings() && spout.choices().isEmpty()) {
             return Wait.UNNAMED;
         }
         Web.Way<BlockPos> way = streams.web().way(spout.getBlockPos());
@@ -90,6 +102,7 @@ final class SpoutWork {
             case DRAW -> draw(level, streams, target, way);
             case KEEP -> keep(streams, target, way);
             case WELCOME -> welcome(streams, target, way);
+            case OFFER -> show(streams, target);
         };
     }
 
@@ -161,6 +174,46 @@ final class SpoutWork {
         return got;
     }
 
+    // ---- Offer ----
+
+    private Wait show(Streams streams, Target target) {
+        IItemHandler items = target.items();
+        Map<ItemKey, Integer> found = new LinkedHashMap<>();
+        for (int slot = 0; slot < Math.min(items.getSlots(), MAX_SLOTS); slot++) {
+            ItemStack stack = items.getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            ItemKey key = ItemKey.of(stack);
+            if (!found.containsKey(key) && found.size() >= Config.OFFER_KINDS.get() || !spout.choices().isEmpty() && !spout.names(key, streams)
+                    || items.extractItem(slot, 1, true).isEmpty()) {
+                continue;
+            }
+            found.merge(key, stack.getCount(), (a, b) -> (int) Math.min(Integer.MAX_VALUE, (long) a + b));
+        }
+        streams.offers().show(spout.getBlockPos(), target.pos(), found);
+        return Wait.NOTHING;
+    }
+
+    /** Sends up to a stack of what it offers to the storm. Null if none could set out. */
+    @Nullable
+    Traffic.Journey<ItemKey, BlockPos> bring(ServerLevel level, Streams streams, ItemKey key, int amount) {
+        Web.Way<BlockPos> way = streams.web().way(spout.getBlockPos());
+        Target target = spout.target();
+        if (spout.sigil() != Sigil.OFFER || !streams.heart().gyre() || way == null || target == null
+                || !spout.choices().isEmpty() && !spout.names(key, streams) || !spout.mayOpen(level, target, streams.clock())
+                || !streams.heart().contents().canSave(key, level.registryAccess())) {
+            return null;
+        }
+        Vault<ItemKey> vault = streams.vault();
+        int room = (int) vault.expect(key, Math.min(amount, key.maxStackSize()));
+        int got = room == 0 ? 0 : take(streams, target, way, key, room, 0);
+        vault.settle(key, room - got);
+        Traffic.Journey<ItemKey, BlockPos> journey = got == 0 ? null : streams.fetch(key, got, way, target.pos());
+        show(streams, target);
+        return journey;
+    }
+
     // ---- Keep and Welcome ----
 
     private Wait keep(Streams streams, Target target, Web.Way<BlockPos> way) {
@@ -229,7 +282,7 @@ final class SpoutWork {
     int receive(ServerLevel level, Streams streams, ItemKey key, int count, BlockPos meantFor) {
         Target target = spout.target();
         Sigil sigil = spout.sigil();
-        if (target == null || !target.pos().equals(meantFor) || sigil == null || sigil == Sigil.DRAW || !spout.names(key, streams)
+        if (target == null || !target.pos().equals(meantFor) || sigil == null || !sigil.brings() || !spout.names(key, streams)
                 || target.smeltsOnly() && !streams.traits(key).smelts() || !spout.mayOpen(level, target, streams.clock())) {
             return 0;
         }
@@ -275,7 +328,7 @@ final class SpoutWork {
         } else {
             SpoutBlockEntity other = streams.spout(level, rival);
             still = other != null && disputed.equals(other.work().disputed) && spout.getBlockPos().equals(other.work().rival)
-                    && (spout.sigil() != Sigil.DRAW || other.work().brings(disputed, target.pos(), streams));
+                    && (spout.sigil() == null || spout.sigil().brings() || other.work().brings(disputed, target.pos(), streams));
         }
         if (!still) {
             rival = null;
@@ -285,7 +338,7 @@ final class SpoutWork {
     }
 
     private boolean brings(ItemKey key, BlockPos to, Streams streams) {
-        if (spout.sigil() == null || spout.sigil() == Sigil.DRAW || !spout.names(key, streams)) {
+        if (spout.sigil() == null || !spout.sigil().brings() || !spout.names(key, streams)) {
             return false;
         }
         Target target = spout.target();

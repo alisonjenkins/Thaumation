@@ -19,9 +19,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
+import thaumation.Thaumation;
 import thaumation.menu.SearchActionPayload;
 import thaumation.menu.SearchActionPayload.Action;
 import thaumation.menu.SearchMenu;
+import thaumation.stream.Sigil;
 
 /** A screen that finds a kind by its name: rows of kinds above, with the player's own slots below. */
 public abstract class SearchScreen<M extends SearchMenu> extends AbstractContainerScreen<M> {
@@ -36,6 +38,9 @@ public abstract class SearchScreen<M extends SearchMenu> extends AbstractContain
     static final int TEXT = 0x4A3424;
     private static final int ABOVE_ITEMS = 200;
     private static final int DIGIT_HEIGHT = 8;
+    private static final ResourceLocation OFFER = ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "textures/entity/sigil_offer.png");
+    private static final int MARK = 8;
+    private static final int MARK_SOURCE = 64;
 
     private record Kind(int id, ItemStack stack, String name) {
     }
@@ -137,7 +142,7 @@ public abstract class SearchScreen<M extends SearchMenu> extends AbstractContain
         if (at >= 0 && menu.getCarried().isEmpty()) {
             Kind kind = kinds.get(at);
             List<Component> lines = new ArrayList<>(getTooltipFromContainerItem(kind.stack));
-            lines.add(Component.translatable(amountKey, whole(menu.amounts().getOrDefault(kind.id, 0L)))
+            lines.add(Component.translatable(menu.elsewhere(kind.id) ? "screen.thaumation.elsewhere" : amountKey, whole(menu.amounts().getOrDefault(kind.id, 0L)))
                     .withStyle(ChatFormatting.GRAY));
             graphics.renderTooltip(font, lines, kind.stack.getTooltipImage(), kind.stack, mouseX, mouseY);
         }
@@ -157,12 +162,27 @@ public abstract class SearchScreen<M extends SearchMenu> extends AbstractContain
             graphics.renderItem(kind.stack, x, y);
             graphics.renderItemDecorations(font, kind.stack, x, y, "");
             drawAmount(graphics, menu.amounts().getOrDefault(kind.id, 0L), x, y);
+            if (menu.elsewhere(kind.id)) {
+                markElsewhere(graphics, x, y);
+            }
         }
         int hovered = kindAt(mouseX, mouseY);
         if (hovered >= 0) {
             renderSlotHighlight(graphics, leftPos + GRID_X + (hovered - first) % COLUMNS * CELL,
                     topPos + GRID_Y + (hovered - first) / COLUMNS * CELL, 0);
         }
+    }
+
+    /** The sign of Offering on a dark ground, in the corner that holds no number. */
+    private static void markElsewhere(GuiGraphics graphics, int x, int y) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, ABOVE_ITEMS);
+        graphics.fill(x, y, x + MARK, y + MARK, 0xB0201028);
+        int colour = Sigil.OFFER.colour();
+        graphics.setColor((colour >> 16 & 255) / 255F, (colour >> 8 & 255) / 255F, (colour & 255) / 255F, 1);
+        graphics.blit(OFFER, x, y, MARK, MARK, 0, 0, MARK_SOURCE, MARK_SOURCE, MARK_SOURCE, MARK_SOURCE);
+        graphics.setColor(1, 1, 1, 1);
+        graphics.pose().popPose();
     }
 
     private void drawAmount(GuiGraphics graphics, long amount, int x, int y) {

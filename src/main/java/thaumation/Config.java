@@ -59,6 +59,7 @@ public final class Config {
     public static final ModConfigSpec.IntValue STREAM_JOURNEYS;
     public static final ModConfigSpec.IntValue SPOUT_QUICK;
     public static final ModConfigSpec.IntValue SPOUT_QUIET;
+    public static final ModConfigSpec.IntValue OFFER_KINDS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -164,6 +165,8 @@ public final class Config {
         b.pop().push("spout");
         SPOUT_QUICK = b.comment("Ticks between two looks of a Spout at a busy chest")
                 .defineInRange("quick", 4, 1, 1200);
+        OFFER_KINDS = b.comment("Kinds of item that one Spout with a Sigil of Offering shows to the storm")
+                .defineInRange("offer_kinds", 256, 1, 4096);
         SPOUT_QUIET = b.comment("Ticks between two looks of a Spout at a chest where nothing happens. It gets there step by step")
                 .defineInRange("quiet", 100, 1, 72_000);
         b.pop();

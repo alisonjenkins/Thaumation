@@ -223,6 +223,8 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
             graphics.drawWordWrap(font, wait.message(), 8, STATE_Y, TEXT_WIDTH, wait.calls() ? TEXT_TROUBLE : TEXT);
         } else if (spout.sigil() == Sigil.DRAW && spout.choices().isEmpty()) {
             graphics.drawWordWrap(font, Component.translatable("screen.thaumation.spout.draws_all"), 8, STATE_Y, TEXT_WIDTH, TEXT);
+        } else if (spout.sigil() == Sigil.OFFER && spout.choices().isEmpty()) {
+            graphics.drawWordWrap(font, Component.translatable("screen.thaumation.spout.offers_all"), 8, STATE_Y, TEXT_WIDTH, TEXT);
         }
     }
 }

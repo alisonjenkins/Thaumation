@@ -23,6 +23,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public static boolean matches(net.minecraft.world.item.ItemStack a0, net.minecraft.world.item.ItemStack a1) { throw new AssertionError(); }
     public static com.mojang.serialization.Codec<net.minecraft.world.item.ItemStack> SINGLE_ITEM_CODEC;
     public static int hashItemAndComponents(net.minecraft.world.item.ItemStack a0) { throw new AssertionError(); }
+    public static net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.ItemStack> OPTIONAL_STREAM_CODEC;
     public static net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.ItemStack> STREAM_CODEC;
     public static net.minecraft.world.item.ItemStack EMPTY;
     public static net.minecraft.world.item.ItemStack parseOptional(net.minecraft.core.HolderLookup.Provider a0, net.minecraft.nbt.CompoundTag a1) { throw new AssertionError(); }

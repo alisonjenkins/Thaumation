@@ -114,6 +114,7 @@ public final class Thaumation {
     public static final DeferredItem<SigilItem> SIGIL_DRAW = sigil("sigil_draw", Sigil.DRAW);
     public static final DeferredItem<SigilItem> SIGIL_KEEP = sigil("sigil_keep", Sigil.KEEP);
     public static final DeferredItem<SigilItem> SIGIL_WELCOME = sigil("sigil_welcome", Sigil.WELCOME);
+    public static final DeferredItem<SigilItem> SIGIL_OFFER = sigil("sigil_offer", Sigil.OFFER);
     public static final Supplier<BlockEntityType<EddyHeartBlockEntity>> EDDY_HEART_ENTITY = ENTITIES.register("eddy_heart",
             () -> BlockEntityType.Builder.of(EddyHeartBlockEntity::new, EDDY_HEART.get()).build(null));
     public static final Supplier<BlockEntityType<BrassMooringBlockEntity>> BRASS_MOORING_ENTITY = ENTITIES.register("brass_mooring",
@@ -191,6 +192,7 @@ public final class Thaumation {
             event.accept(SIGIL_DRAW);
             event.accept(SIGIL_KEEP);
             event.accept(SIGIL_WELCOME);
+            event.accept(SIGIL_OFFER);
         }
     }
 }

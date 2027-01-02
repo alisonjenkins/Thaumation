@@ -24,6 +24,7 @@ import thaumation.Config;
 import thaumation.block.EddyHeartBlockEntity;
 import thaumation.block.Sightline;
 import thaumation.essentia.Essentia;
+import thaumation.menu.EddyMenu;
 import thaumation.storage.ItemKey;
 import thaumation.storage.StormContents;
 import thaumation.storage.Vault;
@@ -43,6 +44,10 @@ public final class Streams {
     private final Web<BlockPos> web;
     private final Traffic<ItemKey, BlockPos> traffic = new Traffic<>();
     private final Traits traits = new Traits();
+    private final Offers offers = new Offers();
+    /** Players who wait at the Heart for a journey, by its id. */
+    private final Map<Integer, EddyMenu> awaited = new HashMap<>();
+    private long watchedUntil;
     private final Map<BlockPos, Long> due = new HashMap<>();
     /** Counts the Heart's own ticks, so that nothing arrives while it is not loaded. */
     private long clock;
@@ -70,6 +75,22 @@ public final class Streams {
 
     public Traffic<ItemKey, BlockPos> traffic() {
         return traffic;
+    }
+
+    public Offers offers() {
+        return offers;
+    }
+
+    /** Somebody looks at the storm, so what is offered has to be up to date. */
+    public void watch() {
+        if (!watched()) {
+            offers.spouts().forEach(due::remove);
+        }
+        watchedUntil = clock + SECOND;
+    }
+
+    boolean watched() {
+        return clock < watchedUntil;
     }
 
     static Web.Way<BlockPos> way(List<BlockPos> path) {
@@ -201,6 +222,7 @@ public final class Streams {
     private void release(ServerLevel level, Collection<BlockPos> places) {
         for (BlockPos place : places) {
             due.remove(place);
+            offers.drop(place);
             if (level.isLoaded(place) && level.getBlockEntity(place) instanceof StreamNodeBlockEntity node && heart.getBlockPos().equals(node.heart())) {
                 node.setHeart(null);
             }
@@ -315,15 +337,37 @@ public final class Streams {
     }
 
     /** Carries home what was just taken from a target. The storm must have been told to expect it. */
-    void fetch(ItemKey key, int amount, Web.Way<BlockPos> way, BlockPos target) {
-        traffic.fetch(key, amount, way, target, speed(), clock);
+    Traffic.Journey<ItemKey, BlockPos> fetch(ItemKey key, int amount, Web.Way<BlockPos> way, BlockPos target) {
+        var journey = traffic.fetch(key, amount, way, target, speed(), clock);
         spend(amount);
         heart.setChanged();
+        return journey;
+    }
+
+    /** Sends for up to a stack of something offered, to hand to whoever looks at the storm through {@code menu}. Returns how many have set out. */
+    public int sendFor(ServerLevel level, ItemKey key, int amount, EddyMenu menu) {
+        int coming = 0;
+        for (BlockPos place : offers.spoutsWith(key)) {
+            SpoutBlockEntity spout = spout(level, place);
+            var journey = spout == null ? null : spout.work().bring(level, this, key, Math.min(amount, key.maxStackSize()) - coming);
+            if (journey != null) {
+                awaited.put(journey.id(), menu);
+                coming += journey.count();
+            }
+            if (coming >= Math.min(amount, key.maxStackSize())) {
+                break;
+            }
+        }
+        return coming;
     }
 
     private void land(ServerLevel level, Traffic.Journey<ItemKey, BlockPos> j) {
         if (j.home()) {
             vault().arrive(j.item(), j.count());
+            EddyMenu menu = awaited.remove(j.id());
+            if (menu != null) {
+                menu.handOver(j.item(), j.count());
+            }
         } else {
             SpoutBlockEntity spout = spout(level, j.way().end());
             int delivered = spout == null ? 0 : spout.work().receive(level, this, j.item(), j.count(), j.target());
@@ -350,11 +394,14 @@ public final class Streams {
 
     /** Puts everything that is on its way back in the storm, for when the Heart goes. */
     public void gather() {
+        awaited.clear();
         traffic.gather(j -> vault().arrive(j.item(), j.count()));
     }
 
     /** For commands that empty the Heart. */
     public void clear() {
+        awaited.clear();
+        offers.clear();
         traffic.gather(j -> {
         });
     }
@@ -401,6 +448,9 @@ public final class Streams {
             return false;
         }
         SpoutBlockEntity spout = spout(level, next);
+        if (spout == null) {
+            offers.drop(next);
+        }
         due.put(next, clock + (spout == null ? SECOND : spout.work().poll(level, this)));
         return true;
     }

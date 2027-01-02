@@ -96,7 +96,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         return state.awake();
     }
 
-    private boolean gyre() {
+    public boolean gyre() {
         return state.gyre() && awake();
     }
 

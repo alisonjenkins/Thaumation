@@ -5,6 +5,7 @@ public class GuiGraphics implements net.neoforged.neoforge.client.extensions.IGu
     public int drawString(net.minecraft.client.gui.Font a0, java.lang.String a1, int a2, int a3, int a4) { throw new AssertionError(); }
     public int drawString(net.minecraft.client.gui.Font a0, java.lang.String a1, int a2, int a3, int a4, boolean a5) { throw new AssertionError(); }
     public int drawString(net.minecraft.client.gui.Font a0, net.minecraft.network.chat.Component a1, int a2, int a3, int a4, boolean a5) { throw new AssertionError(); }
+    public void blit(net.minecraft.resources.ResourceLocation a0, int a1, int a2, int a3, int a4, float a5, float a6, int a7, int a8, int a9, int a10) { throw new AssertionError(); }
     public void blit(net.minecraft.resources.ResourceLocation a0, int a1, int a2, int a3, int a4, int a5, int a6) { throw new AssertionError(); }
     public void drawWordWrap(net.minecraft.client.gui.Font a0, net.minecraft.network.chat.FormattedText a1, int a2, int a3, int a4, int a5) { throw new AssertionError(); }
     public void fill(int a0, int a1, int a2, int a3, int a4) { throw new AssertionError(); }
@@ -18,4 +19,5 @@ public class GuiGraphics implements net.neoforged.neoforge.client.extensions.IGu
     public void renderTooltip(net.minecraft.client.gui.Font a0, java.util.List<net.minecraft.network.chat.Component> a1, java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> a2, net.minecraft.world.item.ItemStack a3, int a4, int a5) { throw new AssertionError(); }
     public void renderTooltip(net.minecraft.client.gui.Font a0, net.minecraft.network.chat.Component a1, int a2, int a3) { throw new AssertionError(); }
     public void renderTooltip(net.minecraft.client.gui.Font a0, net.minecraft.world.item.ItemStack a1, int a2, int a3) { throw new AssertionError(); }
+    public void setColor(float a0, float a1, float a2, float a3) { throw new AssertionError(); }
 }

@@ -21,7 +21,8 @@ public enum Wait {
     /** The storm holds nothing that it was told to send. That may be just as it should be. */
     NONE("spout.none"),
     BURNS("spout.burns"),
-    ASLEEP("eddy.asleep");
+    ASLEEP("eddy.asleep"),
+    NEEDS_GYRE("spout.needs_gyre");
 
     private final String key;
 
