@@ -46,6 +46,7 @@ public final class Lunar {
             });
             teach(AuraApi::new);
             teach(StormApi::new);
+            teach(EngineApi::new);
         }));
         DeskMind.start(bus);
         Dusting.start(bus);
