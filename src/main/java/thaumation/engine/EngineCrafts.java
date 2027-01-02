@@ -4,13 +4,13 @@ import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.recipe.IArcaneRecipe;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -53,7 +53,8 @@ public final class EngineCrafts {
             case PERDITIO, AQUA -> turned(level, work);
             case INSTRUMENTUM -> {
                 var recipe = EngineWork.cut(level, engine.cut());
-                yield recipe == null ? List.of() : Stream.of(turning(level, work, recipe)).filter(Objects::nonNull).toList();
+                Craft<ItemKey, BlockPos> cut = recipe == null ? null : turning(level, work, recipe, new HashSet<>());
+                yield cut == null ? List.of() : List.of(cut);
             }
             case NONE -> List.of();
         };
@@ -129,25 +130,31 @@ public final class EngineCrafts {
             TURNED.clear();
             turnedBy = level.getRecipeManager();
         }
-        return TURNED.computeIfAbsent(work, w -> level.getRecipeManager().getRecipes().stream()
-                .filter(recipe -> recipe.value().getType() == work.type()).map(recipe -> turning(level, work, recipe)).filter(Objects::nonNull).toList());
+        return TURNED.computeIfAbsent(work, w -> {
+            // In this order the game looks for a recipe, and the first that fits an item is the one it uses.
+            Set<ItemKey> taken = new HashSet<>();
+            return work.recipes(level).stream().map(recipe -> turning(level, work, recipe, taken)).filter(Objects::nonNull).toList();
+        });
     }
 
-    /** Null if another recipe always comes before it. */
+    /** Null if it makes nothing, or nothing that another recipe has not {@code taken} before it. */
     @Nullable
-    private static Craft<ItemKey, BlockPos> turning(ServerLevel level, EngineWork work, RecipeHolder<?> recipe) {
+    private static Craft<ItemKey, BlockPos> turning(ServerLevel level, EngineWork work, RecipeHolder<? extends Recipe<SingleRecipeInput>> recipe,
+            Set<ItemKey> taken) {
         List<ItemKey> options = new ArrayList<>();
         ItemStack result = ItemStack.EMPTY;
         List<ItemStack> leftovers = List.of();
         for (Ingredient ingredient : recipe.value().getIngredients()) {
             for (ItemStack stack : ingredient.getItems()) {
-                RecipeHolder<? extends Recipe<SingleRecipeInput>> used = work.recipe(level, stack, recipe.id());
-                if (used == null || !used.id().equals(recipe.id())) {
+                SingleRecipeInput one = new SingleRecipeInput(stack);
+                if (stack.isEmpty() || !recipe.value().matches(one, level) || !taken.add(ItemKey.of(stack))) {
                     continue;
                 }
-                SingleRecipeInput one = new SingleRecipeInput(stack);
-                ItemStack makes = used.value().assemble(one, level.registryAccess());
-                List<ItemStack> leaves = used.value().getRemainingItems(one);
+                ItemStack makes = recipe.value().assemble(one, level.registryAccess());
+                if (makes.isEmpty()) {
+                    continue;
+                }
+                List<ItemStack> leaves = recipe.value().getRemainingItems(one);
                 if (options.isEmpty()) {
                     result = makes;
                     leftovers = leaves;
