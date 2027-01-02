@@ -138,7 +138,8 @@ public final class CallingTests {
             equal(h, state, net.storm().state());
             equal(h, before, all());
             h.assertTrue(!underWay(), "still under way");
-            equal(h, 0, h.getEntities(EntityType.ITEM, net.heart, 5).size());
+            h.assertTrue(h.getEntities(EntityType.ITEM, net.heart, 5).isEmpty(), "lies about: " + h.getEntities(EntityType.ITEM, net.heart, 5)
+                    .stream().map(i -> i.getItem() + " age " + i.getAge() + " at " + i.position().subtract(h.absoluteVec(net.heart.getCenter()))).toList());
         }
     }
 
