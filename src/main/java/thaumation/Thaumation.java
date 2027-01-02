@@ -47,6 +47,7 @@ import thaumation.engine.EngineHandler;
 import thaumation.engine.EngineMenu;
 import thaumation.engine.EngineSocket;
 import thaumation.engine.EssentiaEngineBlockEntity;
+import thaumation.golem.LunarHead;
 import thaumation.menu.EddyMenu;
 import thaumation.menu.ZephyrMenu;
 import thaumation.recipe.UnmakingRecipe;
@@ -157,6 +158,7 @@ public final class Thaumation {
         NeoForge.EVENT_BUS.addListener(Seed::crouching);
         NeoForge.EVENT_BUS.addListener(Calling::pointed);
         LOG.info("Thaumation loaded");
+        LunarHead.register(bus);
     }
 
     private static DeferredItem<SigilItem> sigil(String name, Sigil sigil) {

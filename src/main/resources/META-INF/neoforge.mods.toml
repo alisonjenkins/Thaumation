@@ -36,3 +36,10 @@ type = "optional"
 versionRange = "[19,)"
 ordering = "NONE"
 side = "CLIENT"
+
+[[dependencies.thaumation]]
+modId = "computercraft"
+type = "optional"
+versionRange = "[1.123,)"
+ordering = "AFTER"
+side = "BOTH"
