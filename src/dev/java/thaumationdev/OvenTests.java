@@ -48,6 +48,7 @@ import thaumation.oven.Cell;
 import thaumation.oven.OvenBlockEntity;
 import thaumation.oven.OvenState;
 import thaumation.oven.Was;
+import thaumation.stream.Sigil;
 
 /** The Oven: its 27 blocks, and what it bakes. */
 @GameTestHolder(Thaumation.ID)
@@ -584,5 +585,62 @@ public final class OvenTests {
             h.setBlock(CHIMNEY, Blocks.AIR);
             comesApart(h, FIRE, Direction.NORTH, Cell.CHIMNEY);
         }).thenSucceed();
+    }
+
+    // ---- at the storm's bidding ----
+
+    private static MakingTests.Shop kitchen(GameTestHelper h, int height) {
+        MakingTests.Shop shop = new MakingTests.Shop(h, height);
+        BlockPos fire = shop.net.heart.offset(6, 0, 0);
+        EngineTests.calm(h, fire, 400);
+        dish(h, standing(h, fire), Items.CAKE);
+        BlockPos spout = shop.net.reach(fire.above(2), Direction.DOWN, Sigil.MAKE);
+        h.assertTrue(shop.net.spoutAt(spout).maker() == oven(h, fire), "the Spout does not see the Oven");
+        shop.spouts.add(spout);
+        shop.places.add(fire.above());
+        BlockPos chest = shop.net.chest(6, 0, -2);
+        shop.net.reach(chest.west(), Direction.EAST, Sigil.DRAW);
+        shop.net.store(Items.MILK_BUCKET, 6);
+        shop.net.store(Items.SUGAR, 10);
+        shop.net.store(Items.EGG, 10);
+        shop.net.store(Items.WHEAT, 10);
+        return shop;
+    }
+
+    @GameTest(template = "empty", batch = "oven_storm", timeoutTicks = 2000)
+    public static void theStormHasTwoCakesBaked(GameTestHelper h) {
+        MakingTests.Shop shop = kitchen(h, 30);
+        long worth = shop.worth();
+        shop.knows(1, () -> shop.ask(Items.CAKE, 2, job -> {
+            h.assertTrue(job != null, "no job");
+            shop.soon(1500, () -> {
+                h.assertTrue(shop.quiet(), shop.told());
+                equal(h, 2L, shop.net.stored(Items.CAKE));
+                equal(h, 6L, shop.net.stored(Items.BUCKET));
+                equal(h, 0L, shop.net.stored(Items.MILK_BUCKET));
+                equal(h, 4L, shop.net.stored(Items.WHEAT));
+                equal(h, worth, shop.worth());
+            });
+        }));
+    }
+
+    /** What has gone down the chimney for it comes back up, and only then. */
+    @GameTest(template = "empty", batch = "oven_storm_2", timeoutTicks = 2000)
+    public static void aCakeCalledOff(GameTestHelper h) {
+        MakingTests.Shop shop = kitchen(h, 30);
+        long worth = shop.worth();
+        IItemHandler chimney = chimney(h, shop.net.heart.offset(6, 0, 0));
+        shop.knows(1, () -> shop.ask(Items.CAKE, 2, job -> {
+            h.assertTrue(job != null, "no job");
+            shop.when(() -> count(chimney, Items.EGG) > 0, () -> {
+                equal(h, worth, shop.worth());
+                shop.making().cancel(h.getLevel(), job);
+                shop.soon(1000, () -> {
+                    h.assertTrue(shop.quiet(), shop.told());
+                    equal(h, 0, count(chimney, Items.EGG) + count(chimney, Items.MILK_BUCKET) + count(chimney, Items.WHEAT) + count(chimney, Items.SUGAR));
+                    equal(h, worth, shop.worth());
+                });
+            });
+        }));
     }
 }

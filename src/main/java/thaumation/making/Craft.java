@@ -23,6 +23,10 @@ public record Craft<K, M>(M maker, List<Need<K>> needs, K result, int makes, Map
         return burden == this.burden ? this : new Craft<>(maker, needs, result, makes, leftovers, burden);
     }
 
+    public Craft<K, M> by(M maker) {
+        return new Craft<>(maker, needs, result, makes, leftovers, burden);
+    }
+
     /**
      * So many, each of which may be any of the options.
      *

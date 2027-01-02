@@ -19,6 +19,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -41,9 +42,12 @@ import thaumation.Thaumation;
 import thaumation.block.OvenBlock;
 import thaumation.block.OvenPartBlock;
 import thaumation.engine.Governor;
+import thaumation.making.Craft;
+import thaumation.storage.ItemKey;
+import thaumation.stream.Maker;
 
 /** Bakes the dish on its sill out of what comes down its chimney. */
-public final class OvenBlockEntity extends BlockEntity implements IGogglesReadout {
+public final class OvenBlockEntity extends BlockEntity implements IGogglesReadout, Maker {
     private static final int BEAT_TICKS = 10;
     private static final int SHOW_TICKS = 4;
     private static final int WHOLE_TICKS = 20;
@@ -79,8 +83,10 @@ public final class OvenBlockEntity extends BlockEntity implements IGogglesReadou
         super(Thaumation.OVEN_ENTITY.get(), pos, state);
     }
 
+    @Nullable
     public static IItemHandler chimneyAt(Level level, BlockPos pos, BlockState state, @Nullable BlockEntity entity, @Nullable Direction side) {
-        return ChimneyHandler.at(level, pos, state, side);
+        OvenBlockEntity oven = OvenPartBlock.below(level, pos, state, side);
+        return oven == null ? null : oven.chimney;
     }
 
     // ---- its 27 blocks ----
@@ -464,10 +470,6 @@ public final class OvenBlockEntity extends BlockEntity implements IGogglesReadou
 
     // ---- what lies inside ----
 
-    IItemHandler chimney() {
-        return chimney;
-    }
-
     public ItemStack inside(int place) {
         return inside.get(place);
     }
@@ -523,6 +525,59 @@ public final class OvenBlockEntity extends BlockEntity implements IGogglesReadou
         }
         item.setItem(rest);
         mouth().hand(item);
+    }
+
+    // ---- what a Spout asks ----
+
+    @Override
+    public Object setting(ServerLevel level) {
+        Dish now = way();
+        return List.of(now == null ? "" : now.recipe().id(), level.getRecipeManager());
+    }
+
+    @Override
+    public List<Craft<ItemKey, BlockPos>> crafts(ServerLevel level, BlockPos maker) {
+        Dish now = way();
+        Craft<ItemKey, BlockPos> craft = now == null ? null : now.craft(level);
+        return craft == null ? List.of() : List.of(craft.by(maker));
+    }
+
+    /** Every kind has places of its own, each for a stack. */
+    @Override
+    public int mostInside(Craft<ItemKey, BlockPos> craft) {
+        int most = craft.needs().stream().flatMap(need -> need.options().stream()).mapToInt(ItemKey::maxStackSize).min().orElse(1);
+        return Math.max(1, Math.min(most, Config.MAKING_AHEAD.get()));
+    }
+
+    @Override
+    public int recall(ItemStack kind, int most) {
+        int got = 0;
+        for (ItemStack there : inside) {
+            if (got < most && ItemStack.isSameItemSameComponents(there, kind)) {
+                int taken = Math.min(most - got, there.getCount());
+                there.shrink(taken);
+                got += taken;
+            }
+        }
+        if (got > 0) {
+            touch();
+        }
+        return got;
+    }
+
+    @Override
+    public boolean working() {
+        return state.baking();
+    }
+
+    @Override
+    public Component tells() {
+        return state.message();
+    }
+
+    @Override
+    public Component teaches() {
+        return Component.translatable("screen.thaumation.spout.learns_oven");
     }
 
     // ---- goggles ----

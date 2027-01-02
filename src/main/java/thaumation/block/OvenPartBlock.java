@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -86,6 +87,12 @@ public final class OvenPartBlock extends Block implements IGogglesReadout {
         int cell = state.getValue(CELL);
         BlockPos fire = Cell.fire(pos, cell);
         return cell != Cell.FIRE && level.isLoaded(fire) && level.getBlockEntity(fire) instanceof OvenBlockEntity oven ? oven : null;
+    }
+
+    /** The Oven whose chimney opens on this side, or null. */
+    @Nullable
+    public static OvenBlockEntity below(Level level, BlockPos pos, BlockState state, @Nullable Direction side) {
+        return state.getValue(CELL) == Cell.CHIMNEY && (side == null || side == Direction.UP) ? oven(level, pos, state) : null;
     }
 
     /** False too while it cannot be told. */

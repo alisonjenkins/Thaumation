@@ -103,9 +103,9 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
         return menu.spout() != null && menu.spout().sigil() == Sigil.MAKE;
     }
 
-    /** An Engine needs no showing. */
-    private boolean atEngine() {
-        return menu.spout().engine() != null;
+    /** An Engine or an Oven needs no showing. */
+    private boolean atMaker() {
+        return menu.spout().maker() != null;
     }
 
     @Nullable
@@ -117,7 +117,7 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
     }
 
     private int named() {
-        return makes() ? atEngine() ? 0 : SpoutBlockEntity.MAX_TAKES : keeps() ? 1 : SpoutBlockEntity.MAX_CHOICES;
+        return makes() ? atMaker() ? 0 : SpoutBlockEntity.MAX_TAKES : keeps() ? 1 : SpoutBlockEntity.MAX_CHOICES;
     }
 
     private void press(int button) {
@@ -222,7 +222,7 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
         if (portion != null) {
             graphics.renderTooltip(font, portion.item().toStack(1), mouseX, mouseY);
         } else if (number >= 0) {
-            hint(graphics, number < SpoutBlockEntity.MAX_TAKES ? "takes" : atEngine() ? "stocks" : "gives", mouseX, mouseY);
+            hint(graphics, number < SpoutBlockEntity.MAX_TAKES ? "takes" : atMaker() ? "stocks" : "gives", mouseX, mouseY);
         } else if (isHovering(STOCK_X, LOWER_Y - 1, STOCK_WIDTH, SpoutMenu.CELL, mouseX, mouseY)) {
             hint(graphics, "stock", mouseX, mouseY);
         }
@@ -280,7 +280,7 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
         }
         graphics.blit(TEXTURE, x - 1, topPos + LOWER_Y - 1, WELLS_U, WELLS_V, SpoutBlockEntity.MAX_GIVES * SpoutMenu.CELL, SpoutMenu.CELL);
         int hovered = button(mouseX, mouseY);
-        for (int number = atEngine() ? SpoutBlockEntity.MAX_TAKES : 0; number < SpoutMenu.STOCK; number++) {
+        for (int number = atMaker() ? SpoutBlockEntity.MAX_TAKES : 0; number < SpoutMenu.STOCK; number++) {
             boolean goesIn = number < SpoutBlockEntity.MAX_TAKES;
             int cellX = x + (goesIn ? number : number - SpoutBlockEntity.MAX_TAKES) * SpoutMenu.CELL;
             int cellY = topPos + (goesIn ? NAMED_Y : LOWER_Y);
@@ -313,12 +313,12 @@ public final class SpoutScreen extends AbstractContainerScreen<SpoutMenu> {
         Component word = wait == Wait.NOTHING ? Component.translatable("tooltip.thaumation.sigil_make") : wait.message();
         int width = imageWidth - SIGIL_TEXT_X - SpoutMenu.LEFT;
         graphics.drawWordWrap(font, word, SIGIL_TEXT_X, SIGIL_Y + (16 - font.wordWrapHeight(word, width)) / 2, width, wait.calls() ? TEXT_TROUBLE : TEXT);
-        if (atEngine()) {
-            graphics.drawWordWrap(font, Component.translatable("screen.thaumation.spout.learns"), 8, NAMED_TEXT_Y, TEXT_WIDTH, TEXT);
+        if (atMaker()) {
+            graphics.drawWordWrap(font, menu.spout().maker().teaches(), 8, NAMED_TEXT_Y, TEXT_WIDTH, TEXT);
         } else {
             graphics.drawString(font, Component.translatable("screen.thaumation.spout.takes"), 8, NAMED_TEXT_Y, TEXT, false);
         }
-        graphics.drawString(font, Component.translatable(atEngine() ? "screen.thaumation.spout.stocks" : "screen.thaumation.spout.gives"), 8, LOWER_TEXT_Y, TEXT, false);
+        graphics.drawString(font, Component.translatable(atMaker() ? "screen.thaumation.spout.stocks" : "screen.thaumation.spout.gives"), 8, LOWER_TEXT_Y, TEXT, false);
         graphics.drawString(font, Component.translatable("screen.thaumation.spout.stock"), STOCK_X, LOWER_TEXT_Y, TEXT, false);
         Portion portion = portion(selected);
         String count = Integer.toString(portion == null ? spout.stock() : portion.count());

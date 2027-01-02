@@ -58,7 +58,7 @@ public final class EngineCrafts {
             }
             case NONE -> List.of();
         };
-        return found.stream().map(craft -> new Craft<>(maker, craft.needs(), craft.result(), craft.makes(), craft.leftovers(), 0)).toList();
+        return found.stream().map(craft -> craft.by(maker)).toList();
     }
 
     /** How many runs may lie in the Engine at once without one ingredient keeping out another. */
@@ -115,7 +115,7 @@ public final class EngineCrafts {
         return List.of(craft(needs, result, leftovers));
     }
 
-    private static Craft<ItemKey, BlockPos> craft(Map<List<ItemKey>, Integer> needs, ItemStack result, List<ItemStack> leftovers) {
+    public static Craft<ItemKey, BlockPos> craft(Map<List<ItemKey>, Integer> needs, ItemStack result, List<ItemStack> leftovers) {
         List<Need<ItemKey>> all = new ArrayList<>();
         needs.forEach((options, count) -> all.add(new Need<>(options, count)));
         Map<ItemKey, Integer> left = new HashMap<>();

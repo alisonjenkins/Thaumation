@@ -3,8 +3,13 @@ package thaumation.oven;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -18,6 +23,9 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
 import thaumation.Thaumation;
+import thaumation.engine.EngineCrafts;
+import thaumation.making.Craft;
+import thaumation.storage.ItemKey;
 
 /**
  * One way to bake a dish.
@@ -81,6 +89,38 @@ record Dish(RecipeHolder<CraftingRecipe> recipe, List<Ingredient> places) {
 
     List<ItemStack> leftovers(List<ItemStack> laid) {
         return recipe.value().getRemainingItems(input(laid)).stream().filter(stack -> !stack.isEmpty()).map(ItemStack::copy).toList();
+    }
+
+    /** One batch, for whoever brings the ingredients. Null if nothing comes of what the recipe itself names. */
+    @Nullable
+    Craft<ItemKey, BlockPos> craft(Level level) {
+        List<ItemStack> laid = new ArrayList<>(places.stream().map(Dish::first).toList());
+        ItemStack result = bake(level, laid);
+        if (result.isEmpty()) {
+            return null;
+        }
+        List<ItemStack> leftovers = leftovers(laid);
+        Map<List<ItemKey>, Integer> needs = new LinkedHashMap<>();
+        for (int place = 0; place < PLACES; place++) {
+            ItemStack shown = laid.get(place);
+            if (shown.isEmpty()) {
+                continue;
+            }
+            Set<ItemKey> options = new LinkedHashSet<>();
+            for (ItemStack other : places.get(place).getItems()) {
+                laid.set(place, other);
+                if (ItemStack.matches(result, bake(level, laid)) && ItemStack.listMatches(leftovers, leftovers(laid))) {
+                    options.add(ItemKey.of(other));
+                }
+            }
+            laid.set(place, shown);
+            needs.merge(List.copyOf(options), 1, Integer::sum);
+        }
+        return EngineCrafts.craft(needs, result, leftovers);
+    }
+
+    private static ItemStack first(Ingredient ingredient) {
+        return ingredient.isEmpty() || ingredient.getItems().length == 0 ? ItemStack.EMPTY : ingredient.getItems()[0];
     }
 
     private static CraftingInput input(List<ItemStack> laid) {

@@ -13,8 +13,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import thaumation.Thaumation;
 import thaumation.block.EssentiaEngineBlock;
-import thaumation.engine.EngineState;
-import thaumation.engine.EssentiaEngineBlockEntity;
+import thaumation.block.OvenPartBlock;
 import thaumation.zephyr.Chest;
 
 /**
@@ -23,7 +22,7 @@ import thaumation.zephyr.Chest;
  * @param pos       the same place whichever part of it the Spout stands at
  * @param otherHalf of a large chest
  */
-record Target(BlockPos pos, @Nullable BlockPos otherHalf, BlockState state, IItemHandler items, @Nullable EssentiaEngineBlockEntity engine) {
+record Target(BlockPos pos, @Nullable BlockPos otherHalf, BlockState state, IItemHandler items, @Nullable Maker maker) {
     /** Destroys what it cannot smelt. */
     private static final TagKey<Block> SMELTS_ONLY = tag("spout_smelts_only");
     private static final TagKey<Block> IGNORED = tag("spout_ignores");
@@ -38,17 +37,24 @@ record Target(BlockPos pos, @Nullable BlockPos otherHalf, BlockState state, IIte
             return null;
         }
         BlockState state = level.getBlockState(beside);
-        var engine = state.getBlock() instanceof EssentiaEngineBlock ? EssentiaEngineBlock.engine(level, beside, state) : null;
-        return new Target(engine == null ? chest.pos() : engine.getBlockPos(), chest.otherHalf(), state, items, engine);
+        Maker maker = maker(level, beside, state, facing.getOpposite());
+        return new Target(maker == null ? chest.pos() : maker.getBlockPos(), chest.otherHalf(), state, items, maker);
+    }
+
+    /** What makes things of its own accord behind this side of a block. */
+    @Nullable
+    static Maker maker(Level level, BlockPos pos, BlockState state, Direction side) {
+        return state.getBlock() instanceof EssentiaEngineBlock ? EssentiaEngineBlock.engine(level, pos, state)
+                : state.getBlock() instanceof OvenPartBlock ? OvenPartBlock.below(level, pos, state, side) : null;
     }
 
     private static TagKey<Block> tag(String name) {
         return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Thaumation.ID, name));
     }
 
-    /** An Engine at work makes its own room, so nobody has to come when it is full. */
+    /** A maker at work makes its own room, so nobody has to come when it is full. */
     Wait full() {
-        return engine != null && engine.state() == EngineState.WORKING ? Wait.NOTHING : Wait.FULL;
+        return maker != null && maker.working() ? Wait.NOTHING : Wait.FULL;
     }
 
     boolean smeltsOnly() {

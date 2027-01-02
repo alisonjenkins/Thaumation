@@ -18,8 +18,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import thaumation.Config;
 import thaumation.Thaumation;
-import thaumation.engine.EngineCrafts;
-import thaumation.engine.EngineState;
 import thaumation.making.Craft;
 import thaumation.making.Craft.Need;
 import thaumation.making.Job;
@@ -71,12 +69,12 @@ public final class Making {
     /** What a maker makes, found out anew only if its setting has changed. */
     List<Craft<ItemKey, BlockPos>> learn(ServerLevel level, SpoutBlockEntity spout, Target target) {
         BlockPos place = spout.getBlockPos();
-        Object setting = target.engine() != null ? EngineCrafts.setting(level, target.engine()) : List.of(spout.takes(), spout.gives());
+        Object setting = target.maker() != null ? target.maker().setting(level) : List.of(spout.takes(), spout.gives());
         Known before = known.get(place);
         if (before != null && before.setting.equals(setting)) {
             return before.crafts;
         }
-        List<Craft<ItemKey, BlockPos>> crafts = target.engine() != null ? EngineCrafts.of(level, target.engine(), place) : shown(spout);
+        List<Craft<ItemKey, BlockPos>> crafts = target.maker() != null ? target.maker().crafts(level, place) : shown(spout);
         known.put(place.immutable(), new Known(setting, crafts));
         relearnt = true;
         return crafts;
@@ -327,10 +325,9 @@ public final class Making {
         }
         Target target = spout.target();
         if (target != null && !serves(task) && known.containsKey(spout.getBlockPos())) {
-            EngineState state = target.engine() == null ? null : target.engine().state();
-            return state == EngineState.OWNER_AWAY || state == EngineState.RESEARCH ? state.message() : say("changed");
+            return target.maker() != null && target.maker().forbidden() ? target.maker().tells() : say("changed");
         }
-        if (spout.waitsFor().calls() && (target == null || target.engine() == null || spout.waitsFor() != Wait.SILENT)) {
+        if (spout.waitsFor().calls() && (target == null || target.maker() == null || spout.waitsFor() != Wait.SILENT)) {
             return spout.waitsFor().message();
         }
         if (task.due().isEmpty()) {
@@ -350,9 +347,8 @@ public final class Making {
         if (!task.owed().isEmpty() || !task.travelling().isEmpty()) {
             return say("coming");
         }
-        EngineState state = target == null || target.engine() == null ? EngineState.WORKING : target.engine().state();
-        if (state != EngineState.WORKING) {
-            return state.message();
+        if (target != null && target.maker() != null && !target.maker().working()) {
+            return target.maker().tells();
         }
         return silent(task) ? Wait.SILENT.message() : say("at_work");
     }

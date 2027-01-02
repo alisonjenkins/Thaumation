@@ -62,9 +62,12 @@ import thaumation.Thaumation;
 import thaumation.block.EssentiaEngineBlock;
 import thaumation.block.NameTag;
 import thaumation.essentia.Essentia;
+import thaumation.making.Craft;
+import thaumation.storage.ItemKey;
+import thaumation.stream.Maker;
 
 /** Holds one essentia and a shown recipe. Ingredients stay in their cells until the finished item takes their place. */
-public final class EssentiaEngineBlockEntity extends BlockEntity implements IGogglesReadout {
+public final class EssentiaEngineBlockEntity extends BlockEntity implements IGogglesReadout, Maker {
     public static final int SIDE = 3;
     public static final int CELLS = SIDE * SIDE;
     public static final int CRYSTALS = 6;
@@ -544,7 +547,42 @@ public final class EssentiaEngineBlockEntity extends BlockEntity implements IGog
         return EssentiaCrystalAccess.create(aspect, 1);
     }
 
-    /** Takes back up to {@code most} of an ingredient that it has not worked with. Returns how many. */
+    @Override
+    public Object setting(ServerLevel level) {
+        return EngineCrafts.setting(level, this);
+    }
+
+    @Override
+    public List<Craft<ItemKey, BlockPos>> crafts(ServerLevel level, BlockPos maker) {
+        return EngineCrafts.of(level, this, maker);
+    }
+
+    @Override
+    public int mostInside(Craft<ItemKey, BlockPos> craft) {
+        return EngineCrafts.mostInside(this, craft);
+    }
+
+    @Override
+    public boolean working() {
+        return state == EngineState.WORKING;
+    }
+
+    @Override
+    public boolean forbidden() {
+        return state == EngineState.OWNER_AWAY || state == EngineState.RESEARCH;
+    }
+
+    @Override
+    public Component tells() {
+        return state.message();
+    }
+
+    @Override
+    public Component teaches() {
+        return Component.translatable("screen.thaumation.spout.learns");
+    }
+
+    @Override
     public int recall(ItemStack kind, int most) {
         int got = 0;
         for (SimpleContainer laid : List.of(cells, crystals)) {

@@ -168,6 +168,7 @@
   "screen.thaumation.making.busy": "The storm has too much to do already",
   "screen.thaumation.making.changed": "What the storm counted on was gone, so it has thought again. Nothing has begun",
   "screen.thaumation.spout.learns": "It learns from the Engine what it can make",
+  "screen.thaumation.spout.learns_oven": "It learns from the dish upon the sill what the Oven can bake",
   "screen.thaumation.spout.takes": "What goes in",
   "screen.thaumation.spout.takes.hint": "Touch with as many of an item as go in at once. The Spout takes nothing",
   "screen.thaumation.spout.gives": "Comes out",

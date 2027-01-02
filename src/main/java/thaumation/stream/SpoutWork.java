@@ -13,7 +13,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
 import thaumation.Config;
-import thaumation.engine.EngineCrafts;
 import thaumation.making.Craft;
 import thaumation.making.Craft.Need;
 import thaumation.making.Job;
@@ -270,7 +269,7 @@ final class SpoutWork {
         Jobs<ItemKey, BlockPos> jobs = making.jobs();
         jobs.begin(job, task, jobs.roomFor(task, craft -> mostInside(target, craft)), streams.clock());
         Map<ItemKey, Integer> coming = streams.coming(target.pos());
-        Room room = target.engine() == null ? room(target, coming) : null;
+        Room room = target.maker() == null ? room(target, coming) : null;
         for (Map.Entry<ItemKey, Long> owed : List.copyOf(task.owed().entrySet())) {
             ItemKey key = owed.getKey();
             int most = (int) Math.min(owed.getValue(), key.maxStackSize());
@@ -283,14 +282,14 @@ final class SpoutWork {
         return wait;
     }
 
-    /** An Engine takes all kinds at its one way in, and finds a place for each itself. */
+    /** A maker takes all kinds at its one way in, and finds a place for each itself. */
     private static int fits(IItemHandler items, ItemKey key, int want, int coming) {
         return Math.clamp(want - items.insertItem(0, key.toStack(want + coming), true).getCount(), 0, want);
     }
 
     private static int mostInside(Target target, Craft<ItemKey, BlockPos> craft) {
-        if (target.engine() != null) {
-            return EngineCrafts.mostInside(target.engine(), craft);
+        if (target.maker() != null) {
+            return target.maker().mostInside(craft);
         }
         int most = Config.MAKING_AHEAD.get();
         for (Need<ItemKey> need : craft.needs()) {
@@ -306,7 +305,7 @@ final class SpoutWork {
             boolean made = !task.due().containsKey(task.craft().result());
             task.due().forEach((key, count) -> {
                 // What goes in and comes out again is only known to have come out once the rest has.
-                if (made || target.engine() != null || task.craft().needs().stream().noneMatch(need -> need.options().contains(key))) {
+                if (made || target.maker() != null || task.craft().needs().stream().noneMatch(need -> need.options().contains(key))) {
                     due.merge(key, count, Long::sum);
                 }
             });
@@ -346,7 +345,7 @@ final class SpoutWork {
                 if (most <= 0) {
                     break;
                 }
-                int got = target.engine() != null ? target.engine().recall(key.toStack(1), most) : take(streams, target, way, key, most, 0);
+                int got = target.maker() != null ? target.maker().recall(key.toStack(1), most) : take(streams, target, way, key, most, 0);
                 within -= got;
                 streams.vault().depart(key, got);
                 for (int left = got; left > 0; left -= key.maxStackSize()) {

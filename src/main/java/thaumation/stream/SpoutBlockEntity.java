@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -19,9 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import thaumation.Permission;
 import thaumation.Thaumation;
-import thaumation.block.EssentiaEngineBlock;
 import thaumation.block.NameTag;
-import thaumation.engine.EssentiaEngineBlockEntity;
 import thaumation.storage.ItemKey;
 
 public final class SpoutBlockEntity extends StreamNodeBlockEntity {
@@ -163,12 +162,12 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
         return Target.find(level, worldPosition, getBlockState().getValue(SpoutBlock.FACING));
     }
 
-    /** The Engine that it stands at, for the client too. */
+    /** What it stands at that needs no showing, for the client too. */
     @Nullable
-    public EssentiaEngineBlockEntity engine() {
-        BlockPos beside = worldPosition.relative(getBlockState().getValue(SpoutBlock.FACING));
-        BlockState state = level.getBlockState(beside);
-        return state.getBlock() instanceof EssentiaEngineBlock ? EssentiaEngineBlock.engine(level, beside, state) : null;
+    public Maker maker() {
+        Direction facing = getBlockState().getValue(SpoutBlock.FACING);
+        BlockPos beside = worldPosition.relative(facing);
+        return Target.maker(level, beside, level.getBlockState(beside), facing.getOpposite());
     }
 
     // ---- what a player tells it ----
