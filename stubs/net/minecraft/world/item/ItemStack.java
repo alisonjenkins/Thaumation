@@ -20,9 +20,11 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public net.minecraft.world.item.ItemStack copy() { throw new AssertionError(); }
     public net.minecraft.world.item.ItemStack copyWithCount(int a0) { throw new AssertionError(); }
     public static boolean isSameItemSameComponents(net.minecraft.world.item.ItemStack a0, net.minecraft.world.item.ItemStack a1) { throw new AssertionError(); }
+    public static boolean listMatches(java.util.List<net.minecraft.world.item.ItemStack> a0, java.util.List<net.minecraft.world.item.ItemStack> a1) { throw new AssertionError(); }
     public static boolean matches(net.minecraft.world.item.ItemStack a0, net.minecraft.world.item.ItemStack a1) { throw new AssertionError(); }
     public static com.mojang.serialization.Codec<net.minecraft.world.item.ItemStack> SINGLE_ITEM_CODEC;
     public static int hashItemAndComponents(net.minecraft.world.item.ItemStack a0) { throw new AssertionError(); }
+    public static int hashStackList(java.util.List<net.minecraft.world.item.ItemStack> a0) { throw new AssertionError(); }
     public static net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.ItemStack> OPTIONAL_STREAM_CODEC;
     public static net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.ItemStack> STREAM_CODEC;
     public static net.minecraft.world.item.ItemStack EMPTY;

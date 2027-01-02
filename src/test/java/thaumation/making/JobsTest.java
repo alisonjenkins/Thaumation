@@ -156,8 +156,10 @@ public final class JobsTest {
         /** As if the world were saved and opened again. */
         void reopen() {
             List<Jobs.Saved<String, String>> saved = List.copyOf(jobs.save());
+            Map<Integer, Map<String, Long>> onTheWay = new HashMap<>();
+            trips.forEach(trip -> onTheWay.computeIfAbsent(trip.errand, k -> new HashMap<>()).merge(trip.item, (long) trip.count, Long::sum));
             jobs.clear();
-            jobs.load(saved, clock);
+            jobs.load(saved, onTheWay, clock);
         }
 
         void until(int ticks, java.util.function.BooleanSupplier done) {

@@ -1,0 +1,436 @@
+package thaumationdev;
+
+import static thaumationdev.StorageTests.equal;
+
+import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
+import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaAccess;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.items.IItemHandler;
+import thaumation.Config;
+import thaumation.Thaumation;
+import thaumation.engine.EssentiaEngineBlockEntity;
+import thaumation.making.Job;
+import thaumation.making.Plan;
+import thaumation.storage.ItemKey;
+import thaumation.stream.Making;
+import thaumation.stream.Portion;
+import thaumation.stream.Sigil;
+import thaumation.stream.Wait;
+import thaumationdev.StreamTests.Net;
+
+/** What is asked for is made, and whatever happens on the way, nothing is lost and nothing is doubled. */
+@GameTestHolder(Thaumation.ID)
+@PrefixGameTestTemplate(false)
+public final class MakingTests {
+    private static final String BATCH = "making";
+    /** So chosen that nothing here that is made from something else is worth more or less than that. */
+    private static final Map<Item, Integer> WORTH = Map.ofEntries(Map.entry(Items.HAY_BLOCK, 9), Map.entry(Items.WHEAT, 1),
+            Map.entry(Items.SUGAR_CANE, 1), Map.entry(Items.SUGAR, 1), Map.entry(Items.MILK_BUCKET, 5), Map.entry(Items.BUCKET, 3),
+            Map.entry(Items.EGG, 2), Map.entry(Items.CAKE, 13), Map.entry(Items.RAW_IRON, 1), Map.entry(Items.IRON_INGOT, 1),
+            Map.entry(Items.COBBLESTONE, 1));
+
+    private MakingTests() {
+    }
+
+    private static ItemKey key(Item item) {
+        return ItemKey.of(new ItemStack(item));
+    }
+
+    private static Portion some(Item item, int count) {
+        return new Portion(key(item), count);
+    }
+
+    /** A Gyre, its makers, and every place where things can lie. */
+    private static final class Shop {
+        final GameTestHelper h;
+        final Net net;
+        final List<BlockPos> spouts = new ArrayList<>();
+        final List<BlockPos> places = new ArrayList<>();
+        final List<EssentiaEngineBlockEntity> engines = new ArrayList<>();
+        private record Waiting(BooleanSupplier ready, Runnable then) {
+        }
+
+        /** Our own, as the game's cannot be added to from within. */
+        private final List<Waiting> waiting = new ArrayList<>();
+
+        Shop(GameTestHelper h, int height) {
+            this.h = h;
+            net = new Net(h, new BlockPos(2, height, 2)).fuelled();
+            net.storm().become(GyreTests.GYRE);
+            h.onEachTick(() -> {
+                for (Waiting w : List.copyOf(waiting)) {
+                    if (w.ready.getAsBoolean()) {
+                        waiting.remove(w);
+                        w.then.run();
+                    }
+                }
+            });
+        }
+
+        void when(BooleanSupplier ready, Runnable then) {
+            waiting.add(new Waiting(ready, then));
+        }
+
+        void after(int ticks, Runnable then) {
+            long at = h.getTick() + ticks;
+            when(() -> h.getTick() >= at, then);
+        }
+
+        /** Succeeds as soon as all is as it should be, which has to be before so many ticks have gone by. */
+        void soon(int ticks, Runnable check) {
+            long last = h.getTick() + ticks;
+            when(() -> {
+                try {
+                    check.run();
+                    return true;
+                } catch (GameTestAssertException e) {
+                    if (h.getTick() >= last) {
+                        throw e;
+                    }
+                    return false;
+                }
+            }, h::succeed);
+        }
+
+        Making making() {
+            return net.storm().streams().making();
+        }
+
+        EssentiaEngineBlockEntity engine(int x, int y, int z, ResourceKey<IAspect> aspect, ItemStack... pattern) {
+            BlockPos at = net.heart.offset(x, y, z);
+            EssentiaEngineBlockEntity engine = EngineTests.ready(h, at, aspect);
+            if (pattern.length > 0) {
+                EngineTests.show(h, engine, pattern);
+            }
+            BlockPos beside = BlockPos.betweenClosedStream(at.offset(0, 0, -3), at.offset(0, 0, 3)).map(BlockPos::immutable)
+                    .filter(pos -> h.getBlockState(pos).isAir() && h.getBlockState(pos.south()).is(Thaumation.ESSENTIA_ENGINE.get())).findFirst().orElseThrow();
+            spouts.add(net.reach(beside, Direction.SOUTH, Sigil.MAKE));
+            places.add(at);
+            engines.add(engine);
+            return engine;
+        }
+
+        /** Whatever stands there is shown to its Spout, which stands above it. */
+        BlockPos device(BlockPos at, List<Portion> takes, List<Portion> gives) {
+            BlockPos spout = net.reach(at.above(), Direction.DOWN, Sigil.MAKE);
+            net.spoutAt(spout).setMaking(net.player, takes, gives, 0);
+            spouts.add(spout);
+            places.add(at);
+            return spout;
+        }
+
+        /** Joins everything again after the Heart was moved. */
+        void rejoin() {
+            BlockPos ring = net.heart.above(2);
+            net.afresh();
+            net.touch(net.heart, ring);
+            for (BlockPos spout : spouts) {
+                net.afresh();
+                net.touch(ring, spout);
+            }
+        }
+
+        long worth() {
+            long sum = 0;
+            for (var entry : net.storm().contents().vault().entries()) {
+                sum += entry.count() * worth(entry.key().toStack(1));
+            }
+            for (var j : net.storm().streams().traffic().journeys()) {
+                sum += (long) j.count() * worth(j.item().toStack(1));
+            }
+            for (BlockPos place : places) {
+                IItemHandler items = net.items(place);
+                for (int i = 0; i < items.getSlots(); i++) {
+                    sum += (long) items.getStackInSlot(i).getCount() * worth(items.getStackInSlot(i));
+                }
+            }
+            for (var drop : h.getEntities(EntityType.ITEM, net.heart, 12)) {
+                sum += (long) drop.getItem().getCount() * worth(drop.getItem());
+            }
+            return sum;
+        }
+
+        private static long worth(ItemStack stack) {
+            return WORTH.getOrDefault(stack.getItem(), 0);
+        }
+
+        /** Plans and begins. {@code then} gets null if it could not be begun. */
+        void ask(Item item, int amount, Consumer<Job<ItemKey, BlockPos>> then) {
+            plan(item, amount, plan -> then.accept(plan.outcome() == Plan.Outcome.READY ? making().begin(plan, net.player.getUUID(), null) : null));
+        }
+
+        void plan(Item item, int amount, Consumer<Plan<ItemKey, BlockPos>> then) {
+            List<Plan<ItemKey, BlockPos>> found = new ArrayList<>();
+            making().plan(h.getLevel(), key(item), amount, found::add);
+            when(() -> !found.isEmpty(), () -> then.accept(found.getFirst()));
+        }
+
+        void knows(int kinds, Runnable then) {
+            when(() -> making().makeable().size() == kinds, then);
+        }
+
+        boolean quiet() {
+            return making().jobs().isEmpty() && net.storm().streams().traffic().isEmpty();
+        }
+
+        void refuel() {
+            engines.forEach(engine -> EssentiaAccess.conduit(h.getLevel(), engine.getBlockPos(), Direction.DOWN)
+                    .insert(engine.aspect(), 1000, Direction.DOWN, false));
+        }
+
+        String told() {
+            return making().jobs().save() + " " + net.storm().streams().traffic().size() + " under way, "
+                    + spouts.stream().map(spout -> net.spoutAt(spout).waitsFor()).toList() + engines.stream().map(e -> e.state()).toList();
+        }
+    }
+
+    private static Shop bakery(GameTestHelper h, int height) {
+        Shop shop = new Shop(h, height);
+        shop.engine(8, 0, 0, TTAspects.FABRICO, new ItemStack(Items.SUGAR_CANE));
+        shop.engine(-8, 0, 0, TTAspects.FABRICO, new ItemStack(Items.HAY_BLOCK));
+        ItemStack milk = new ItemStack(Items.MILK_BUCKET);
+        ItemStack sugar = new ItemStack(Items.SUGAR);
+        ItemStack wheat = new ItemStack(Items.WHEAT);
+        shop.engine(8, 5, 0, TTAspects.FABRICO, milk, milk, milk, sugar, new ItemStack(Items.EGG), sugar, wheat, wheat, wheat);
+        shop.net.store(Items.SUGAR_CANE, 20);
+        shop.net.store(Items.HAY_BLOCK, 10);
+        shop.net.store(Items.EGG, 16);
+        for (int i = 0; i < 24; i++) {
+            shop.net.store(Items.MILK_BUCKET, 1);
+        }
+        return shop;
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void threeStepsAndTheBucketsComeHome(GameTestHelper h) {
+        Shop shop = bakery(h, 336);
+        long worth = shop.worth();
+        shop.knows(3, () -> shop.ask(Items.CAKE, 2, job -> {
+            h.assertTrue(job != null, "no job");
+            equal(h, 3, job.tasks().size());
+            equal(h, 6L, shop.net.storm().contents().vault().promised(key(Items.MILK_BUCKET)));
+            shop.when(() -> {
+                equal(h, worth, shop.worth());
+                return false;
+            }, () -> {
+            });
+            shop.soon(1200, () -> {
+                h.assertTrue(shop.quiet(), shop.told());
+                equal(h, 2L, shop.net.stored(Items.CAKE));
+                equal(h, 6L, shop.net.stored(Items.BUCKET));
+                equal(h, 18L, shop.net.stored(Items.MILK_BUCKET));
+                equal(h, 16L, shop.net.stored(Items.SUGAR_CANE));
+                equal(h, 3L, shop.net.stored(Items.WHEAT));
+                equal(h, 3L, shop.net.storm().contents().vault().free(key(Items.WHEAT)));
+            });
+        }));
+    }
+
+    private static final int[] STAGES = {1, 7, 15, 25, 40, 60, 85, 120, 160, 210, 270, 340};
+
+    /** Begins a job over and over, and does something to it, each time a little later. */
+    private static void atEveryStage(Shop shop, int stage, Consumer<Shop> what) {
+        GameTestHelper h = shop.h;
+        if (stage == STAGES.length) {
+            h.succeed();
+            return;
+        }
+        shop.refuel();
+        shop.net.store(Items.SUGAR_CANE, 4);
+        shop.net.store(Items.HAY_BLOCK, 1);
+        shop.net.store(Items.EGG, 2);
+        for (int i = 0; i < 6; i++) {
+            shop.net.store(Items.MILK_BUCKET, 1);
+        }
+        long worth = shop.worth();
+        shop.ask(Items.CAKE, 2, job -> {
+            h.assertTrue(job != null, "no job at stage " + stage);
+            shop.after(STAGES[stage], () -> {
+                equal(h, worth, shop.worth());
+                what.accept(shop);
+                equal(h, worth, shop.worth());
+                boolean[] on = new boolean[1];
+                shop.when(() -> shop.quiet() && shop.making().makeable().size() == 3, () -> {
+                    equal(h, worth, shop.worth());
+                    for (var entry : shop.net.storm().contents().vault().entries()) {
+                        equal(h, 0L, shop.net.storm().contents().vault().promised(entry.key()));
+                    }
+                    on[0] = true;
+                    atEveryStage(shop, stage + 1, what);
+                });
+                shop.after(2500, () -> h.assertTrue(on[0], "stage " + stage + " never ends: " + shop.told()));
+            });
+        });
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 30_000)
+    public static void calledOffAtEveryStage(GameTestHelper h) {
+        Shop shop = bakery(h, 20);
+        shop.knows(3, () -> atEveryStage(shop, 0, s -> List.copyOf(s.making().jobs().all()).forEach(job -> s.making().cancel(h.getLevel(), job))));
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 30_000)
+    public static void savedAndOpenedAtEveryStage(GameTestHelper h) {
+        Shop shop = bakery(h, 40);
+        shop.knows(3, () -> atEveryStage(shop, 0, s -> {
+            var registries = h.getLevel().registryAccess();
+            s.net.storm().loadWithComponents(s.net.storm().saveWithFullMetadata(registries), registries);
+        }));
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 30_000)
+    public static void theHeartBrokenAtEveryStage(GameTestHelper h) {
+        Shop shop = bakery(h, 60);
+        shop.knows(3, () -> atEveryStage(shop, 0, s -> {
+            s.net.packAndPlace();
+            s.rejoin();
+        }));
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 1500)
+    public static void aFurnaceAnswersThroughAnotherSpout(GameTestHelper h) {
+        Shop shop = new Shop(h, 82);
+        BlockPos furnace = shop.net.heart.offset(6, 0, 0);
+        h.setBlock(furnace, Blocks.FURNACE);
+        shop.net.items(furnace).insertItem(1, new ItemStack(Items.COAL, 8), false);
+        shop.device(furnace, List.of(some(Items.RAW_IRON, 1)), List.of(some(Items.IRON_INGOT, 1)));
+        h.setBlock(furnace.below(), Blocks.HOPPER);
+        BlockPos chest = shop.net.chest(6, -2, 0);
+        shop.net.reach(chest.west(), Direction.EAST, Sigil.DRAW);
+        shop.net.store(Items.RAW_IRON, 9);
+        long worth = shop.worth();
+        shop.knows(1, () -> shop.ask(Items.IRON_INGOT, 3, job -> {
+            h.assertTrue(job != null, "no job");
+            shop.soon(1200, () -> {
+                h.assertTrue(shop.quiet(), shop.told());
+                equal(h, 3L, shop.net.stored(Items.IRON_INGOT));
+                equal(h, 6L, shop.net.stored(Items.RAW_IRON));
+                equal(h, worth, shop.worth());
+            });
+        }));
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2000)
+    public static void aDeviceThatNeverDelivers(GameTestHelper h) {
+        Shop shop = new Shop(h, 90);
+        int patience = Config.MAKING_PATIENCE.get();
+        Config.MAKING_PATIENCE.set(100);
+        BlockPos chest = shop.net.chest(6, 0, 0);
+        BlockPos spout = shop.device(chest, List.of(some(Items.COBBLESTONE, 4)), List.of(some(Items.DIAMOND, 1)));
+        shop.net.store(Items.COBBLESTONE, 30);
+        shop.knows(1, () -> shop.ask(Items.DIAMOND, 2, job -> {
+            h.assertTrue(job != null, "no job");
+            shop.when(() -> shop.net.spoutAt(spout).waitsFor() == Wait.SILENT, () -> {
+                Config.MAKING_PATIENCE.set(patience);
+                equal(h, 8, shop.net.in(chest, Items.COBBLESTONE));
+                equal(h, 22L, shop.net.stored(Items.COBBLESTONE));
+                equal(h, Wait.SILENT.message(), shop.making().why(h.getLevel(), job, job.tasks().getFirst()));
+                shop.making().cancel(h.getLevel(), job);
+                shop.soon(1200, () -> {
+                    h.assertTrue(shop.quiet(), shop.told());
+                    equal(h, 30L, shop.net.stored(Items.COBBLESTONE));
+                });
+            });
+        }));
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2000)
+    public static void twoWantTheLast(GameTestHelper h) {
+        Shop shop = bakery(h, 100);
+        shop.knows(3, () -> shop.plan(Items.SUGAR, 15, first -> shop.plan(Items.SUGAR, 15, second -> {
+            equal(h, Plan.Outcome.READY, second.outcome());
+            h.assertTrue(shop.making().begin(first, shop.net.player.getUUID(), null) != null, "no first");
+            h.assertTrue(shop.making().begin(second, shop.net.player.getUUID(), null) == null, "promised twice");
+            BlockPos chest = shop.net.chest(0, 0, 6);
+            shop.places.add(chest);
+            shop.net.reach(chest.above(), Direction.DOWN, Sigil.KEEP, StreamTests.item(Items.SUGAR_CANE));
+            shop.soon(1200, () -> {
+                h.assertTrue(shop.quiet(), shop.told());
+                equal(h, 15L, shop.net.stored(Items.SUGAR));
+                equal(h, 5, shop.net.in(chest, Items.SUGAR_CANE));
+            });
+        })));
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2000)
+    public static void recipesThatGoRoundInACircle(GameTestHelper h) {
+        Shop shop = new Shop(h, 120);
+        ItemStack wheat = new ItemStack(Items.WHEAT);
+        shop.engine(8, 0, 0, TTAspects.FABRICO, new ItemStack(Items.HAY_BLOCK));
+        shop.engine(-8, 0, 0, TTAspects.FABRICO, wheat, wheat, wheat, wheat, wheat, wheat, wheat, wheat, wheat);
+        shop.net.store(Items.WHEAT, 5);
+        shop.knows(2, () -> shop.plan(Items.WHEAT, 9, plan -> {
+            equal(h, Plan.Outcome.MISSING, plan.outcome());
+            h.succeed();
+        }));
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 3000)
+    public static void keepsANumberInStock(GameTestHelper h) {
+        Shop shop = new Shop(h, 130);
+        shop.engine(8, 0, 0, TTAspects.FABRICO, new ItemStack(Items.SUGAR_CANE));
+        shop.net.store(Items.SUGAR_CANE, 30);
+        shop.net.spoutAt(shop.spouts.getFirst()).setMaking(shop.net.player, List.of(), List.of(), 8);
+        BooleanSupplier has = () -> shop.quiet() && shop.net.stored(Items.SUGAR) == 8;
+        shop.when(has, () -> {
+            shop.net.storm().extract(shop.net.storm().contents().vault().entry(key(Items.SUGAR)).id(), 5);
+            shop.when(has, () -> shop.after(100, () -> {
+                equal(h, 8L, shop.net.stored(Items.SUGAR));
+                equal(h, 17L, shop.net.stored(Items.SUGAR_CANE));
+                h.succeed();
+            }));
+        });
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2000)
+    public static void sendsForWhatIsOffered(GameTestHelper h) {
+        Shop shop = new Shop(h, 140);
+        shop.engine(8, 0, 0, TTAspects.FABRICO, new ItemStack(Items.SUGAR_CANE));
+        BlockPos chest = shop.net.chest(0, 0, 6, new ItemStack(Items.SUGAR_CANE, 10));
+        shop.places.add(chest);
+        shop.net.reach(chest.above(), Direction.DOWN, Sigil.OFFER);
+        shop.net.store(Items.SUGAR_CANE, 3);
+        shop.when(() -> shop.making().makeable().size() == 1 && !shop.net.storm().streams().offers().amounts().isEmpty(),
+                () -> shop.ask(Items.SUGAR, 7, job -> {
+                    h.assertTrue(job != null, "no job");
+                    shop.soon(1200, () -> {
+                        h.assertTrue(shop.quiet(), shop.told());
+                        equal(h, 7L, shop.net.stored(Items.SUGAR));
+                        equal(h, 6, shop.net.in(chest, Items.SUGAR_CANE));
+                    });
+                }));
+    }
+
+    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 2000)
+    public static void grindsInManySteps(GameTestHelper h) {
+        Shop shop = new Shop(h, 150);
+        shop.engine(8, 0, 0, TTAspects.PERDITIO);
+        shop.net.store(Items.COBBLESTONE, 20);
+        shop.when(() -> shop.making().makeable().containsValue(key(Items.SAND)), () -> shop.ask(Items.SAND, 5, job -> {
+            h.assertTrue(job != null, "no job");
+            shop.soon(1200, () -> {
+                h.assertTrue(shop.quiet(), shop.told());
+                equal(h, 5L, shop.net.stored(Items.SAND));
+                equal(h, 15L, shop.net.stored(Items.COBBLESTONE));
+            });
+        }));
+    }
+}

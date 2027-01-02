@@ -25,11 +25,9 @@ public final class Job<K, M> {
         final Map<K, Long> due = new LinkedHashMap<>();
         long lastNews;
         long retryAt;
-        long recalledRuns;
-        /** What keeps it, as a text's key, and what that is about. */
-        String why = "";
-        @Nullable
-        K about;
+        /** Once it is called off: ingredients that came back. */
+        final Map<K, Long> recalled = new LinkedHashMap<>();
+        private long recalledRuns;
 
         Task(int errand, Craft<K, M> craft, long runs, List<Map<K, Long>> inputs, long now) {
             this.errand = errand;
@@ -65,22 +63,47 @@ public final class Job<K, M> {
             return due;
         }
 
-        public String why() {
-            return why;
+        public long lastNews() {
+            return lastNews;
         }
 
-        @Nullable
-        public K about() {
-            return about;
+        public long retryAt() {
+            return retryAt;
+        }
+
+        /** Counted out, and not yet sent. */
+        public Map<K, Long> owed() {
+            return owed;
+        }
+
+        /** On its way there. */
+        public Map<K, Long> travelling() {
+            return travelling;
+        }
+
+        /** What of an ingredient may still lie with the maker, as it has not brought what it was for. */
+        public long within(Craft.Need<K> need) {
+            return (begun - done()) * need.count();
         }
 
         public boolean finished() {
             return begun >= runs && owed.isEmpty() && travelling.isEmpty() && due.isEmpty();
         }
 
-        public void waitsFor(String why, @Nullable K about) {
-            this.why = why;
-            this.about = about;
+        /** So many ingredients came back, so it will make that much less. */
+        void recall(K key, long count) {
+            Job.add(recalled, key, count);
+            long runs = 0;
+            for (Craft.Need<K> need : craft.needs()) {
+                long back = need.options().stream().mapToLong(option -> recalled.getOrDefault(option, 0L)).sum();
+                runs = Math.max(runs, Math.ceilDiv(back, need.count()));
+            }
+            long more = Math.min(runs - recalledRuns, begun - done());
+            if (more > 0) {
+                recalledRuns = runs;
+                Job.add(due, craft.result(), -more * craft.makes());
+                craft.leftovers().forEach((left, each) -> Job.add(due, left, -more * each));
+            }
         }
 
         long unsent(K key) {
@@ -108,8 +131,9 @@ public final class Job<K, M> {
     final List<Task<K, M>> tasks = new ArrayList<>();
     /** What of the storm is set aside for it. */
     final Map<K, Long> pot = new LinkedHashMap<>();
-    /** What it has still to send for, where it is offered. */
-    final Map<K, Long> offered = new LinkedHashMap<>();
+    /** What it lacks, and nothing under way will bring. */
+    final Map<K, Long> lacks = new LinkedHashMap<>();
+    /** What has been sent for where it is offered. */
     final Map<K, Long> fetching = new LinkedHashMap<>();
     final int errand;
     long made;
@@ -158,8 +182,8 @@ public final class Job<K, M> {
         return pot;
     }
 
-    public Map<K, Long> offered() {
-        return offered;
+    public Map<K, Long> lacks() {
+        return lacks;
     }
 
     /** How many of what was wanted have come home. */

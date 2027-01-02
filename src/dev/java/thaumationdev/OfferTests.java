@@ -65,11 +65,11 @@ public final class OfferTests {
 
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void theStormKnowsWhatLiesElsewhere(GameTestHelper h) {
-        Net n = gyre(h, 252);
+        Net n = gyre(h, 356);
         BlockPos chest = n.chest(6, 0, 0, new ItemStack(Items.WHEAT, 40), new ItemStack(Items.WHEAT, 7), new ItemStack(Items.STICK, 3));
         n.reach(chest.west(), Direction.EAST, Sigil.OFFER);
         n.reach(chest.above(), Direction.DOWN, Sigil.OFFER, Choice.of(ItemKey.of(new ItemStack(Items.WHEAT))));
-        h.runAfterDelay(30, () -> {
+        n.when(() -> offered(n, Items.WHEAT) == 47 && offered(n, Items.STICK) == 3, () -> {
             EddyMenu menu = look(n);
             menu.broadcastChanges();
             equal(h, 47L, menu.amounts().get(id(menu, Items.WHEAT)));

@@ -7,7 +7,8 @@ public enum Sigil implements StringRepresentable {
     DRAW("draw", 0x5FE0D6),
     KEEP("keep", 0xFFC24A),
     WELCOME("welcome", 0xA6DD4F),
-    OFFER("offer", 0xC48CFF);
+    OFFER("offer", 0xC48CFF),
+    MAKE("make", 0xFF7A52);
 
     public static final StringRepresentable.EnumCodec<Sigil> CODEC = StringRepresentable.fromEnum(Sigil::values);
 
@@ -31,7 +32,7 @@ public enum Sigil implements StringRepresentable {
 
     /** Whether an Eddy is too weak to understand it. */
     boolean needsGyre() {
-        return this == OFFER;
+        return this == OFFER || this == MAKE;
     }
 
     public int colour() {

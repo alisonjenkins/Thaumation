@@ -81,12 +81,8 @@ public final class Jobs<K, M> {
             }
         }
         Job<K, M> job = new Job<>(nextId++, nextErrand++, plan.wanted(), plan.amount(), owner, keeper);
-        plan.used().forEach((key, count) -> {
-            long here = vault.promise(key, count);
-            Job.add(job.pot, key, here);
-            Job.add(job.offered, key, count - here);
-        });
-        plan.steps().forEach(step -> job.tasks.add(new Task<>(nextErrand++, step.craft(), step.runs(), step.inputs(), now)));
+        plan.steps().forEach(step -> job.tasks.add(new Task<>(nextErrand++, step.craft().burdened(0), step.runs(), step.inputs(), now)));
+        supply(job);
         enter(job);
         return job;
     }
@@ -101,7 +97,7 @@ public final class Jobs<K, M> {
     public void cancel(Job<K, M> job, long now) {
         job.pot.forEach(vault::release);
         job.pot.clear();
-        job.offered.clear();
+        job.lacks.clear();
         job.ending = true;
         job.tasks.removeIf(task -> {
             task.inputs.forEach(Map::clear);
@@ -116,7 +112,13 @@ public final class Jobs<K, M> {
         revision++;
     }
 
-    /** Forgets them all, for when the Heart goes. What was set aside is free. */
+    /** For when the storm itself has been emptied. */
+    public void forget() {
+        jobs.clear();
+        revision++;
+    }
+
+    /** Ends them all, for when the Heart goes. What was set aside is free. */
     public void clear() {
         for (Job<K, M> job : jobs) {
             job.pot.forEach(vault::release);
@@ -278,31 +280,36 @@ public final class Jobs<K, M> {
         return count;
     }
 
-    /** Sets aside what it lacks, if the storm has come by it some other way. Returns a kind that it still lacks, or null. */
-    @Nullable
-    public K supply(Job<K, M> job) {
+    /** Sets aside what it lacks, if the storm has come by it some other way, and finds out what it still lacks. */
+    public void supply(Job<K, M> job) {
+        job.lacks.clear();
         if (job.ending) {
-            return null;
+            return;
         }
         Set<K> needed = new LinkedHashSet<>();
         for (Task<K, M> task : job.tasks) {
             needed.addAll(task.owed.keySet());
             task.inputs.forEach(input -> needed.addAll(input.keySet()));
         }
-        K lacks = null;
         for (K key : needed) {
-            long lack = job.unsent(key) - job.pot.getOrDefault(key, 0L) - job.offered.getOrDefault(key, 0L) - job.fetching.getOrDefault(key, 0L);
+            long lack = job.unsent(key) - job.pot.getOrDefault(key, 0L) - job.fetching.getOrDefault(key, 0L);
             for (Task<K, M> task : job.tasks) {
                 lack -= task.willBring(key);
             }
             if (lack > 0) {
                 long got = vault.promise(key, lack);
                 Job.add(job.pot, key, got);
-                lacks = got < lack && lacks == null ? key : lacks;
+                Job.add(job.lacks, key, lack - got);
                 revision += got > 0 ? 1 : 0;
             }
         }
-        return lacks;
+    }
+
+    /** What all of them together lack. */
+    public Map<K, Long> lacks() {
+        Map<K, Long> all = new HashMap<>();
+        jobs.forEach(job -> job.lacks.forEach((key, count) -> all.merge(key, count, Long::sum)));
+        return all;
     }
 
     // ---- what comes back ----
@@ -330,21 +337,16 @@ public final class Jobs<K, M> {
             Job.add(found.task.owed, key, count);
             found.task.retryAt = Math.max(found.task.retryAt, retryAt);
         } else {
-            recalled(found.task, key, count);
+            found.task.recall(key, count);
+            found.task.lastNews = Math.max(found.task.lastNews, retryAt);
         }
         revision++;
     }
 
     /** So many set out from where they were offered. */
     public void sentFor(Job<K, M> job, K key, long count) {
-        Job.add(job.offered, key, -count);
+        Job.add(job.lacks, key, -count);
         Job.add(job.fetching, key, count);
-        revision++;
-    }
-
-    /** They are no longer offered anywhere, so they have to come from elsewhere. */
-    public void noLongerOffered(Job<K, M> job, K key) {
-        job.offered.remove(key);
         revision++;
     }
 
@@ -355,6 +357,9 @@ public final class Jobs<K, M> {
             Job.add(found.job.fetching, key, -count);
             keep(found.job, key, count);
             revision++;
+            return;
+        }
+        if (errand != 0) {
             return;
         }
         long left = count;
@@ -383,22 +388,6 @@ public final class Jobs<K, M> {
         }
     }
 
-    /** So many ingredients of a job that was called off were got back from the maker, so it will make that much less. */
-    public void recalled(Task<K, M> task, K key, long count) {
-        long each = 0;
-        for (Craft.Need<K> need : task.craft.needs()) {
-            each += need.options().contains(key) ? need.count() : 0;
-        }
-        long runs = each == 0 ? 0 : Math.min(Math.ceilDiv(count, each), task.begun - task.done());
-        if (runs > task.recalledRuns) {
-            long more = runs - task.recalledRuns;
-            task.recalledRuns = runs;
-            Job.add(task.due, task.craft.result(), -more * task.craft.makes());
-            task.craft.leftovers().forEach((left, n) -> Job.add(task.due, left, -more * n));
-        }
-        revision++;
-    }
-
     /** How many more a maker may be asked for, as {@code mostInside} runs at most are there at once. */
     public int roomFor(Task<K, M> task, ToIntFunction<Craft<K, M>> mostInside) {
         return (int) Math.max(0, mostInside.applyAsInt(task.craft) - (task.begun - task.done()));
@@ -408,7 +397,7 @@ public final class Jobs<K, M> {
 
     /** Everything about a job that has to be saved, in plain parts. */
     public record Saved<K, M>(int id, int errand, K wanted, long amount, UUID owner, @Nullable M keeper, long made, boolean ending,
-            Map<K, Long> pot, Map<K, Long> offered, Map<K, Long> fetching, List<SavedTask<K, M>> tasks) {
+            Map<K, Long> pot, Map<K, Long> fetching, List<SavedTask<K, M>> tasks) {
     }
 
     public record SavedTask<K, M>(int errand, Craft<K, M> craft, long runs, long begun, List<Map<K, Long>> inputs,
@@ -417,25 +406,34 @@ public final class Jobs<K, M> {
 
     public List<Saved<K, M>> save() {
         return jobs.stream().map(job -> new Saved<>(job.id, job.errand, job.wanted, job.amount, job.owner, job.keeper, job.made, job.ending,
-                job.pot, job.offered, job.fetching, job.tasks.stream().map(task -> new SavedTask<>(task.errand, task.craft, task.runs, task.begun,
+                job.pot, job.fetching, job.tasks.stream().map(task -> new SavedTask<>(task.errand, task.craft, task.runs, task.begun,
                         task.inputs, task.owed, task.travelling, task.due)).toList())).toList();
     }
 
-    /** After the storm itself, whose promises are made again here. */
-    public void load(List<Saved<K, M>> saved, long now) {
-        clear();
+    /**
+     * After the storm itself has been filled anew. Its promises are made again here.
+     *
+     * @param onTheWay what is on its way for each errand
+     */
+    public void load(List<Saved<K, M>> saved, Map<Integer, Map<K, Long>> onTheWay, long now) {
+        forget();
         for (Saved<K, M> s : saved) {
             Job<K, M> job = new Job<>(s.id, s.errand, s.wanted, s.amount, s.owner, s.keeper);
             job.made = s.made;
             job.ending = s.ending;
             s.pot.forEach((key, count) -> Job.add(job.pot, key, vault.promise(key, count)));
-            job.offered.putAll(s.offered);
-            job.fetching.putAll(s.fetching);
+            job.fetching.putAll(onTheWay.getOrDefault(s.errand, Map.of()));
             for (SavedTask<K, M> t : s.tasks) {
                 Task<K, M> task = new Task<>(t.errand, t.craft, t.runs, t.inputs, now);
                 task.begun = t.begun;
                 task.owed.putAll(t.owed);
-                task.travelling.putAll(t.travelling);
+                task.travelling.putAll(onTheWay.getOrDefault(t.errand, Map.of()));
+                // What set out and is no longer on its way is back in the storm.
+                t.travelling.forEach((key, count) -> {
+                    if (!s.ending) {
+                        Job.add(task.owed, key, Math.max(0, count - task.travelling.getOrDefault(key, 0L)));
+                    }
+                });
                 task.due.putAll(t.due);
                 job.tasks.add(task);
                 nextErrand = Math.max(nextErrand, t.errand + 1);

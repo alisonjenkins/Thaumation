@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -45,6 +46,7 @@ public final class Streams {
     private final Traffic<ItemKey, BlockPos> traffic = new Traffic<>();
     private final Traits traits = new Traits();
     private final Offers offers = new Offers();
+    private final Making making;
     /** Players who wait at the Heart for a journey, by its id. */
     private final Map<Integer, EddyMenu> awaited = new HashMap<>();
     private long watchedUntil;
@@ -63,6 +65,7 @@ public final class Streams {
     public Streams(EddyHeartBlockEntity heart) {
         this.heart = heart;
         web = new Web<>(heart.getBlockPos(), Streams::distance);
+        making = new Making(this, heart.contents().vault());
     }
 
     static double distance(BlockPos a, BlockPos b) {
@@ -79,6 +82,10 @@ public final class Streams {
 
     public Offers offers() {
         return offers;
+    }
+
+    public Making making() {
+        return making;
     }
 
     /** Somebody looks at the storm, so what is offered has to be up to date. */
@@ -163,6 +170,7 @@ public final class Streams {
 
     public void tick(ServerLevel level) {
         clock++;
+        making.tick(level);
         if (web.size() == 0 && traffic.isEmpty()) {
             return;
         }
@@ -184,7 +192,8 @@ public final class Streams {
         double rate = heart.streamRate();
         allowance = Math.min(rate, allowance + rate / SECOND / slowness());
         for (int i = 0; i < POLLS_PER_TICK && allowance > 0 && traffic.size() < Config.STREAM_JOURNEYS.get(); i++) {
-            if (!serveNext(level)) {
+            // The first turn goes to whoever has waited longest, so that nobody waits for ever.
+            if (!(i > 0 && serveNext(level, true)) && !serveNext(level, false)) {
                 break;
             }
         }
@@ -223,6 +232,7 @@ public final class Streams {
         for (BlockPos place : places) {
             due.remove(place);
             offers.drop(place);
+            making.forget(place);
             if (level.isLoaded(place) && level.getBlockEntity(place) instanceof StreamNodeBlockEntity node && heart.getBlockPos().equals(node.heart())) {
                 node.setHeart(null);
             }
@@ -336,9 +346,20 @@ public final class Streams {
         return taken > 0;
     }
 
+    /** Sends what a job has just taken from the storm. */
+    void sendFor(int errand, ItemKey key, int count, Web.Way<BlockPos> way, BlockPos target) {
+        traffic.send(key, count, way, target, speed(), clock, errand);
+        spend(count);
+        heart.setChanged();
+    }
+
     /** Carries home what was just taken from a target. The storm must have been told to expect it. */
     Traffic.Journey<ItemKey, BlockPos> fetch(ItemKey key, int amount, Web.Way<BlockPos> way, BlockPos target) {
-        var journey = traffic.fetch(key, amount, way, target, speed(), clock);
+        return fetch(key, amount, way, target, 0);
+    }
+
+    Traffic.Journey<ItemKey, BlockPos> fetch(ItemKey key, int amount, Web.Way<BlockPos> way, BlockPos target, int errand) {
+        var journey = traffic.fetch(key, amount, way, target, speed(), clock, errand);
         spend(amount);
         heart.setChanged();
         return journey;
@@ -346,12 +367,22 @@ public final class Streams {
 
     /** Sends for up to a stack of something offered, to hand to whoever looks at the storm through {@code menu}. Returns how many have set out. */
     public int sendFor(ServerLevel level, ItemKey key, int amount, EddyMenu menu) {
+        return sendFor(level, key, amount, 0, journey -> awaited.put(journey.id(), menu));
+    }
+
+    /** As above, for a job. */
+    int sendFor(ServerLevel level, ItemKey key, int amount, int errand) {
+        return sendFor(level, key, amount, errand, journey -> {
+        });
+    }
+
+    private int sendFor(ServerLevel level, ItemKey key, int amount, int errand, Consumer<Traffic.Journey<ItemKey, BlockPos>> sent) {
         int coming = 0;
         for (BlockPos place : offers.spoutsWith(key)) {
             SpoutBlockEntity spout = spout(level, place);
-            var journey = spout == null ? null : spout.work().bring(level, this, key, Math.min(amount, key.maxStackSize()) - coming);
+            var journey = spout == null ? null : spout.work().bring(level, this, key, Math.min(amount, key.maxStackSize()) - coming, errand);
             if (journey != null) {
-                awaited.put(journey.id(), menu);
+                sent.accept(journey);
                 coming += journey.count();
             }
             if (coming >= Math.min(amount, key.maxStackSize())) {
@@ -364,15 +395,17 @@ public final class Streams {
     private void land(ServerLevel level, Traffic.Journey<ItemKey, BlockPos> j) {
         if (j.home()) {
             vault().arrive(j.item(), j.count());
+            making.home(j.errand(), j.item(), j.count());
             EddyMenu menu = awaited.remove(j.id());
             if (menu != null) {
                 menu.handOver(j.item(), j.count());
             }
         } else {
             SpoutBlockEntity spout = spout(level, j.way().end());
-            int delivered = spout == null ? 0 : spout.work().receive(level, this, j.item(), j.count(), j.target());
+            int delivered = spout == null ? 0 : spout.work().receive(level, this, j.item(), j.count(), j.target(), j.errand());
             if (delivered > 0) {
                 vault().settle(j.item(), delivered);
+                making.jobs().delivered(j.errand(), j.item(), delivered, clock);
             }
             if (delivered < j.count()) {
                 traffic.turn(j, j.count() - delivered, clock);
@@ -392,16 +425,29 @@ public final class Streams {
         return coming;
     }
 
+    /** What is on its way home from a target, or from all if that is null. */
+    Map<ItemKey, Integer> comingHome(@Nullable BlockPos target) {
+        Map<ItemKey, Integer> coming = new HashMap<>();
+        for (var j : traffic.journeys()) {
+            if (j.home() && j.errand() == 0 && (target == null || j.target().equals(target))) {
+                coming.merge(j.item(), j.count(), Integer::sum);
+            }
+        }
+        return coming;
+    }
+
     /** Puts everything that is on its way back in the storm, for when the Heart goes. */
     public void gather() {
         awaited.clear();
         traffic.gather(j -> vault().arrive(j.item(), j.count()));
+        making.end();
     }
 
     /** For commands that empty the Heart. */
     public void clear() {
         awaited.clear();
         offers.clear();
+        making.clear();
         traffic.gather(j -> {
         });
     }
@@ -431,14 +477,14 @@ public final class Streams {
         due.clear();
     }
 
-    /** Gives a turn to the Spout that has waited longest. */
-    private boolean serveNext(ServerLevel level) {
+    /** Gives a turn to the Spout that has waited longest, or to the one among those that work for a job. */
+    private boolean serveNext(ServerLevel level, boolean jobsOnly) {
         BlockPos next = null;
         long soonest = clock + 1;
         for (BlockPos place : web.places()) {
             if (web.isEnd(place)) {
                 long when = due.getOrDefault(place, 0L);
-                if (when < soonest) {
+                if (when < soonest && (!jobsOnly || making.taskAt(place) != null)) {
                     soonest = when;
                     next = place;
                 }
@@ -450,6 +496,7 @@ public final class Streams {
         SpoutBlockEntity spout = spout(level, next);
         if (spout == null) {
             offers.drop(next);
+            making.forget(next);
         }
         due.put(next, clock + (spout == null ? SECOND : spout.work().poll(level, this)));
         return true;
@@ -484,9 +531,13 @@ public final class Streams {
             saved.putBoolean("home", j.home());
             saved.putDouble("at", j.at(clock));
             saved.putDouble("speed", j.speed());
+            if (j.errand() != 0) {
+                saved.putInt("errand", j.errand());
+            }
             journeys.add(saved);
         }
         tag.put("journeys", journeys);
+        making.save(tag, registries);
         into.put("streams", tag);
     }
 
@@ -519,8 +570,11 @@ public final class Streams {
                 var way = way(Arrays.stream(path).mapToObj(BlockPos::of).toList());
                 vault().depart(key, count);
                 traffic.resume(key, (int) count, way, BlockPos.of(saved.getLong("target")), saved.getBoolean("home"),
-                        saved.getDouble("at"), saved.getDouble("speed"), clock);
+                        saved.getDouble("at"), saved.getDouble("speed"), clock, saved.getInt("errand"));
             });
+        }
+        if (here) {
+            making.load(tag, registries);
         }
     }
 }

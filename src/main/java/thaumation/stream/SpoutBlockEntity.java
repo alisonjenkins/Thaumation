@@ -24,6 +24,9 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
     public static final int AMBER = 0xFFA21F;
     public static final int MAX_CHOICES = 9;
     public static final int MAX_AMOUNT = 9999;
+    public static final int MAX_TAKES = 9;
+    public static final int MAX_GIVES = 3;
+    public static final int MAX_PORTION = 999;
     private static final int ASK_AGAIN_TICKS = 1200;
     private static final Wait[] WAITS = Wait.values();
 
@@ -33,6 +36,11 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
     private List<Choice> choices = List.of();
     private int amount = 64;
     private Wait wait = Wait.NOTHING;
+    /** For the Sigil of Making: what goes in once, and what comes out of it. The first is what it is for. */
+    private List<Portion> takes = List.of();
+    private List<Portion> gives = List.of();
+    /** How many of the first the storm shall always have. */
+    private int stock;
 
     /** The Spout opens its target in the name of whoever last told it what to do. */
     @Nullable
@@ -66,6 +74,18 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
     /** How many a Spout with the Sigil of Keeping keeps. */
     public int amount() {
         return amount;
+    }
+
+    public List<Portion> takes() {
+        return takes;
+    }
+
+    public List<Portion> gives() {
+        return gives;
+    }
+
+    public int stock() {
+        return stock;
     }
 
     /** Why it stands still, for the client too. */
@@ -135,6 +155,18 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
         told(player);
     }
 
+    public void setMaking(ServerPlayer player, List<Portion> takes, List<Portion> gives, int stock) {
+        this.takes = List.copyOf(takes);
+        this.gives = List.copyOf(gives);
+        this.stock = Math.clamp(stock, 0, MAX_AMOUNT);
+        told(player);
+    }
+
+    @Nullable
+    UUID keeper() {
+        return keeper;
+    }
+
     /** From now on it acts in the name of {@code player}. */
     void told(ServerPlayer player) {
         keeper = player.getUUID();
@@ -190,6 +222,9 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
             Choice.load((CompoundTag) choice, registries).ifPresent(loaded::add);
         }
         choices = List.copyOf(loaded);
+        takes = portions(tag, "takes", registries);
+        gives = portions(tag, "gives", registries);
+        stock = tag.getInt("stock");
         amount = tag.contains("amount") ? tag.getInt("amount") : 64;
         wait = WAITS[Math.clamp(tag.getInt("wait"), 0, WAITS.length - 1)];
         keeper = tag.hasUUID("keeper") ? tag.getUUID("keeper") : null;
@@ -206,11 +241,32 @@ public final class SpoutBlockEntity extends StreamNodeBlockEntity {
         ListTag saved = new ListTag();
         choices.forEach(choice -> saved.add(choice.save(registries)));
         tag.put("choices", saved);
+        save(tag, "takes", takes, registries);
+        save(tag, "gives", gives, registries);
+        if (stock > 0) {
+            tag.putInt("stock", stock);
+        }
         tag.putInt("amount", amount);
         tag.putBoolean("allowed", allowed);
         tag.putString("asked_for", askedFor);
         if (keeper != null) {
             tag.putUUID("keeper", keeper);
+        }
+    }
+
+    private static List<Portion> portions(CompoundTag tag, String name, HolderLookup.Provider registries) {
+        List<Portion> loaded = new ArrayList<>();
+        for (Tag portion : tag.getList(name, Tag.TAG_COMPOUND)) {
+            Portion.load((CompoundTag) portion, registries).ifPresent(loaded::add);
+        }
+        return List.copyOf(loaded);
+    }
+
+    private static void save(CompoundTag tag, String name, List<Portion> portions, HolderLookup.Provider registries) {
+        if (!portions.isEmpty()) {
+            ListTag saved = new ListTag();
+            portions.forEach(portion -> saved.add(portion.save(registries)));
+            tag.put(name, saved);
         }
     }
 

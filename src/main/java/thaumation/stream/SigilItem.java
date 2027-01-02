@@ -22,6 +22,7 @@ public final class SigilItem extends Item {
             case KEEP -> Thaumation.SIGIL_KEEP.get();
             case WELCOME -> Thaumation.SIGIL_WELCOME.get();
             case OFFER -> Thaumation.SIGIL_OFFER.get();
+            case MAKE -> Thaumation.SIGIL_MAKE.get();
         };
     }
 

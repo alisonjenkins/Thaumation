@@ -284,6 +284,7 @@ public final class EddyHeartBlockEntity extends BlockEntity implements Clearable
         }
         ItemStack rest = contents.insert(stack, false, level.registryAccess());
         if (rest.getCount() != stack.getCount()) {
+            streams.making().brought(ItemKey.of(stack), stack.getCount() - rest.getCount());
             setChanged();
         }
         return rest;
