@@ -133,10 +133,16 @@ public final class RunedTests {
         Net net = gyre(h, 20);
         BlockPos heart = h.absolutePos(net.heart);
         MooringTests.mooring(h, net.heart.east(3), MooringTests.ORDO);
+        // Flux that other tests left here or next to here would stop the wobble from adding any.
+        for (int x = -16; x <= 16; x += 16) {
+            for (int z = -16; z <= 16; z += 16) {
+                EngineTests.calm(h, net.heart.offset(x, 0, z), 400);
+            }
+        }
         float before = AuraHelper.getFlux(h.getLevel(), heart);
         h.runAfterDelay(60, () -> {
             equal(h, 1, net.storm().lopsided());
-            h.assertTrue(AuraHelper.getFlux(h.getLevel(), heart) > before, "no flux");
+            h.assertTrue(AuraHelper.getFlux(h.getLevel(), heart) > before, "no flux, with " + AuraHelper.getFluxSaturation(h.getLevel(), heart) + " in the air");
             MooringTests.mooring(h, net.heart.west(4), MooringTests.VACUOS);
             h.runAfterDelay(30, () -> {
                 equal(h, 0, net.storm().lopsided());
