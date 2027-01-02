@@ -1,0 +1,56 @@
+# The pages on the Engine, the Calling and the Gyre as the book shows them, before and after they are learnt. For reading.
+world callingpages new
+cmd gamemode creative @a
+cmd thaumaturge research @a grant thaumaturge:unlock_artifice
+cmd thaumaturge research @a grant thaumaturge:hungry_chest
+cmd thaumaturge research @a grant thaumaturge:warded_jars
+cmd thaumaturge research @a grant thaumaturge:tubes
+cmd thaumaturge research @a grant thaumaturge:infusion
+cmd thaumaturge research @a grant thaumaturge:metallurgy
+cmd thaumaturge research @a grant thaumaturge:unlock_eldritch
+cmd thaumaturge research @a grant thaumaturge:base_eldritch
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:base_thaumation
+cmd thaumaturge research @a grant thaumation:eddy_heart
+cmd thaumaturge research @a grant thaumation:brass_mooring
+sleep 1
+entry thaumation:the_calling
+sleep 1
+shot 1-calling-before
+key 262
+shot 2-calling-before-more
+close
+cmd thaumaturge research @a grant thaumation:the_calling
+sleep 1
+entry thaumation:the_calling
+sleep 1
+shot 3-calling
+key 262
+shot 4-calling-more
+key 262
+shot 5-calling-last
+close
+entry thaumation:gyre
+sleep 1
+shot 6-gyre-before
+key 262
+shot 7-gyre-before-more
+close
+cmd thaumaturge research @a grant thaumation:gyre
+sleep 1
+entry thaumation:gyre
+sleep 1
+shot 8-gyre
+key 262
+shot 9-gyre-more
+close
+cmd thaumaturge research @a grant thaumation:essentia_engine
+sleep 1
+entry thaumation:essentia_engine
+sleep 1
+shot a-engine
+key 262
+shot b-engine-more
+key 262
+shot c-engine-last
+close
