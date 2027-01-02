@@ -39,7 +39,6 @@ import thaumation.Thaumation;
 import thaumation.calling.Calling;
 import thaumation.storage.ItemKey;
 import thaumation.storage.StormState;
-import thaumation.stream.SigilItem;
 import thaumation.storage.Vault;
 import thaumationdev.StreamTests.Net;
 
@@ -139,8 +138,7 @@ public final class CallingTests {
             equal(h, state, net.storm().state());
             equal(h, before, all());
             h.assertTrue(!underWay(), "still under way");
-            // Sigils fall past from tests that stand above this one.
-            equal(h, List.of(), h.getEntities(EntityType.ITEM, net.heart, 5).stream().filter(drop -> !(drop.getItem().getItem() instanceof SigilItem)).map(drop -> drop.getItem().toString()).toList());
+            equal(h, List.of(), h.getEntities(EntityType.ITEM, net.heart, 5).stream().map(drop -> drop.getItem() + " " + drop.blockPosition().toShortString() + " age " + drop.getAge()).toList());
         }
     }
 

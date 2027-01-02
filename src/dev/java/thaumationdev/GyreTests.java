@@ -442,7 +442,6 @@ public final class GyreTests {
                 case 1 -> h.setBlock(rings[random.nextInt(2)], random.nextInt(3) == 0 ? Blocks.AIR : Thaumation.STREAM_RING.get());
                 case 2 -> {
                     int i = random.nextInt(2);
-                    h.setBlock(ends[i], Blocks.AIR);
                     spouts.get(i).run();
                 }
                 case 3 -> MooringTests.reload(h, net.heart);

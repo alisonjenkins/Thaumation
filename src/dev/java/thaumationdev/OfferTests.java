@@ -188,7 +188,7 @@ public final class OfferTests {
                     if (after % 8 == 1) {
                         n.packAndPlace();
                     } else {
-                        h.setBlock(spout, Blocks.AIR);
+                        n.breakSpout(spout);
                     }
                 });
             });
