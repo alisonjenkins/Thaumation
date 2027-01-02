@@ -26,6 +26,7 @@ final class Introducing {
     static void desk(ServerPlayer player, BlockPos pos, int number) {
         EddyHeartBlockEntity storm = Wand.offered(player, pos);
         if (storm != null && !Permission.mayOpen(player, pos)) {
+            Wand.letGo(player);
             say(player, "forbidden");
         } else if (storm != null) {
             introduce(player, pos, number, storm);
@@ -52,13 +53,13 @@ final class Introducing {
     }
 
     private static void introduce(ServerPlayer player, BlockPos pos, int number, EddyHeartBlockEntity storm) {
+        Wand.letGo(player);
         if (!Lore.STREAMS.knownTo(player)) {
             say(player, "unlearned");
             return;
         }
         Introductions.of(player.server).put(number, new Introduction(player.getUUID(),
                 GlobalPos.of(player.level().dimension(), storm.getBlockPos().immutable()), storm.identity(), Introduction.loreOf(player)));
-        Wand.letGo(player);
         say(player, "introduced");
         player.level().playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1, 0.8F);
     }
