@@ -57,6 +57,8 @@ shot typed
 close
 sleep 1
 shot turned
+# Out of the way, so as to pick nothing up.
+look 4 -58 18 150 30
 leave
 world lunar
 sleep 4

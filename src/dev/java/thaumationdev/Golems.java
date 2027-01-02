@@ -56,11 +56,13 @@ final class Golems {
                 id < 0 ? "" : Minds.said(level.getServer(), id).replace("\n", "; "));
     }
 
-    /** How many golems there are, what lies about, and whether the top of the block at x y z has a seal. */
+    /** What golems, players and the ground hold, and whether the top of the block at x y z has a seal. */
     static void ground(ServerLevel level, BlockPos pos) {
         AABB around = new AABB(pos).inflate(64);
-        LogUtils.getLogger().info("SCRIPT {} golems, on the ground {}, seal {}",
-                level.getEntitiesOfClass(Mob.class, around, m -> m instanceof IGolemAPI).size(),
+        LogUtils.getLogger().info("SCRIPT golems hold {}, players {}, on the ground {}, seal {}",
+                level.getEntitiesOfClass(Mob.class, around, m -> m instanceof IGolemAPI).stream()
+                        .map(m -> ((IGolemAPI) m).hands().contents()).toList(),
+                level.players().stream().map(p -> p.getInventory().items.stream().filter(s -> !s.isEmpty()).toList()).toList(),
                 level.getEntitiesOfClass(ItemEntity.class, around).stream().map(ItemEntity::getItem).toList(),
                 GolemHelper.getSealEntity(level, new SealPos(pos, Direction.UP)));
     }
