@@ -24,6 +24,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -190,6 +191,8 @@ final class Hands {
                     ? storm.limits().kinds() + " " + storm.limits().items() : "no storm";
             // x y z block
             case "block" -> BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos(a, 1)).getBlock()).toString();
+            // x y z item count, in a container
+            case "items" -> String.valueOf(((Container) level.getBlockEntity(pos(a, 1))).countItem(BuiltInRegistries.ITEM.get(ResourceLocation.parse(a[4]))));
             // item count
             case "has" -> String.valueOf(player.getInventory().countItem(BuiltInRegistries.ITEM.get(ResourceLocation.parse(a[1]))));
             // x y z count: how much the storm there is having made

@@ -1,0 +1,84 @@
+# The Oven as a player builds, wakes and uses it, by day and by night. For looking at, and it fails if it does not bake.
+world oven new
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd gamerule sendCommandFeedback false
+cmd time set 3000
+cmd gamemode creative @a
+cmd thaumaturge research @a grant thaumaturge:unlock_artifice
+cmd thaumaturge research @a grant thaumaturge:infernal_furnace
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:base_thaumation
+cmd fill -12 -61 -12 12 -61 12 smooth_stone
+cmd fill -1 -60 -1 1 -60 1 stone_bricks
+cmd fill -1 -59 -1 1 -58 1 bricks
+cmd setblock 0 -58 0 brick_wall
+cmd setblock 0 -59 0 campfire
+cmd setblock 0 -59 -1 stone_brick_slab
+entry thaumation:oven
+sleep 1
+shot 1-page-before
+close
+cmd thaumaturge research @a grant thaumation:oven
+sleep 1
+entry thaumation:oven
+sleep 1
+shot 2-page-1
+key 262
+shot 3-page-2
+key 262
+shot 4-page-3
+key 262
+shot 5-page-4
+close
+look 2.5 -60 -4.5 facing 0.5 -58.5 0.5
+sleep 2
+shot 6-built
+cmd item replace entity @a weapon.mainhand with thaumaturge:salis_mundus 3
+sleep 1
+use 0 -60 -1
+sleep 1
+shot 7-waking
+sleep 3
+expect block 0 -59 0 thaumation:oven
+shot 8-cold
+cmd item replace entity @a weapon.mainhand with cake
+sleep 1
+use 0 -60 -1
+sleep 3
+shot 9-dish
+cmd setblock 0 -60 -2 chest[facing=north]
+cmd item replace entity @a armor.head with thaumaturge:goggles_revealing
+sleep 1
+look 2 -60 -3.5 facing 0.5 -58.5 -0.5
+sleep 2
+shot 10-goggles
+cmd item replace entity @a armor.head with air
+cmd setblock 0 -57 0 hopper
+cmd data merge block 0 -57 0 {Items:[{Slot:0b,id:"minecraft:milk_bucket",count:1},{Slot:1b,id:"minecraft:milk_bucket",count:1},{Slot:2b,id:"minecraft:milk_bucket",count:1},{Slot:3b,id:"minecraft:sugar",count:2},{Slot:4b,id:"minecraft:egg",count:1}]}
+sleep 6
+cmd data merge block 0 -57 0 {Items:[{Slot:0b,id:"minecraft:wheat",count:3}]}
+sleep 1.8
+cmd setblock 0 -57 0 air
+look 2.5 -60 -4.5 facing 0.5 -58.5 0.5
+sleep 1.5
+shot 11-baking
+look 0.5 -59.9 -3.2 facing 0.5 -58.7 0.5
+sleep 0.5
+shot 12-mouth
+look 1.8 -56.5 -1.5 facing 0.5 -57.5 0.5
+sleep 5
+shot 13-chimney
+expect items 0 -60 -2 minecraft:cake 1
+expect items 0 -60 -2 minecraft:bucket 3
+cmd time set 18000
+cmd setblock 6 -60 0 chest
+look 2.5 -60 -4.5 facing 0.5 -58.5 0.5
+sleep 2
+shot 14-night
+cmd clear @a
+cmd give @a thaumation:oven
+key 69
+sleep 1
+shot 15-icon
+close

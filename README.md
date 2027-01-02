@@ -28,6 +28,9 @@ warded jars, and finished the entry that leads to it. In 0.7 it holds these thin
   screen shows them and the storm fetches them when asked. A Make Spout learns what an Engine makes, or is shown what
   another device makes. Then you can ask the storm for a thing that it does not have: it shows the whole plan, and
   begins once you agree.
+- **The Oven**: three blocks each way, built around a campfire and woken with Salis Mundus. Set a dish on its sill,
+  such as a cake or bread, and drop the ingredients down the chimney. It bakes more of the same into the chest in front.
+  It needs no fuel. A Make Spout on the chimney learns the dish, so a Gyre can have it baked.
 - **The Calling**: wakes a sleeping storm. Touch it with a wand, near two filled Moorings and jars of Ordo, Vacuos and
   Motus. Then answer each Mooring that the storm pulls at. Two slips are forgiven. The client config has
   `reduced_effects` for less wind and fewer runes.
@@ -138,6 +141,7 @@ The jar is in `result/`. The build also runs the unit tests.
 | `dev/scripts/sort-buttons.txt` | Only with Inventory Profiles Next: its sorting buttons stay by the player's own items |
 | `dev/script.sh dev/scripts/lunar.txt` | A Lunar Mind golem lays bricks by a program beside an ordinary golem, and survives a reload. `lunar-path.txt` plays the whole way there, from the book to a golem that is carried elsewhere. `lunar-bench.txt` and `lunar-bench-work.txt` measure what such golems cost, `lunar-claims.txt` needs FTB Chunks and shows that they keep out of claimed land, `lunar-plain.txt` is for a game without CC: Tweaked |
 | `dev/script.sh dev/scripts/making.txt` | A Gyre with Runed Moorings makes cakes in three steps. `making-pages.txt` shows the book, `making-bench.txt` the cost |
+| `dev/script.sh dev/scripts/oven.txt` | An Oven is built, woken and given a cake to bake, with its pages in the book. For looking at |
 | `dev/script.sh dev/scripts/far-land.txt` | Counts the land that wakes while nobody is near streams that lead out of it. It should be none |
 | `dev/upgrade.sh` | Plays worlds with 0.1 to 0.6, opens them with this version, and compares every item, count and entry. The storm in each then becomes a Gyre. The Gyre from 0.6 also gets its Brass Moorings swapped for Runed ones |
 
