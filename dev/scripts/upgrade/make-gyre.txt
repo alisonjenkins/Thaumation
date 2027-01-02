@@ -13,6 +13,8 @@ cmd setblock -24 -60 0 thaumation:eddy_heart
 mooring 4 -60 0
 mooring -4 -60 0
 mooring 28 -60 0
+# The storm counts its Moorings on its next ticks.
+sleep 2
 store 0 -60 0 minecraft:gold_ingot 9000
 store 0 -60 0 minecraft:emerald 77
 store 24 -60 0 minecraft:diamond 640

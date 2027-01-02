@@ -70,7 +70,7 @@ for release in $(wanted $streams $chain $gyre); do
   upgrade "${release%:*}" "${release#*:}" -streams
   compare "${release%:*}" -streams KEPT 'gold_ingot|emerald|bread|netherite_ingot|thaumation:(spout|stream_ring|essentia_engine)|thaumaturge:(fabrico|perditio|aqua|instrumentum)' 14
 done
-for release in $gyre; do
+for release in $(wanted $gyre); do
   upgrade "${release%:*}" "${release#*:}" -gyre
   compare "${release%:*}" -gyre KEPT 'gold_ingot|emerald|diamond|bread|netherite_ingot|redstone|"gyre"|brass_mooring' 10
   part SWAPPED "${release%:*}-gyre-new" | grep -q 'n: 9000L\|n: 8[0-9]*L' || { echo "${release%:*}-gyre: the storm lost what it had when its Mooring was swapped"; failed=1; }
