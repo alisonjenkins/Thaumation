@@ -44,7 +44,8 @@ final class SavedJobs {
             ACCOUNT.listOf().fieldOf("inputs").forGetter(SavedTask::inputs),
             ACCOUNT.fieldOf("owed").forGetter(SavedTask::owed),
             ACCOUNT.fieldOf("travelling").forGetter(SavedTask::travelling),
-            ACCOUNT.fieldOf("due").forGetter(SavedTask::due)).apply(i, SavedTask::new));
+            ACCOUNT.fieldOf("due").forGetter(SavedTask::due),
+            Codec.BOOL.fieldOf("asked_back").forGetter(SavedTask::askedBack)).apply(i, SavedTask::new));
     private static final Codec<Saved<ItemKey, BlockPos>> JOB = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.fieldOf("id").forGetter(Saved::id),
             Codec.INT.fieldOf("errand").forGetter(Saved::errand),

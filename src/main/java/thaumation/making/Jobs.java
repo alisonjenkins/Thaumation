@@ -112,6 +112,19 @@ public final class Jobs<K, M> {
         revision++;
     }
 
+    /** True once, when the maker shall give back what a step that was called off has brought there. */
+    public boolean askBack(Task<K, M> task) {
+        boolean first = !task.askedBack;
+        task.askedBack = true;
+        revision += first ? 1 : 0;
+        return first;
+    }
+
+    /** Nobody can tell what goes on there just now, so that does not count as silence. */
+    public void outOfSight(Task<K, M> task, long now) {
+        task.lastNews = now;
+    }
+
     /** For when the storm itself has been emptied. */
     public void forget() {
         jobs.clear();
@@ -401,13 +414,13 @@ public final class Jobs<K, M> {
     }
 
     public record SavedTask<K, M>(int errand, Craft<K, M> craft, long runs, long begun, List<Map<K, Long>> inputs,
-            Map<K, Long> owed, Map<K, Long> travelling, Map<K, Long> due) {
+            Map<K, Long> owed, Map<K, Long> travelling, Map<K, Long> due, boolean askedBack) {
     }
 
     public List<Saved<K, M>> save() {
         return jobs.stream().map(job -> new Saved<>(job.id, job.errand, job.wanted, job.amount, job.owner, job.keeper, job.made, job.ending,
                 job.pot, job.fetching, job.tasks.stream().map(task -> new SavedTask<>(task.errand, task.craft, task.runs, task.begun,
-                        task.inputs, task.owed, task.travelling, task.due)).toList())).toList();
+                        task.inputs, task.owed, task.travelling, task.due, task.askedBack)).toList())).toList();
     }
 
     /**

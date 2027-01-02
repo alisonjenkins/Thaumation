@@ -25,6 +25,8 @@ public final class Job<K, M> {
         final Map<K, Long> due = new LinkedHashMap<>();
         long lastNews;
         long retryAt;
+        /** Whether the maker has been asked for the ingredients back, once it is called off. */
+        boolean askedBack;
         /** Once it is called off: ingredients that came back. */
         final Map<K, Long> recalled = new LinkedHashMap<>();
         private long recalledRuns;

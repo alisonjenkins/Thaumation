@@ -169,10 +169,6 @@ public final class Making {
         jobs.cancel(job, streams.clock());
         for (Task<ItemKey, BlockPos> task : tasks) {
             streams.traffic().callBack(task.errand(), streams.clock());
-            SpoutBlockEntity spout = streams.spout(level, task.craft().maker());
-            if (spout != null && task.begun() > 0) {
-                spout.work().recall(level, streams, task);
-            }
         }
         streams.wake();
         streams.heart().setChanged();
@@ -223,6 +219,11 @@ public final class Making {
             return;
         }
         int before = jobs.revision();
+        for (Job<ItemKey, BlockPos> job : List.copyOf(jobs.all())) {
+            if (job.ending()) {
+                job.tasks().stream().filter(task -> !level.isLoaded(task.craft().maker())).forEach(task -> jobs.outOfSight(task, streams.clock()));
+            }
+        }
         for (Job<ItemKey, BlockPos> job : jobs.all()) {
             jobs.supply(job);
             for (Map.Entry<ItemKey, Long> lack : List.copyOf(job.lacks().entrySet())) {

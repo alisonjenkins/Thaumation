@@ -236,6 +236,7 @@ final class SpoutWork {
         Wait wait = crafts.isEmpty() ? Wait.UNTAUGHT : Wait.NOTHING;
         List<Task<ItemKey, BlockPos>> begun = making.begunAt(spout.getBlockPos());
         if (!begun.isEmpty()) {
+            begun.stream().filter(task -> making.jobOf(task).ending() && making.jobs().askBack(task)).forEach(task -> recall(streams, target, way, task));
             Wait full = collect(level, streams, target, way, begun);
             wait = full != Wait.NOTHING ? full : begun.stream().anyMatch(making::silent) ? Wait.SILENT : wait;
         }
@@ -316,12 +317,7 @@ final class SpoutWork {
     }
 
     /** Gets back what a step that was called off has brought here, as far as the target lets go of it. */
-    void recall(ServerLevel level, Streams streams, Task<ItemKey, BlockPos> task) {
-        Web.Way<BlockPos> way = streams.web().way(spout.getBlockPos());
-        Target target = spout.target();
-        if (way == null || target == null || !spout.mayOpen(level, target, streams.clock())) {
-            return;
-        }
+    private void recall(Streams streams, Target target, Web.Way<BlockPos> way, Task<ItemKey, BlockPos> task) {
         for (Need<ItemKey> need : task.craft().needs()) {
             long within = task.within(need);
             for (ItemKey key : need.options()) {
