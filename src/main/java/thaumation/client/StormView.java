@@ -130,8 +130,9 @@ final class StormView {
             plan(gpu.arena());
         }
         if (drawn.quads() > 0) {
-            light(storm.getLevel());
-            run(gpu);
+            Mood mood = Mood.of(storm);
+            light(storm.getLevel(), mood.light());
+            run(gpu, mood);
         }
         float partialTick = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false);
         streams.update(gpu, Storms.streams(storm), pos, storm.getLevel(), now(), partialTick, camera, captureUntil);
@@ -284,25 +285,27 @@ final class StormView {
     }
 
     /** Light is read along the core, so a tall storm is not lit all over by the light at its foot. */
-    private void light(Level level) {
+    private void light(Level level, float share) {
         int last = 0;
         for (int i = 0; i < LIGHTS; i++) {
             BlockPos at = pos.above(1 + i * LIGHT_STEP);
             if (i == 0 || !level.getBlockState(at).isSolidRender(level, at)) {
                 last = LevelRenderer.getLightColor(level, at);
             }
-            lights[i * 2] = last & 0xFFFF;
-            lights[i * 2 + 1] = last >>> 16;
+            lights[i * 2] = (last & 0xFFFF) * share;
+            lights[i * 2 + 1] = (last >>> 16) * share;
         }
     }
 
-    private void run(Gpu gpu) {
+    private void run(Gpu gpu, Mood mood) {
         GlStateManager._activeTexture(GL33C.GL_TEXTURE0);
         GL33C.glEnable(GL33C.GL_RASTERIZER_DISCARD);
 
         Program mover = gpu.mover();
         mover.use();
         mover.set("t", now());
+        mover.set("turned", (float) mood.turned());
+        mover.set("deep", mood.deep());
         mover.set("grow", grow);
         mover.set("tall", tall);
         mover.set("roof", OPEN);

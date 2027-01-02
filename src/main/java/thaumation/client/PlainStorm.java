@@ -21,9 +21,10 @@ final class PlainStorm {
     private PlainStorm() {
     }
 
-    static void draw(EddyHeartBlockEntity storm, double time, PoseStack pose, MultiBufferSource buffers) {
+    static void draw(EddyHeartBlockEntity storm, Mood mood, PoseStack pose, MultiBufferSource buffers) {
         Minecraft game = Minecraft.getInstance();
         int light = LevelRenderer.getLightColor(storm.getLevel(), storm.getBlockPos().above());
+        double time = mood.turned();
         int drawn = 0;
         for (Map.Entry<Integer, ItemStack> kind : storm.shown().entrySet()) {
             if (drawn++ == MOST) {
@@ -31,8 +32,8 @@ final class PlainStorm {
             }
             RandomSource random = RandomSource.create(kind.getKey() * 7919L);
             double h = .5 - .5 * Math.cos(Math.TAU * (random.nextDouble() + time * (.022 + .02 * random.nextDouble())));
-            double angle = Math.TAU * random.nextDouble() - time * .42 + h * 4.4;
-            double radius = .8 + (.35 * h + h * h) * (1.5 + random.nextDouble());
+            double angle = Math.TAU * random.nextDouble() - time * .42 + h * (4.4 + 2.2 * mood.deep());
+            double radius = (.8 + (.35 * h + h * h) * (1.5 + random.nextDouble())) * (1 - mood.deep() * .3 * (1 - h * h));
             pose.pushPose();
             pose.translate(.5 + Math.cos(angle) * radius, 1.1 + h * HEIGHT, .5 + Math.sin(angle) * radius);
             pose.mulPose(Axis.YP.rotation((float) ((time * (.5 + random.nextDouble()) + kind.getKey()) % Math.TAU)));

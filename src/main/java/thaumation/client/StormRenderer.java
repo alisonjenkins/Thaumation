@@ -28,7 +28,7 @@ final class StormRenderer implements BlockEntityRenderer<EddyHeartBlockEntity> {
         }
         draw(Storms.updated(storm), pose.last().pose(), Vec3.atLowerCornerOf(storm.getBlockPos()), false);
         if (Storms.plain()) {
-            PlainStorm.draw(storm, Storms.clock(), pose, buffers);
+            PlainStorm.draw(storm, Mood.of(storm), pose, buffers);
             PlainStreams.draw(storm, (float) (Storms.clock() % 4096), partialTick, pose, buffers);
         }
     }
