@@ -27,6 +27,7 @@ final class Clockwork {
     private static final float DIAL_HEIGHT = 2.6F;
     private static final float FACE = 0.95F;
     private static final float FACE_DEPTH = -1.36F;
+    private static final int PACK_SHINE = 6;
     private static final int BRASS = 0xEBB04E;
     private static final int OLD_BRASS = 0xA97C43;
     private static final int STEEL = 0x8F9AA0;
@@ -85,22 +86,27 @@ final class Clockwork {
         BIG.draw(place, metal, light);
         place.set(foot).translate(0.95F, 2, 0.1F).rotateZ(-angle * TEETH / SMALL_TEETH);
         SMALL.draw(place, metal, light);
-        moon(foot, buffers.getBuffer(MOON));
+        moon(foot, buffers.getBuffer(MOON), shine(light));
     }
 
-    /** It shines by itself, so that the phase can be read at night. */
-    private static void moon(Matrix4f foot, VertexConsumer out) {
+    /** The moon shines by itself, so that it can be read at night. Under Noble full light is a lamp, and the phase a blur. */
+    private static int shine(int light) {
+        return ShaderPack.inUse() ? LightTexture.pack(Math.max(LightTexture.block(light), PACK_SHINE), LightTexture.sky(light))
+                : LightTexture.FULL_BRIGHT;
+    }
+
+    private static void moon(Matrix4f foot, VertexConsumer out, int light) {
         int phase = Minecraft.getInstance().level == null ? 0 : Minecraft.getInstance().level.getMoonPhase();
         float u = phase % 4 * 0.25F;
         float v = phase / 4 * 0.25F;
-        corner(foot, out, FACE, DIAL_HEIGHT - FACE, u, v + 0.25F);
-        corner(foot, out, -FACE, DIAL_HEIGHT - FACE, u + 0.25F, v + 0.25F);
-        corner(foot, out, -FACE, DIAL_HEIGHT + FACE, u + 0.25F, v);
-        corner(foot, out, FACE, DIAL_HEIGHT + FACE, u, v);
+        corner(foot, out, FACE, DIAL_HEIGHT - FACE, u, v + 0.25F, light);
+        corner(foot, out, -FACE, DIAL_HEIGHT - FACE, u + 0.25F, v + 0.25F, light);
+        corner(foot, out, -FACE, DIAL_HEIGHT + FACE, u + 0.25F, v, light);
+        corner(foot, out, FACE, DIAL_HEIGHT + FACE, u, v, light);
     }
 
-    private static void corner(Matrix4f foot, VertexConsumer out, float x, float y, float u, float v) {
+    private static void corner(Matrix4f foot, VertexConsumer out, float x, float y, float u, float v, int light) {
         out.addVertex(foot, x, y, FACE_DEPTH).setColor(-1).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(LightTexture.FULL_BRIGHT).setNormal(0, 1, 0);
+                .setLight(light).setNormal(0, 1, 0);
     }
 }

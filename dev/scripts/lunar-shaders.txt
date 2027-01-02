@@ -1,0 +1,44 @@
+# What a Lunar Mind looks like with Noble, by day and by night. Needs Iris and noble.zip.
+# The dial must be readable at night, and must not be a lamp. The pictures are for looking at.
+world lunar-shaders new
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd weather clear
+cmd time set 3000
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+cmd fill -20 -60 -6 20 -56 -6 minecraft:stone_bricks
+cmd gamemode spectator @a
+hud false
+cmd summon thaumaturge:golem -3.5 -60 0.5 {v:1b,NoAI:1b,props:{material:"thaumaturge:iron",head:"thaumaturge:basic",arms:"thaumaturge:basic",legs:"thaumaturge:walker",addon:"thaumaturge:none"}}
+cmd summon thaumaturge:golem -2 -60 0.5 {v:1b,NoAI:1b,props:{material:"thaumaturge:iron",head:"thaumation:lunar",arms:"thaumaturge:basic",legs:"thaumaturge:walker",addon:"thaumaturge:none"}}
+cmd summon thaumaturge:golem -0.5 -60 0.5 {v:1b,NoAI:1b,props:{material:"thaumaturge:brass",head:"thaumation:lunar",arms:"thaumaturge:breakers",legs:"thaumaturge:walker",addon:"thaumaturge:hauler"}}
+cmd summon thaumaturge:golem 1 -60 0.5 {v:1b,NoAI:1b,props:{material:"thaumaturge:thaumium",head:"thaumation:lunar",arms:"thaumaturge:claws",legs:"thaumaturge:climber",addon:"thaumaturge:fighter"}}
+cmd summon thaumaturge:golem 2.5 -60 0.5 {v:1b,NoAI:1b,props:{material:"thaumaturge:thaumium",head:"thaumaturge:smart_armored",arms:"thaumaturge:claws",legs:"thaumaturge:climber",addon:"thaumaturge:fighter"}}
+cmd summon thaumaturge:golem 4 -60 0.5 {v:1b,NoAI:1b,props:{material:"thaumaturge:wood",head:"thaumation:lunar",arms:"thaumaturge:fine",legs:"thaumaturge:flyer",addon:"thaumaturge:none"}}
+cmd setblock -3 -60 -3 minecraft:polished_andesite
+cmd setblock -3 -59 -3 thaumation:lunar_mind[facing=south]
+cmd setblock -1 -60 -3 minecraft:polished_andesite
+cmd setblock -1 -59 -3 thaumation:lunar_mind[facing=east]
+cmd setblock 1 -60 -3 minecraft:polished_andesite
+cmd setblock 1 -59 -3 computercraft:computer_advanced[facing=south]
+cmd setblock 3 -60 -3 minecraft:polished_andesite
+cmd setblock 3 -59 -3 thaumation:lunar_mind[facing=north]
+sleep 2
+shaders noble.zip
+look -1.25 -60.9 2 180 12
+sleep 6
+shot day
+look -2 -60.75 1.5 180 14
+sleep 2
+shot face
+look -2.5 -60.05 -1.3 180 12
+sleep 2
+shot desk
+# Noble needs a while to get used to the dark.
+cmd time set 18000
+sleep 12
+shot desk-night
+look -1.25 -60.9 2 180 12
+sleep 3
+shot night
+shaders off
