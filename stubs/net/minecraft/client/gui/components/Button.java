@@ -8,6 +8,7 @@ public class Button extends net.minecraft.client.gui.components.AbstractButton {
     public static class Builder {
         public net.minecraft.client.gui.components.Button build() { throw new AssertionError(); }
         public net.minecraft.client.gui.components.Button.Builder bounds(int a0, int a1, int a2, int a3) { throw new AssertionError(); }
+        public net.minecraft.client.gui.components.Button.Builder tooltip(net.minecraft.client.gui.components.Tooltip a0) { throw new AssertionError(); }
     }
     public interface CreateNarration {
     }
