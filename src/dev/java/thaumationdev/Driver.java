@@ -54,6 +54,7 @@ import org.slf4j.LoggerFactory;
 import thaumation.ClientConfig;
 import thaumation.Thaumation;
 import thaumation.block.EddyHeartBlockEntity;
+import thaumation.storage.StormState;
 
 /**
  * Plays a script of steps in the real game, one per line, then quits. Started with
@@ -224,9 +225,9 @@ public final class Driver {
             case "call" -> onServer(level -> Callings.begin(level, Hands.pos(a, 0)));
             // pulls x y z: waits until the storm pulls at a Mooring
             case "pulls" -> awaitPull(Hands.pos(a, 0));
-            // answer x y z times: touches each Mooring a second after the storm pulls at it
+            // answer x y z [times]: touches each Mooring a second after the storm pulls at it, or all of them until it listens
             case "answer" -> {
-                for (int i = 0; i < Integer.parseInt(a[3]); i++) {
+                for (int i = 0; a.length > 3 ? i < Integer.parseInt(a[3]) : !listening(Hands.pos(a, 0)); i++) {
                     answer(Hands.pos(a, 0));
                 }
             }
@@ -432,6 +433,20 @@ public final class Driver {
             }
         });
         return seen;
+    }
+
+    /** Waits until the storm pulls again or listens, so that the last answer is not followed by a wait for nothing. */
+    private boolean listening(BlockPos heart) throws Exception {
+        boolean[] seen = {false, false};
+        for (int i = 0; i < 300 && !seen[0] && !seen[1]; i++) {
+            Thread.sleep(100);
+            onServer(level -> {
+                EddyHeartBlockEntity storm = (EddyHeartBlockEntity) level.getBlockEntity(heart);
+                seen[0] = storm.state().phase() == StormState.Phase.WAITING;
+                seen[1] = !storm.pulled().isEmpty();
+            });
+        }
+        return seen[0];
     }
 
     private void awaitPull(BlockPos heart) throws Exception {

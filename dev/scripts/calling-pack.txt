@@ -1,4 +1,4 @@
-# A Calling in a full pack, from the first pull to the first item, plain and with both shader packs. Needs Iris.
+# A Calling in a full pack, from the first pull to the first item, plain and with Complementary. Needs Iris.
 include calling-hall.txt
 cmd setblock 9 -57 11 minecraft:barrier
 cmd setblock 4 -60 4 minecraft:barrier
@@ -20,7 +20,7 @@ sleep 1
 pulls 0 -60 0
 sleep 1.5
 shot 3-complementary-night
-answer 0 -60 0 7
+answer 0 -60 0
 sleep 3
 shot 4-listening
 cmd clear @a
@@ -38,4 +38,4 @@ shot 6-gyre
 shaders off
 sleep 2
 shot 7-gyre-plain
-expect storm 0 -60 0 121
+expect storm 0 -60 0 121 121
