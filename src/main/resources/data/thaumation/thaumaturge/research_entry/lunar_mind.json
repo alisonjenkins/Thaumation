@@ -1,0 +1,53 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "thaumation:minds_awake"
+    }
+  ],
+  "category": "thaumation:thaumation",
+  "name": "research.thaumation.lunar_mind.title",
+  "parents": [
+    "thaumation:moons_tongue",
+    "thaumation:essentia_engine"
+  ],
+  "column": 0,
+  "row": -2,
+  "icons": [
+    "thaumation:lunar_mind"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumation.lunar_mind.stage_0",
+      "required_knowledge": [
+        {
+          "type": "observation",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        },
+        {
+          "type": "theory",
+          "category": "thaumation:thaumation",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumation.lunar_mind.stage_1"
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 3
+    }
+  ],
+  "complexity": 2
+}

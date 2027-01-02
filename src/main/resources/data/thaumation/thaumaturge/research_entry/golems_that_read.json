@@ -7,11 +7,11 @@
   "category": "thaumation:thaumation",
   "name": "research.thaumation.golems_that_read.title",
   "parents": [
-    "thaumation:moons_tongue",
+    "thaumation:lunar_mind",
     "thaumaturge:mind_clockwork"
   ],
-  "column": -4,
-  "row": 0,
+  "column": 0,
+  "row": -4,
   "icons": [
     "thaumation:textures/golem/head_lunar.png"
   ],

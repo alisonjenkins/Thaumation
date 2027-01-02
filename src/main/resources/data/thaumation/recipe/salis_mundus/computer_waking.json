@@ -1,0 +1,11 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "thaumation:minds_awake"
+    }
+  ],
+  "type": "thaumation:computer_waking",
+  "research": {
+    "entry": "thaumation:lunar_mind"
+  }
+}

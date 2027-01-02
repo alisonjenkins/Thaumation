@@ -43,7 +43,8 @@ public final class Lunar {
             LunarMind mind = computer.getComponent(LunarMind.COMPONENT);
             return mind == null ? null : new GolemApi(computer, mind);
         })));
-        TurtleRising.start(bus);
+        DeskMind.start(bus);
+        Dusting.start(bus);
         LunarHead.wake(Lunar::think);
         NeoForge.EVENT_BUS.addListener(Lunar::tick);
         NeoForge.EVENT_BUS.addListener(Lunar::leave);

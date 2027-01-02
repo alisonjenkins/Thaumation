@@ -114,16 +114,8 @@ public final class TurtleTests {
             ((Container) h.getBlockEntity(AT)).setItem(slot, stack);
         }
 
-        /** Crouches and uses dust on the turtle, and tells how much dust is left of two. */
         int dust() {
-            ItemStack dust = new ItemStack(item("thaumaturge:salis_mundus"), 2);
-            player.setItemInHand(InteractionHand.MAIN_HAND, dust);
-            player.setShiftKeyDown(true);
-            player.setPose(Pose.CROUCHING);
-            BlockPos pos = h.absolutePos(AT);
-            player.gameMode.useItemOn(player, h.getLevel(), dust, InteractionHand.MAIN_HAND,
-                    new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
-            return player.getMainHandItem().getCount();
+            return TurtleTests.dust(h, player, AT);
         }
 
         Mob golem() {
@@ -164,11 +156,25 @@ public final class TurtleTests {
         }
     }
 
-    private static Item item(String id) {
+    /** Crouches and uses dust on a block, and tells how much dust is left of two. */
+    static int dust(GameTestHelper h, FakePlayer player, BlockPos at) {
+        ItemStack dust = new ItemStack(item("thaumaturge:salis_mundus"), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, dust);
+        player.setShiftKeyDown(true);
+        player.setPose(Pose.CROUCHING);
+        BlockPos pos = h.absolutePos(at);
+        player.gameMode.useItemOn(player, h.getLevel(), dust, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        player.setShiftKeyDown(false);
+        player.setPose(Pose.STANDING);
+        return player.getMainHandItem().getCount();
+    }
+
+    static Item item(String id) {
         return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
     }
 
-    private static Block block(String name) {
+    static Block block(String name) {
         return BuiltInRegistries.BLOCK.get(ResourceLocation.parse("computercraft:" + name));
     }
 
@@ -313,6 +319,21 @@ public final class TurtleTests {
         ResearchTests.done(h, player, moon);
         equal(h, 2, player.getInventory().countItem(item("thaumaturge:celestial_notes")));
 
+        h.assertTrue(!ResearchManager.unlock(player, RESEARCH), "golems read before a mind woke");
+        ResourceLocation mind = ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "lunar_mind");
+        h.assertTrue(!ResearchManager.unlock(player, mind), "a mind woke without the Essentia Engine");
+        ResourceLocation engine = ResourceLocation.fromNamespaceAndPath(Thaumation.ID, "essentia_engine");
+        PlayerResearchAccess.of(player).learn(engine);
+        ResearchManager.complete(player, engine);
+        h.assertTrue(ResearchManager.unlock(player, mind), "could not start " + mind);
+        ResearchTests.stuck(h, player, mind);
+        PlayerResearchAccess.of(player).learn(ResearchNoteData.learnKey(mind, 0));
+        for (var aspect : List.of(TTAspects.COGNITIO, TTAspects.PERMUTATIO, TTAspects.AURAM)) {
+            ResearchTests.discover(h, player, aspect);
+        }
+        ResearchTests.advance(h, player, mind);
+        ResearchTests.done(h, player, mind);
+
         h.assertTrue(ResearchManager.unlock(player, RESEARCH), "could not start " + RESEARCH);
         PlayerResearchAccess.of(player).learn(ResearchNoteData.learnKey(RESEARCH, 0));
         ResearchTests.stuck(h, player, RESEARCH);
@@ -350,7 +371,7 @@ public final class TurtleTests {
         h.succeedWhen(() -> equal(h, "minecraft:chest inventory\nend\n", Minds.said(server, id)));
     }
 
-    private static <E extends Event> void during(Consumer<E> listener, Class<E> type, Runnable run) {
+    static <E extends Event> void during(Consumer<E> listener, Class<E> type, Runnable run) {
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, type, listener);
         try {
             run.run();
