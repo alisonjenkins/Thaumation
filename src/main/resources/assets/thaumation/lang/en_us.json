@@ -119,7 +119,7 @@
   "message.thaumation.stream.too_many": "The storm cannot hold on to another place",
   "message.thaumation.calling.unknown": "You do not know how to call a storm",
   "message.thaumation.calling.forbidden": "This storm does not answer to you",
-  "message.thaumation.calling.moorings": "The Calling needs %s Moorings that have drunk their fill. There are %s",
+  "message.thaumation.calling.moorings": "The Calling needs %1$s Moorings that have drunk their fill, and finds %2$s",
   "message.thaumation.calling.essentia": "There is not enough %s within reach of the Heart",
   "message.thaumation.calling.begun": "The storm stirs. Be ready at the Moorings",
   "message.thaumation.calling.under_way": "The storm is being called",
