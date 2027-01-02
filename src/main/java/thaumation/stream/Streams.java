@@ -148,7 +148,7 @@ public final class Streams {
 
     private Flow.Moving moving(Traffic.Journey<ItemKey, BlockPos> j) {
         Traits.Trait trait = traits(j.item());
-        return new Flow.Moving(j.id(), trait.look(), trait.colour(), j.way().path(), (float) j.at(clock), (float) j.speed(), j.home());
+        return new Flow.Moving(j.id(), trait.look(), trait.colour(), j.way().path(), (float) j.at(clock), (float) j.speed(), j.home(), j.target().equals(j.way().end()));
     }
 
     public long clock() {

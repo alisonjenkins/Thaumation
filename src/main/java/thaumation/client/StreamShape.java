@@ -164,8 +164,9 @@ final class StreamShape {
         Map<Ends, Line> next = new HashMap<>();
         List<Line> order = new ArrayList<>();
         Map<BlockPos, Vector3f> throughs = throughs(level, flow);
-        boolean moved = flow.stretches().size() != lines.size();
-        for (Flow.Stretch stretch : flow.stretches()) {
+        List<Flow.Stretch> stretches = flow.allStretches();
+        boolean moved = stretches.size() != lines.size();
+        for (Flow.Stretch stretch : stretches) {
             Ends ends = Ends.of(stretch.a(), stretch.b());
             Line line = byEnds.get(ends);
             StreamCurve curve = new StreamCurve(end(level, ends.a), drops(level, ends.a), leaving(throughs, ends.a, ends.b),

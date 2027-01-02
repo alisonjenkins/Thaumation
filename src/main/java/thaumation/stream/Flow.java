@@ -1,8 +1,10 @@
 package thaumation.stream;
 
 import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -19,10 +21,18 @@ public final class Flow {
     public record Stretch(BlockPos a, BlockPos b, boolean open) {
         static final StreamCodec<RegistryFriendlyByteBuf, Stretch> STREAM_CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, Stretch::a, BlockPos.STREAM_CODEC, Stretch::b, ByteBufCodecs.BOOL, Stretch::open, Stretch::new);
+
+        private boolean joinsTheSame(Stretch other) {
+            return a.equals(other.a) && b.equals(other.b) || a.equals(other.b) && b.equals(other.a);
+        }
     }
 
-    /** One thing on its way, as it was when it was last heard of. */
-    public record Moving(int id, ItemKey look, int colour, List<BlockPos> path, float at, float speed, boolean home) {
+    /**
+     * One thing on its way, as it was when it was last heard of.
+     *
+     * @param loose its way ends where no stream is joined, as at a golem
+     */
+    public record Moving(int id, ItemKey look, int colour, List<BlockPos> path, float at, float speed, boolean home, boolean loose) {
         static final StreamCodec<RegistryFriendlyByteBuf, Moving> STREAM_CODEC = StreamCodec.of((buffer, m) -> {
             buffer.writeVarInt(m.id);
             ItemStack.STREAM_CODEC.encode(buffer, m.look.toStack(1));
@@ -31,14 +41,17 @@ public final class Flow {
             buffer.writeFloat(m.at);
             buffer.writeFloat(m.speed);
             buffer.writeBoolean(m.home);
+            buffer.writeBoolean(m.loose);
         }, buffer -> new Moving(buffer.readVarInt(), ItemKey.of(ItemStack.STREAM_CODEC.decode(buffer)), buffer.readUnsignedMedium(),
-                PATH.decode(buffer), buffer.readFloat(), buffer.readFloat(), buffer.readBoolean()));
+                PATH.decode(buffer), buffer.readFloat(), buffer.readFloat(), buffer.readBoolean(), buffer.readBoolean()));
     }
 
     private static final StreamCodec<ByteBuf, List<BlockPos>> PATH = BlockPos.STREAM_CODEC.apply(ByteBufCodecs.list());
 
     private static final int REMEMBERED_TICKS = 40;
     private static final double JUST_LEFT = 1.5;
+    /** How long a loose ribbon stays when nothing is on it. */
+    private static final int LINGER_TICKS = 40;
 
     public static final class Seen {
         public final Moving moving;
@@ -66,6 +79,8 @@ public final class Flow {
     private final Map<Integer, Seen> moving = new HashMap<>();
     private final Map<BlockPos, Long> passed = new HashMap<>();
     private List<Stretch> stretches = List.of();
+    /** Ribbons to where no stream is joined, and when each was last of use. */
+    private final Map<Stretch, Long> loose = new LinkedHashMap<>();
     private boolean thirsty;
     private int revision;
     private long now;
@@ -80,6 +95,17 @@ public final class Flow {
             return over;
         });
         passed.values().removeIf(then -> now - then > REMEMBERED_TICKS);
+        moving.values().forEach(this::keepLoose);
+        if (loose.values().removeIf(then -> now - then > LINGER_TICKS)) {
+            revision++;
+        }
+    }
+
+    private void keepLoose(Seen seen) {
+        List<BlockPos> path = seen.moving.path;
+        if (seen.moving.loose && loose.put(new Stretch(path.get(path.size() - 2), path.getLast(), true), now) == null) {
+            revision++;
+        }
     }
 
     public double now(float partialTick) {
@@ -94,6 +120,13 @@ public final class Flow {
 
     public List<Stretch> stretches() {
         return stretches;
+    }
+
+    /** Those too that only last as long as something travels on them. */
+    public List<Stretch> allStretches() {
+        List<Stretch> all = new ArrayList<>(stretches);
+        loose.keySet().stream().filter(stretch -> stretches.stream().noneMatch(stretch::joinsTheSame)).forEach(all::add);
+        return all;
     }
 
     /** Goes up whenever other places are joined. */
@@ -127,6 +160,7 @@ public final class Flow {
         for (Moving m : payload.moving()) {
             if (m.path.size() > 1) {
                 Seen seen = new Seen(m, now);
+                keepLoose(seen);
                 if (moving.put(m.id, seen) == null && m.home && m.at > seen.way.length() - JUST_LEFT) {
                     passed.put(m.path.getLast(), now);
                 }
