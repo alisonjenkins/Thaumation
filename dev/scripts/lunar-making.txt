@@ -1,0 +1,103 @@
+# A mind on a desk has a cake made and waits for it, asks for more than there is, and tells two Spouts what is welcome and
+# what to draw. Everything is done by typing. The pictures are for looking at.
+include making-hall.txt
+cmd gamemode survival @a
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:streams
+cmd thaumaturge research @a grant thaumation:spouts
+cmd setblock 3 -60 -6 minecraft:chest[facing=north]{Items:[{Slot:0b,id:"minecraft:apple",count:20},{Slot:1b,id:"minecraft:carrot",count:20}]}
+spout 3 -60 -5 north draw 0 minecraft:stick
+cmd setblock -3 -60 -6 minecraft:chest[facing=north]
+spout -3 -60 -5 north welcome 0 minecraft:stick
+link 0 -56 0 3 -60 -5
+link 0 -56 0 -3 -60 -5
+cmd setblock 2 -60 3 thaumation:lunar_mind[facing=south]
+look 0.5 -60 -2.5 180 20
+sleep 1
+cmd item replace entity @a weapon.mainhand with minecraft:name_tag[minecraft:custom_name='"Orchard"'] 1
+sleep 0.5
+use 3 -60 -5
+sleep 0.5
+expect has minecraft:name_tag 0
+cmd item replace entity @a weapon.mainhand with minecraft:name_tag[minecraft:custom_name='"Door"'] 1
+sleep 0.5
+use -3 -60 -5
+sleep 0.5
+expect has minecraft:name_tag 0
+cmd item replace entity @a weapon.mainhand with thaumaturge:wand
+look 1.5 -60 5 180 25
+sleep 1
+use 0 -60 0
+use 2 -60 3
+sleep 0.5
+cmd item replace entity @a weapon.mainhand with minecraft:air
+sleep 0.5
+use 2 -60 3
+sleep 2
+type lua
+key 257
+sleep 1
+type storm=require("thaumation.storm") spouts=require("thaumation.spouts")
+key 257
+sleep 0.5
+type storm.make("minecraft:cake", 1)
+key 257
+sleep 3
+shot 1-not-learned
+cmd thaumaturge research @a grant thaumation:greater_sigils
+sleep 1
+type job=storm.make("minecraft:cake", 2) print(job.status()) print(job.wait())
+key 257
+sleep 5
+shot 2-waiting
+close
+look 3.5 -59.5 3.5 facing 9.5 -59 5.5
+sleep 2
+shot 3-at-work
+await 120 jobs 0 -60 0 0
+look 1.5 -60 5 180 25
+sleep 1
+use 2 -60 3
+sleep 1
+shot 4-made
+type storm.count("minecraft:cake")
+key 257
+sleep 0.5
+type storm.make("minecraft:cake", 500)
+key 257
+sleep 3
+shot 5-too-many
+type spouts.find("Orchard").draw({name="apple"})
+key 257
+sleep 1
+type spouts.find("Door").welcome({name="apple"})
+key 257
+sleep 1
+type spouts.find("Door").draw({name="carrot"})
+key 257
+sleep 1
+type spouts.find("Orchard").status()
+key 257
+sleep 1
+shot 6-spouts-told
+close
+sleep 8
+look 0.5 -60 -2.5 facing 3.5 -59.5 -5
+sleep 1
+shot 7-orchard
+use 3 -60 -6
+sleep 1
+shot 8-apples-gone-carrots-left
+close
+use 3 -60 -5
+sleep 1
+shot 9-orchard-screen
+close
+use -3 -60 -5
+sleep 1
+shot a-door-screen
+close
+use -3 -60 -6
+sleep 1
+shot b-apples-at-the-door
+close

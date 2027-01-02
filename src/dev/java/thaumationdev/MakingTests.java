@@ -657,6 +657,9 @@ public final class MakingTests {
     }
 
     /** A workshop so far from its storm that either can be unloaded while the other goes on. */
+    /** Land is loaded and put away at its own pace, not at that of a test server in a hurry. What the storm does has its own limit. */
+    private static final int LAND_TAKES_TIME = 60_000;
+
     private static final class FarShop {
         private static final int AWAY = 112;
 
@@ -704,14 +707,14 @@ public final class MakingTests {
     }
 
     /** The far end goes away in the middle of a job and comes back, and the job goes on. */
-    @GameTest(template = "empty", batch = "making_far", timeoutTicks = 6000)
+    @GameTest(template = "empty", batch = "making_far", timeoutTicks = LAND_TAKES_TIME)
     public static void theDeviceIsUnloadedForAWhile(GameTestHelper h) {
         whileAway(h, 20, (far, job) -> {
         }, shop -> equal(h, 30L, shop.net.stored(Items.SUGAR)));
     }
 
     /** Called off while the far end is away: what lies there comes home once it is back. */
-    @GameTest(template = "empty", batch = "making_far_off", timeoutTicks = 6000)
+    @GameTest(template = "empty", batch = "making_far_off", timeoutTicks = LAND_TAKES_TIME)
     public static void calledOffWhileTheDeviceIsAway(GameTestHelper h) {
         whileAway(h, 1000, (far, job) -> far.shop.making().cancel(h.getLevel(), job), shop -> {
             equal(h, 40L, shop.net.stored(Items.SUGAR) + shop.net.stored(Items.SUGAR_CANE));

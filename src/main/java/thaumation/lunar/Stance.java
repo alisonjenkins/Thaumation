@@ -37,7 +37,8 @@ final class Stance {
     private Vec3 from = Vec3.ZERO;
     private Vec3 spot = Vec3.ZERO;
     private Direction facing = Direction.NORTH;
-    private int teeter;
+    private boolean teeters;
+    private final Patience teeter = new Patience(TEETER_TICKS);
     private double perch;
     private boolean taken;
 
@@ -61,7 +62,7 @@ final class Stance {
 
     void leave() {
         taken = false;
-        teeter = 0;
+        teeters = false;
     }
 
     /** Makes the middle of the block that it is in the place to stay. */
@@ -152,7 +153,7 @@ final class Stance {
         }
         if (left.lengthSqr() < THERE * THERE) {
             body.setPos(spot.x, flies() ? spot.y : body.getY(), spot.z);
-            teeter = 0;
+            teeters = false;
             stop();
             return true;
         }
@@ -186,15 +187,16 @@ final class Stance {
     private void push(Vec3 way, double most) {
         Vec3 now = way.length() > most ? way.normalize().scale(most) : way;
         double fall = body.getDeltaMovement().y;
-        if (teeter > 0) {
-            teeter--;
+        teeters = teeters && !teeter.runsOut();
+        if (teeters) {
             fall = perch - body.getY();
         }
         body.setDeltaMovement(now.x, flies() ? now.y : fall, now.z);
     }
 
     void teeter() {
-        teeter = TEETER_TICKS;
+        teeters = true;
+        teeter.renew();
         perch = body.getY();
     }
 }

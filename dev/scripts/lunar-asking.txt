@@ -1,0 +1,168 @@
+# What ten minds on desks that ask a full Gyre without a pause cost on each tick of the server, against none and against ten
+# that only sleep. "asked" says how many answers each has had so far. Everything is measured twice, after a warm-up.
+world lunar-asking new
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd weather clear
+cmd time set 3000
+cmd fill -14 -61 -14 14 -61 14 minecraft:smooth_stone
+cmd gamemode creative @a
+cmd setblock 0 -60 0 thaumation:eddy_heart
+jar 0 -61 0 thaumaturge:motus
+become 0 -60 0 gyre awake
+mooring 5 -60 0 runed
+mooring -5 -60 0 runed
+mooring 0 -60 -5 runed
+mooring 0 -60 7 runed
+mooring 5 -60 5 runed
+mooring -5 -60 5 runed
+mooring 5 -60 -5 runed
+mooring -5 -60 -5 runed
+cmd thaumation fill 0 -60 0 896
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd thaumaturge research @a grant thaumation:streams
+cmd thaumaturge research @a grant thaumation:spouts
+look 0.5 -59 2.5 0 50
+sleep 15
+ticks none-warm 5
+ticks none-1 10
+cmd item replace entity @a weapon.mainhand with thaumaturge:wand
+desk -2 -60 3 asker
+desk -1 -60 3 asker
+desk 0 -60 3 asker
+desk 1 -60 3 asker
+desk 2 -60 3 asker
+desk -2 -60 4 asker
+desk -1 -60 4 asker
+desk 0 -60 4 asker
+desk 1 -60 4 asker
+desk 2 -60 4 asker
+sleep 3
+use 0 -60 0
+sleep 0.3
+use -2 -60 3
+sleep 0.3
+use 0 -60 0
+sleep 0.3
+use -1 -60 3
+sleep 0.3
+use 0 -60 0
+sleep 0.3
+use 0 -60 3
+sleep 0.3
+use 0 -60 0
+sleep 0.3
+use 1 -60 3
+sleep 0.3
+use 0 -60 0
+sleep 0.3
+use 2 -60 3
+sleep 0.3
+use 0 -60 0
+sleep 0.3
+use -2 -60 4
+sleep 0.3
+use 0 -60 0
+sleep 0.3
+use -1 -60 4
+sleep 0.3
+use 0 -60 0
+sleep 0.3
+use 0 -60 4
+sleep 0.3
+use 0 -60 0
+sleep 0.3
+use 1 -60 4
+sleep 0.3
+use 0 -60 0
+sleep 0.3
+use 2 -60 4
+sleep 0.3
+shot desks
+mode both
+sleep 10
+mode sleep
+sleep 2
+asked sleep-1-before
+ticks ten-sleep-1 10
+asked sleep-1-after
+mode count
+sleep 2
+asked count-1-before
+ticks ten-count-1 10
+asked count-1-after
+mode find
+sleep 2
+asked find-1-before
+ticks ten-find-1 10
+asked find-1-after
+mode named
+sleep 2
+asked named-1-before
+ticks ten-named-1 10
+asked named-1-after
+mode aspect
+sleep 2
+asked aspect-1-before
+ticks ten-aspect-1 10
+asked aspect-1-after
+mode both
+sleep 2
+asked both-1-before
+ticks ten-both-1 10
+asked both-1-after
+mode crowd
+sleep 2
+asked crowd-1-before
+ticks ten-crowd-1 10
+asked crowd-1-after
+mode sleep
+sleep 2
+asked sleep-2-before
+ticks ten-sleep-2 10
+asked sleep-2-after
+mode count
+sleep 2
+asked count-2-before
+ticks ten-count-2 10
+asked count-2-after
+mode find
+sleep 2
+asked find-2-before
+ticks ten-find-2 10
+asked find-2-after
+mode named
+sleep 2
+asked named-2-before
+ticks ten-named-2 10
+asked named-2-after
+mode aspect
+sleep 2
+asked aspect-2-before
+ticks ten-aspect-2 10
+asked aspect-2-after
+mode both
+sleep 2
+asked both-2-before
+ticks ten-both-2 10
+asked both-2-after
+mode crowd
+sleep 2
+asked crowd-2-before
+ticks ten-crowd-2 10
+asked crowd-2-after
+mode sleep
+sleep 1
+cmd setblock -2 -60 3 minecraft:air
+cmd setblock -1 -60 3 minecraft:air
+cmd setblock 0 -60 3 minecraft:air
+cmd setblock 1 -60 3 minecraft:air
+cmd setblock 2 -60 3 minecraft:air
+cmd setblock -2 -60 4 minecraft:air
+cmd setblock -1 -60 4 minecraft:air
+cmd setblock 0 -60 4 minecraft:air
+cmd setblock 1 -60 4 minecraft:air
+cmd setblock 2 -60 4 minecraft:air
+sleep 3
+ticks none-2 10
