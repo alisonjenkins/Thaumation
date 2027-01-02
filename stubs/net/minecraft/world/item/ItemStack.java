@@ -6,6 +6,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public ItemStack(net.minecraft.world.level.ItemLike a0) { }
     public boolean hasFoil() { throw new AssertionError(); }
     public boolean isComponentsPatchEmpty() { throw new AssertionError(); }
+    public boolean isCorrectToolForDrops(net.minecraft.world.level.block.state.BlockState a0) { throw new AssertionError(); }
     public boolean isEmpty() { throw new AssertionError(); }
     public boolean isItemEnabled(net.minecraft.world.flag.FeatureFlagSet a0) { throw new AssertionError(); }
     public int getCount() { throw new AssertionError(); }
@@ -18,6 +19,7 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public net.minecraft.world.item.Item getItem() { throw new AssertionError(); }
     public net.minecraft.world.item.ItemStack copy() { throw new AssertionError(); }
     public net.minecraft.world.item.ItemStack copyWithCount(int a0) { throw new AssertionError(); }
+    public net.minecraft.world.item.ItemStack split(int a0) { throw new AssertionError(); }
     public static boolean isSameItemSameComponents(net.minecraft.world.item.ItemStack a0, net.minecraft.world.item.ItemStack a1) { throw new AssertionError(); }
     public static boolean matches(net.minecraft.world.item.ItemStack a0, net.minecraft.world.item.ItemStack a1) { throw new AssertionError(); }
     public static com.mojang.serialization.Codec<net.minecraft.world.item.ItemStack> SINGLE_ITEM_CODEC;
@@ -28,5 +30,6 @@ public final class ItemStack implements net.minecraft.core.component.DataCompone
     public void applyComponents(net.minecraft.core.component.DataComponentMap a0) { throw new AssertionError(); }
     public void applyComponents(net.minecraft.core.component.DataComponentPatch a0) { throw new AssertionError(); }
     public void consume(int a0, net.minecraft.world.entity.LivingEntity a1) { throw new AssertionError(); }
+    public void grow(int a0) { throw new AssertionError(); }
     public void shrink(int a0) { throw new AssertionError(); }
 }

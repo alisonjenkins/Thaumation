@@ -3,6 +3,7 @@ package net.minecraft.world.level;
 public abstract class Level extends net.neoforged.neoforge.attachment.AttachmentHolder implements net.minecraft.world.level.LevelAccessor, java.lang.AutoCloseable, net.neoforged.neoforge.common.extensions.ILevelExtension {
     public abstract net.minecraft.world.item.crafting.RecipeManager getRecipeManager();
     public abstract void sendBlockUpdated(net.minecraft.core.BlockPos a0, net.minecraft.world.level.block.state.BlockState a1, net.minecraft.world.level.block.state.BlockState a2, int a3);
+    public boolean isClientSide() { throw new AssertionError(); }
     public boolean isClientSide;
     public boolean isLoaded(net.minecraft.core.BlockPos a0) { throw new AssertionError(); }
     public boolean mayInteract(net.minecraft.world.entity.player.Player a0, net.minecraft.core.BlockPos a1) { throw new AssertionError(); }
