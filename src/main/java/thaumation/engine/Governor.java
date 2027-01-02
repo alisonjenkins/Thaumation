@@ -7,15 +7,19 @@ import net.minecraft.world.level.Level;
 import thaumation.Config;
 
 /** Rests the Engine in bad air. It starts again at a kinder level than it stopped at, so it never flickers. */
-final class Governor {
+public final class Governor {
     private Governor() {
+    }
+
+    /** Whether there is too much flux to go on, or to start again. */
+    public static boolean foul(Level level, BlockPos pos, boolean resting) {
+        return AuraHelper.getFluxSaturation(level, pos) >= (resting ? Config.ENGINE_FLUX_START : Config.ENGINE_FLUX_STOP).get();
     }
 
     /** Why the Engine should rest, or null. {@code needed} is the vis that the next piece of work takes. */
     @Nullable
     static EngineState rest(Level level, BlockPos pos, boolean resting, int needed) {
-        double flux = AuraHelper.getFluxSaturation(level, pos);
-        if (flux >= (resting ? Config.ENGINE_FLUX_START : Config.ENGINE_FLUX_STOP).get()) {
+        if (foul(level, pos, resting)) {
             return EngineState.FLUX;
         }
         float vis = AuraHelper.getVis(level, pos);
