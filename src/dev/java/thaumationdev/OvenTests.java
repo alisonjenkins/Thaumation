@@ -25,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -39,9 +41,9 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
-import thaumation.Config;
 import thaumation.Thaumation;
 import thaumation.block.OvenBlock;
+import thaumation.block.OvenPartBlock;
 import thaumation.oven.Cell;
 import thaumation.oven.OvenBlockEntity;
 import thaumation.oven.OvenState;
@@ -224,7 +226,7 @@ public final class OvenTests {
         dish(h, oven, Items.CAKE);
         h.killAllEntities();
         Vec3 at = Vec3.atCenterOf(h.absolutePos(FIRE.above(2)));
-        h.getLevel().explode(null, at.x, at.y, at.z, 4, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+        h.getLevel().explode(null, at.x, at.y, at.z, 4, Level.ExplosionInteraction.BLOCK);
         for (Block block : List.of(Blocks.BRICKS, Blocks.STONE_BRICKS, Blocks.BRICK_WALL, Blocks.STONE_BRICK_SLAB, Blocks.CAMPFIRE)) {
             int stand = 0;
             int laid = 0;
@@ -328,5 +330,259 @@ public final class OvenTests {
                     equal(h, 0, count(chimney, Items.WHEAT) + count(chimney, Items.EGG) + count(chimney, Items.SUGAR) + count(chimney, Items.MILK_BUCKET));
                     h.assertTrue(oven.dish().is(Items.CAKE), "it ate the dish");
                 }).thenSucceed();
+    }
+
+    /** Milk does not stack, so bread is what there can be much of. */
+    private static OvenBlockEntity bread(GameTestHelper h, int loaves) {
+        OvenBlockEntity oven = standing(h, FIRE);
+        dish(h, oven, Items.BREAD);
+        h.assertTrue(into(h, FIRE, new ItemStack(Items.WHEAT, 3 * loaves)).isEmpty(), "it takes no wheat");
+        return oven;
+    }
+
+    private static int wheat(GameTestHelper h) {
+        return count(chimney(h, FIRE), Items.WHEAT);
+    }
+
+    /** Room for the cake, and then for two buckets of three, is not room. */
+    @GameTest(template = "hall", timeoutTicks = 400, batch = "oven")
+    public static void aFullChestStopsIt(GameTestHelper h) {
+        EngineTests.calm(h, FIRE, 400);
+        IItemHandler chest = chest(h);
+        for (int i = 1; i < chest.getSlots(); i++) {
+            chest.insertItem(i, new ItemStack(Items.DIRT, 64), false);
+        }
+        OvenBlockEntity oven = standing(h, FIRE);
+        dish(h, oven, Items.CAKE);
+        cakes(h, 1);
+        h.startSequence().thenExecuteAfter(30, () -> {
+            state(h, oven, OvenState.FULL);
+            chest.extractItem(5, 64, false);
+        }).thenWaitUntil(() -> state(h, oven, OvenState.BAKING)).thenExecuteAfter(20, () -> chest.insertItem(5, new ItemStack(Items.DIRT, 64), false))
+                .thenWaitUntil(() -> state(h, oven, OvenState.FULL)).thenExecuteAfter(40, () -> {
+                    equal(h, 3, count(chimney(h, FIRE), Items.MILK_BUCKET));
+                    equal(h, 0, count(chest, Items.CAKE) + dropped(h, Items.CAKE) + dropped(h, Items.BUCKET));
+                    chest.extractItem(5, 64, false);
+                }).thenExecuteAfter(12, () -> {
+                    equal(h, 1, count(chest, Items.CAKE));
+                    equal(h, 3, count(chest, Items.BUCKET));
+                    equal(h, 0, count(chimney(h, FIRE), Items.MILK_BUCKET));
+                    equal(h, 26 * 64 - 64, count(chest, Items.DIRT));
+                }).thenSucceed();
+    }
+
+    @GameTest(template = "hall", timeoutTicks = 300, batch = "oven")
+    public static void aSignalLetsItFinishFirst(GameTestHelper h) {
+        EngineTests.calm(h, FIRE, 400);
+        IItemHandler chest = chest(h);
+        OvenBlockEntity oven = bread(h, 4);
+        BlockPos lever = FIRE.offset(2, -1, 1);
+        h.startSequence().thenWaitUntil(() -> state(h, oven, OvenState.BAKING)).thenExecuteAfter(20, () -> h.setBlock(lever, Blocks.REDSTONE_BLOCK))
+                .thenWaitUntil(() -> state(h, oven, OvenState.SIGNAL)).thenExecuteAfter(30, () -> {
+                    state(h, oven, OvenState.SIGNAL);
+                    equal(h, 1, count(chest, Items.BREAD));
+                    equal(h, 9, wheat(h));
+                    h.setBlock(lever, Blocks.AIR);
+                }).thenWaitUntil(() -> state(h, oven, OvenState.BAKING)).thenSucceed();
+    }
+
+    @GameTest(template = "hall", timeoutTicks = 800, batch = "oven_air")
+    public static void theAirAroundIt(GameTestHelper h) {
+        BlockPos at = h.absolutePos(FIRE);
+        ServerLevel level = h.getLevel();
+        EngineTests.calm(h, FIRE, 400);
+        IItemHandler chest = chest(h);
+        OvenBlockEntity oven = bread(h, 64);
+        float[] vis = {0};
+        int[] began = {0};
+        h.startSequence().thenWaitUntil(() -> state(h, oven, OvenState.BAKING)).thenExecute(() -> {
+            vis[0] = AuraHelper.getVis(level, at);
+            EngineTests.flux(h, FIRE, 0.5);
+        }).thenWaitUntil(() -> state(h, oven, OvenState.FLUX)).thenExecuteAfter(30, () -> {
+            state(h, oven, OvenState.FLUX);
+            equal(h, 1, count(chest, Items.BREAD));
+            equal(h, 63 * 3, wheat(h));
+            EngineTests.calm(h, FIRE, 0);
+            AuraHelper.drainVis(level, at, 100_000, false);
+            vis[0] = AuraHelper.getVis(level, at);
+        }).thenWaitUntil(() -> state(h, oven, OvenState.SLOW)).thenExecute(() -> began[0] = (int) h.getTick())
+                .thenWaitUntil(() -> equal(h, 2, count(chest, Items.BREAD))).thenExecute(() -> {
+                    long took = h.getTick() - began[0];
+                    h.assertTrue(took >= 198 && took <= 202, "without vis it took " + took + " ticks");
+                    h.assertTrue(AuraHelper.getVis(level, at) >= vis[0], "it drew vis from thin air");
+                    EngineTests.calm(h, FIRE, 400);
+                }).thenSucceed();
+    }
+
+    /** One batch in twenty gives off flux, and each takes its vis once, however often it is read from disk. */
+    @GameTest(template = "hall", timeoutTicks = 400, batch = "oven_cost")
+    public static void twentyBatches(GameTestHelper h) {
+        BlockPos at = h.absolutePos(FIRE);
+        ServerLevel level = h.getLevel();
+        EngineTests.calm(h, FIRE, 400);
+        IItemHandler chest = chest(h);
+        bread(h, 20);
+        float[] before = {AuraHelper.getVis(level, at), AuraHelper.getFlux(level, at)};
+        h.startSequence().thenWaitUntil(() -> {
+            for (int i = 0; i < 20; i++) {
+                OvenBlockEntity oven = oven(h, FIRE);
+                OvenBlockEntity.serverTick(level, at, oven.getBlockState(), oven);
+            }
+            MooringTests.reload(h, FIRE);
+            equal(h, 20, count(chest, Items.BREAD));
+        }).thenExecute(() -> {
+            equal(h, 0, wheat(h));
+            float paid = before[0] - AuraHelper.getVis(level, at);
+            float flux = AuraHelper.getFlux(level, at) - before[1];
+            h.assertTrue(paid > 18 && paid < 21, "it drew " + paid + " vis");
+            h.assertTrue(flux > 0.9 && flux < 1.3, "it gave off " + flux + " flux");
+            EngineTests.calm(h, FIRE, 400);
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "hall", timeoutTicks = 400, batch = "oven")
+    public static void bellowsHurryIt(GameTestHelper h) {
+        EngineTests.calm(h, FIRE, 400);
+        IItemHandler chest = chest(h);
+        OvenBlockEntity oven = standing(h, FIRE);
+        Block bellows = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("thaumaturge", "bellows"));
+        List<Direction> sides = List.of(Direction.EAST, Direction.WEST, Direction.SOUTH);
+        for (Direction side : sides) {
+            BlockState state = bellows.defaultBlockState();
+            for (var property : state.getProperties()) {
+                if (property.getName().equals("facing")) {
+                    state = turned(state, property, side.getOpposite());
+                }
+            }
+            h.setBlock(FIRE.below().relative(side, 2), state);
+        }
+        dish(h, oven, Items.BREAD);
+        into(h, FIRE, new ItemStack(Items.WHEAT, 6));
+        int[] began = {0};
+        h.startSequence().thenWaitUntil(() -> state(h, oven, OvenState.BAKING)).thenExecute(() -> began[0] = (int) h.getTick())
+                .thenWaitUntil(() -> equal(h, 1, count(chest, Items.BREAD))).thenExecute(() -> {
+                    long took = h.getTick() - began[0];
+                    h.assertTrue(took >= 44 && took <= 48, "with three bellows it took " + took + " ticks");
+                    // One is told to stop, and one is gone.
+                    h.setBlock(FIRE.below().relative(Direction.EAST, 3), Blocks.REDSTONE_BLOCK);
+                    h.setBlock(FIRE.below().relative(Direction.SOUTH, 2), Blocks.AIR);
+                    began[0] = (int) h.getTick();
+                }).thenWaitUntil(() -> equal(h, 2, count(chest, Items.BREAD))).thenExecute(() -> {
+                    long took = h.getTick() - began[0];
+                    h.assertTrue(took >= 78 && took <= 84, "with one bellows it took " + took + " ticks");
+                }).thenSucceed();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Comparable<T>> BlockState turned(BlockState state, Property<T> property, Direction to) {
+        return state.setValue(property, (T) to);
+    }
+
+    @GameTest(template = "hall", timeoutTicks = 200, batch = "oven")
+    public static void aHopperKeepsWhatItDoesNotWant(GameTestHelper h) {
+        OvenBlockEntity oven = standing(h, FIRE);
+        dish(h, oven, Items.BREAD);
+        BlockPos hopper = FIRE.above(2);
+        h.setBlock(hopper, Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, Direction.DOWN));
+        IItemHandler items = h.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, h.absolutePos(hopper), null);
+        items.insertItem(0, new ItemStack(Items.POTATO, 3), false);
+        items.insertItem(1, new ItemStack(Items.WHEAT, 2), false);
+        h.startSequence().thenWaitUntil(() -> equal(h, 2, wheat(h))).thenExecute(() -> {
+            equal(h, 3, count(items, Items.POTATO));
+            state(h, oven, OvenState.INGREDIENTS);
+            equal(h, 2, oven.readout().size());
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "hall", timeoutTicks = 200, batch = "oven")
+    public static void whatIsThrownInAndNotWantedHopsOut(GameTestHelper h) {
+        OvenBlockEntity oven = standing(h, FIRE);
+        dish(h, oven, Items.BREAD);
+        h.killAllEntities();
+        h.spawnItem(Items.POTATO, CHIMNEY.above());
+        h.spawnItem(Items.WHEAT, CHIMNEY.above());
+        h.startSequence().thenWaitUntil(() -> equal(h, 1, wheat(h))).thenWaitUntil(() -> {
+            List<ItemEntity> there = h.getEntities(EntityType.ITEM, FIRE, 12);
+            equal(h, 1, there.size());
+            Vec3 at = there.getFirst().position().subtract(Vec3.atLowerCornerOf(h.absolutePos(FIRE)));
+            h.assertTrue(there.getFirst().getItem().is(Items.POTATO) && at.z < -1 && at.y < 1, "the potato is at " + at);
+        }).thenExecute(h::killAllEntities).thenSucceed();
+    }
+
+    /** With nothing before the mouth the floor will do, but a chest that nobody has opened yet is left alone. */
+    @GameTest(template = "hall", timeoutTicks = 400, batch = "oven")
+    public static void theFloorAndAnUnopenedChest(GameTestHelper h) {
+        EngineTests.calm(h, FIRE, 400);
+        h.killAllEntities();
+        OvenBlockEntity oven = bread(h, 2);
+        h.startSequence().thenWaitUntil(() -> equal(h, 1, dropped(h, Items.BREAD))).thenExecute(() -> {
+            chest(h);
+            RandomizableContainerBlockEntity chest = h.getBlockEntity(FIRE.north(2));
+            chest.setLootTable(BuiltInLootTables.SIMPLE_DUNGEON, 1);
+        }).thenWaitUntil(() -> state(h, oven, OvenState.FULL)).thenExecuteAfter(30, () -> {
+            RandomizableContainerBlockEntity chest = h.getBlockEntity(FIRE.north(2));
+            h.assertTrue(chest.getLootTable() != null, "it opened the chest");
+            equal(h, 1, dropped(h, Items.BREAD));
+            equal(h, 3, wheat(h));
+            h.killAllEntities();
+        }).thenSucceed();
+    }
+
+    @GameTest(template = "hall", timeoutTicks = 100, batch = "oven")
+    public static void anotherDishAndAnotherWay(GameTestHelper h) {
+        IItemHandler chest = chest(h);
+        OvenBlockEntity oven = standing(h, FIRE);
+        dish(h, oven, Items.PUMPKIN_PIE);
+        into(h, FIRE, new ItemStack(Items.PUMPKIN, 5));
+        into(h, FIRE, new ItemStack(Items.SUGAR, 5));
+        ServerPlayer player = StorageTests.player(h, GameType.SURVIVAL);
+        player.getInventory().clearContent();
+        player.setShiftKeyDown(true);
+        MooringTests.use(h, player, FIRE.north());
+        h.startSequence().thenExecuteAfter(15, () -> {
+            equal(h, 5, count(chimney(h, FIRE), Items.PUMPKIN));
+            equal(h, 0, count(chimney(h, FIRE), Items.SUGAR));
+            equal(h, 5, count(chest, Items.SUGAR));
+            player.setShiftKeyDown(false);
+            MooringTests.use(h, player, FIRE.north());
+            equal(h, 1, player.getInventory().countItem(Items.PUMPKIN_PIE));
+            h.assertTrue(oven.dish().isEmpty(), "the pie was doubled");
+        }).thenExecuteAfter(15, () -> {
+            equal(h, 5, count(chest, Items.PUMPKIN));
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BREAD, 3));
+            MooringTests.use(h, player, FIRE.south());
+            equal(h, 3, player.getMainHandItem().getCount());
+            MooringTests.use(h, player, FIRE.north());
+            equal(h, 2, player.getMainHandItem().getCount());
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT, 7));
+            MooringTests.use(h, player, FIRE.south());
+            h.assertTrue(player.getMainHandItem().isEmpty(), "it left wheat in the hand");
+            equal(h, 7, wheat(h));
+        }).thenSucceed();
+    }
+
+    /** The dust changes one block after the other, and the world may be closed in between. */
+    @GameTest(template = "hall", timeoutTicks = 100, batch = "oven")
+    public static void halfAwake(GameTestHelper h) {
+        lay(h, FIRE, Direction.NORTH);
+        h.setBlock(FIRE, Thaumation.OVEN.get().defaultBlockState().setValue(OvenBlock.FACING, Direction.SOUTH));
+        for (int cell = 0; cell < 9; cell++) {
+            h.setBlock(Cell.from(FIRE, cell), Thaumation.OVEN_PART.get().defaultBlockState().setValue(OvenPartBlock.WAS, Was.STONE_BRICKS));
+        }
+        h.startSequence().thenExecuteAfter(25, () -> {
+            MooringTests.reload(h, FIRE);
+            h.assertTrue(!awake(h, FIRE), "it is awake too soon");
+        }).thenExecuteAfter(25, () -> {
+            for (int cell = 9; cell < Cell.COUNT; cell++) {
+                if (cell != Cell.FIRE) {
+                    h.setBlock(Cell.from(FIRE, cell), Thaumation.OVEN_PART.get().defaultBlockState().setValue(OvenPartBlock.WAS, Was.at(cell, Direction.NORTH)));
+                }
+            }
+        }).thenExecuteAfter(12, () -> {
+            h.assertTrue(awake(h, FIRE), "it does not wake");
+            chimney(h, FIRE);
+            h.setBlock(CHIMNEY, Blocks.AIR);
+            comesApart(h, FIRE, Direction.NORTH, Cell.CHIMNEY);
+        }).thenSucceed();
     }
 }
