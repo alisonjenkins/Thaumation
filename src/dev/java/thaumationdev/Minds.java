@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 import thaumation.golem.LunarHead;
+import thaumation.golem.LunarMemory;
 
 /** Golems made to order, with a program in their heads. */
 final class Minds {
@@ -62,7 +63,7 @@ final class Minds {
     static int teach(Mob golem, String program) {
         MinecraftServer server = golem.getServer();
         int id = ComputerCraftAPI.createUniqueNumberedSaveDir(server, "computer");
-        golem.setData(LunarHead.COMPUTER.get(), id);
+        golem.setData(LunarHead.MEMORY.get(), LunarMemory.of(id));
         write(server, id, "startup.lua", SAY + program);
         return id;
     }
