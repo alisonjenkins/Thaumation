@@ -147,26 +147,26 @@ public final class ResearchTests {
         return phial;
     }
 
-    private static void learned(ServerPlayer player, String... entries) {
+    static void learned(ServerPlayer player, String... entries) {
         for (String entry : entries) {
             PlayerResearchAccess.of(player).learn(ResourceLocation.fromNamespaceAndPath("thaumaturge", entry));
             ResearchManager.complete(player, ResourceLocation.fromNamespaceAndPath("thaumaturge", entry));
         }
     }
 
-    private static void discover(GameTestHelper h, ServerPlayer player, ResourceKey<IAspect> aspect) {
+    static void discover(GameTestHelper h, ServerPlayer player, ResourceKey<IAspect> aspect) {
         AspectPoolAccess.grant(player, Aspects.resolve(h.getLevel(), aspect), 50);
     }
 
-    private static void stuck(GameTestHelper h, ServerPlayer player, ResourceLocation entry) {
+    static void stuck(GameTestHelper h, ServerPlayer player, ResourceLocation entry) {
         h.assertTrue(!ResearchManager.advanceStage(player, entry), entry + " went on without what it asks for");
     }
 
-    private static void advance(GameTestHelper h, ServerPlayer player, ResourceLocation entry) {
+    static void advance(GameTestHelper h, ServerPlayer player, ResourceLocation entry) {
         h.assertTrue(ResearchManager.advanceStage(player, entry), entry + " did not go on");
     }
 
-    private static void done(GameTestHelper h, ServerPlayer player, ResourceLocation entry) {
+    static void done(GameTestHelper h, ServerPlayer player, ResourceLocation entry) {
         h.assertTrue(PlayerResearchAccess.of(player).hasCompleted(entry), entry + " is not complete");
     }
 

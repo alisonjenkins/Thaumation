@@ -21,7 +21,7 @@ import thaumation.golem.LunarMemory;
 /** Golems made to order, with a program in their heads. */
 final class Minds {
     /** Lets a program leave notes for a test: {@code say(...)} adds a line to the file {@code out}. */
-    private static final String SAY = """
+    static final String SAY = """
             local function say(...)
               local words = {}
               for i, word in ipairs(table.pack(...)) do words[i] = tostring(word) end

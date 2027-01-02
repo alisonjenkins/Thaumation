@@ -10,7 +10,10 @@ public final class ThaumationDev {
     public ThaumationDev(IEventBus bus) {
         // Not by annotation, which would load them in a game without ComputerCraft.
         if (ModList.get().isLoaded("computercraft")) {
-            bus.addListener((RegisterGameTestsEvent event) -> event.register(LunarTests.class));
+            bus.addListener((RegisterGameTestsEvent event) -> {
+                event.register(LunarTests.class);
+                event.register(TurtleTests.class);
+            });
         }
     }
 }
