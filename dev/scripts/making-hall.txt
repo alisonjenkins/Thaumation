@@ -1,0 +1,42 @@
+# A Gyre that can have things made, by three Engines and a furnace. For other scripts to include.
+world making new
+cmd gamerule sendCommandFeedback false
+cmd gamerule doDaylightCycle false
+cmd gamerule doMobSpawning false
+cmd weather clear
+cmd time set 3000
+cmd fill -14 -61 -14 14 -61 14 minecraft:polished_andesite
+cmd fill -14 -60 -14 14 -50 -14 minecraft:stone_bricks
+cmd fill -15 -60 -14 -15 -50 14 minecraft:stone_bricks
+cmd gamemode creative @a
+cmd setblock 0 -60 0 thaumation:eddy_heart
+jar 0 -61 0 thaumaturge:motus
+become 0 -60 0 gyre awake
+mooring 5 -60 0 runed
+mooring -5 -60 0 runed vacuos
+cmd setblock 0 -56 0 thaumation:stream_ring
+engine 9 -60 -2 thaumaturge:fabrico
+recipe 9 -60 -2 0 minecraft:sugar_cane - - - - - - - -
+engine -9 -60 -2 thaumaturge:fabrico
+recipe -9 -60 -2 0 minecraft:hay_block - - - - - - - -
+engine 9 -60 6 thaumaturge:fabrico
+recipe 9 -60 6 0 minecraft:milk_bucket minecraft:milk_bucket minecraft:milk_bucket minecraft:sugar minecraft:egg minecraft:sugar minecraft:wheat minecraft:wheat minecraft:wheat
+spout 9 -60 -3 south make 0
+spout -9 -60 -3 south make 0
+spout 9 -60 5 south make 0
+cmd setblock -9 -60 6 minecraft:chest[facing=north]
+spout -9 -60 5 south make 0
+teach -9 -60 5 minecraft:raw_iron*1,minecraft:coal*1 minecraft:iron_ingot*1 0
+link 0 -60 0 0 -56 0 9 -60 -3
+link 0 -56 0 -9 -60 -3
+link 0 -56 0 9 -60 5
+link 0 -56 0 -9 -60 5
+store 0 -60 0 minecraft:sugar_cane 200
+store 0 -60 0 minecraft:hay_block 100
+store 0 -60 0 minecraft:egg 64
+store 0 -60 0 minecraft:milk_bucket 60
+store 0 -60 0 minecraft:raw_iron 30
+store 0 -60 0 minecraft:coal 30
+store 0 -60 0 minecraft:cobblestone 3000
+store 0 -60 0 minecraft:oak_log 640
+sleep 4
