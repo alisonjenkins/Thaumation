@@ -699,9 +699,23 @@ public final class StreamTests {
         final BlockPos heart;
         ServerPlayer player;
 
+        private record Waiting(BooleanSupplier ready, Runnable then) {
+        }
+
+        /** Our own list, as the game's cannot be added to from within. */
+        private final List<Waiting> waiting = new ArrayList<>();
+
         Net(GameTestHelper h, BlockPos heart) {
             this.h = h;
             this.heart = heart;
+            h.onEachTick(() -> {
+                for (Waiting w : List.copyOf(waiting)) {
+                    if (w.ready.getAsBoolean()) {
+                        waiting.remove(w);
+                        w.then.run();
+                    }
+                }
+            });
             h.setBlock(heart, Thaumation.EDDY_HEART.get());
             afresh();
         }
@@ -849,13 +863,7 @@ public final class StreamTests {
         }
 
         void when(BooleanSupplier ready, Runnable then) {
-            boolean[] done = new boolean[1];
-            h.onEachTick(() -> {
-                if (!done[0] && ready.getAsBoolean()) {
-                    done[0] = true;
-                    then.run();
-                }
-            });
+            waiting.add(new Waiting(ready, then));
         }
     }
 }

@@ -65,28 +65,15 @@ public final class MakingTests {
         final List<BlockPos> spouts = new ArrayList<>();
         final List<BlockPos> places = new ArrayList<>();
         final List<EssentiaEngineBlockEntity> engines = new ArrayList<>();
-        private record Waiting(BooleanSupplier ready, Runnable then) {
-        }
-
-        /** Our own, as the game's cannot be added to from within. */
-        private final List<Waiting> waiting = new ArrayList<>();
 
         Shop(GameTestHelper h, int height) {
             this.h = h;
             net = new Net(h, new BlockPos(2, height, 2)).fuelled();
             net.storm().become(GyreTests.GYRE);
-            h.onEachTick(() -> {
-                for (Waiting w : List.copyOf(waiting)) {
-                    if (w.ready.getAsBoolean()) {
-                        waiting.remove(w);
-                        w.then.run();
-                    }
-                }
-            });
         }
 
         void when(BooleanSupplier ready, Runnable then) {
-            waiting.add(new Waiting(ready, then));
+            net.when(ready, then);
         }
 
         void after(int ticks, Runnable then) {
