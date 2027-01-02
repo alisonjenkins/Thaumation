@@ -1,0 +1,116 @@
+# A mind is introduced to a storm with a wand, and its programs count, bid an Engine rest and tell a Spout what to keep.
+# Everything is done by hand and by typing. The pictures are for looking at.
+world lunar-voice new
+cmd gamerule sendCommandFeedback false
+cmd difficulty peaceful
+cmd weather clear
+cmd time set 3000
+cmd gamerule doDaylightCycle false
+cmd gamemode survival @a
+cmd fill -20 -61 -20 20 -61 20 minecraft:smooth_stone
+cmd fill -20 -60 9 20 -52 9 minecraft:stone_bricks
+cmd setblock 0 -60 4 thaumation:eddy_heart
+cmd fill 0 -61 4 0 -61 4 minecraft:smooth_stone
+jar 0 -61 4 thaumaturge:motus
+cmd setblock 0 -56 4 thaumation:stream_ring
+cmd setblock -7 -60 5 minecraft:chest[facing=east]
+store 0 -60 4 minecraft:wheat 300
+store 0 -60 4 minecraft:bread 200
+spout -6 -60 5 west keep 8 minecraft:wheat
+link 0 -60 4 0 -56 4 -6 -60 5
+hud true
+cmd setblock 3 -60 1 thaumation:lunar_mind[facing=north]
+engine 6 -60 5 thaumaturge:fabrico
+recipe 6 -60 5 64 minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot
+cmd thaumaturge research @a grant thaumation:unlock_thaumation
+cmd item replace entity @a weapon.mainhand with minecraft:name_tag[minecraft:custom_name='"Smith"'] 1
+look 6 -60 2 0 10
+sleep 2
+use 7 -59 5
+sleep 0.5
+expect has minecraft:name_tag 0
+cmd item replace entity @a weapon.mainhand with minecraft:name_tag[minecraft:custom_name='"Larder"'] 1
+look -5 -60 2 10 20
+sleep 0.5
+use -6 -60 5
+sleep 0.5
+expect has minecraft:name_tag 0
+cmd item replace entity @a armor.head with thaumaturge:goggles_revealing
+sleep 1
+shot 1-spout-named
+# An Engine belongs to whoever touches it first.
+look 6 -60 2 -10 5
+sleep 1
+use 6 -60 5
+sleep 1
+shot 2-engine-screen
+close
+sleep 1
+shot 3-engine-named
+look 4.2 -60 2 -35 -15
+sleep 1
+shot 4-engine-top-part
+# Without the research a wand does nothing for the mind.
+cmd item replace entity @a weapon.mainhand with thaumaturge:wand
+look 1.5 -60 1.5 -20 20
+sleep 1
+use 0 -60 4
+use 3 -60 1
+sleep 0.3
+shot 5-not-learned
+cmd thaumaturge research @a grant thaumation:streams
+cmd thaumaturge research @a grant thaumation:spouts
+sleep 1
+use 0 -60 4
+use 3 -60 1
+sleep 0.3
+shot 6-introduced
+recipe 6 -60 5 64 minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot minecraft:iron_ingot
+sleep 15
+cmd item replace entity @a weapon.mainhand with minecraft:air
+sleep 1
+use 3 -60 1
+sleep 2
+type lua
+key 257
+sleep 1
+type storm=require("thaumation.storm") engines=require("thaumation.engines") spouts=require("thaumation.spouts") aura=require("thaumation.aura")
+key 257
+sleep 0.5
+type storm.count("minecraft:wheat")
+key 257
+sleep 0.5
+type storm.find({name="bread"})
+key 257
+sleep 0.5
+type aura.moon()
+key 257
+sleep 0.5
+type engines.find("Smith").rest()
+key 257
+sleep 0.5
+type spouts.find("Larder").keep("minecraft:bread", 20)
+key 257
+sleep 1
+type spouts.find("Larder").status()
+key 257
+sleep 1
+shot 7-desk
+close
+sleep 5
+look 6 -60 2 -10 5
+sleep 1
+shot 8-engine-resting
+use 6 -60 5
+sleep 1
+shot 9-engine-resting-screen
+press Rouse
+sleep 1
+shot 10-engine-roused
+close
+look -5 -60 2 10 20
+sleep 1
+use -7 -60 5
+sleep 1
+shot 11-chest
+close
