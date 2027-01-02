@@ -19,7 +19,8 @@ public enum Wait {
     HIDDEN("spout.hidden"),
     CLASH("spout.clash"),
     /** The storm holds nothing that it was told to send. That may be just as it should be. */
-    NONE("spout.none");
+    NONE("spout.none"),
+    BURNS("spout.burns");
 
     private final String key;
 

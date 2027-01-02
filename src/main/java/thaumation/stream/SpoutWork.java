@@ -177,7 +177,7 @@ final class SpoutWork {
             return Wait.LACKS;
         }
         if (target.smeltsOnly() && !streams.traits(key).smelts()) {
-            return Wait.FULL;
+            return Wait.BURNS;
         }
         return offer(streams, target, way, key, missing, room(target, coming)) ? Wait.NOTHING : target.full();
     }

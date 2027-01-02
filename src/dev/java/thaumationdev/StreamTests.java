@@ -265,6 +265,19 @@ public final class StreamTests {
         });
     }
 
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void saysThatTheFireWouldDestroyWhatItIsToldToKeep(GameTestHelper h) {
+        Net n = new Net(h, new BlockPos(2, 312, 2)).fuelled();
+        n.store(Items.DIRT, 64);
+        BlockPos furnace = n.heart.offset(7, 0, 0);
+        h.setBlock(furnace, TTBlocks.INFERNAL_FURNACE.get());
+        BlockPos spout = n.reach(furnace.above(), Direction.DOWN, Sigil.KEEP, item(Items.DIRT));
+        h.succeedWhen(() -> {
+            equal(h, Wait.BURNS, n.spoutAt(spout).waitsFor());
+            equal(h, 64L, n.stored(Items.DIRT));
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 900)
     public static void feedsAnEngineAndDrawsItsWork(GameTestHelper h) {
         Net n = new Net(h, new BlockPos(2, 252, 2)).fuelled();
