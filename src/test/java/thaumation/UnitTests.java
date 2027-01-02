@@ -6,13 +6,15 @@ import java.util.List;
 import java.util.Objects;
 import thaumation.block.BalanceTest;
 import thaumation.calling.PullsTest;
+import thaumation.making.PlannerTest;
 import thaumation.storage.VaultTest;
 import thaumation.stream.TrafficTest;
 import thaumation.stream.WebTest;
 
 /** Runs every public static method of the test classes. Needs no game and no test library. */
 public final class UnitTests {
-    private static final List<Class<?>> TESTS = List.of(VaultTest.class, WebTest.class, TrafficTest.class, PullsTest.class, BalanceTest.class);
+    private static final List<Class<?>> TESTS = List.of(VaultTest.class, WebTest.class, TrafficTest.class, PullsTest.class, BalanceTest.class,
+            PlannerTest.class);
 
     public static void main(String[] args) throws IllegalAccessException {
         int ran = 0;
