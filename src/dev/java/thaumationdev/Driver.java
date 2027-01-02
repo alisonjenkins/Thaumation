@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -229,6 +230,12 @@ public final class Driver {
                     answer(Hands.pos(a, 0));
                 }
             }
+            // touch x y z times: like answer, but only with what this player sees and holds, so it also works on a server
+            case "touch" -> {
+                for (int i = 0; i < Integer.parseInt(a[3]); i++) {
+                    touch(Hands.pos(a, 0));
+                }
+            }
             // ticks name seconds: how long the server works on each tick
             case "ticks" -> {
                 serverTicks.start(a[0]);
@@ -391,6 +398,40 @@ public final class Driver {
             Thread.sleep(1000);
             onServer(level -> done[0] = Callings.answer(level, heart));
         }
+    }
+
+    private void touch(BlockPos heart) throws Exception {
+        BlockPos mooring = seenPull(heart);
+        Thread.sleep(1000);
+        hands(h -> h.use(mooring));
+        for (int i = 0; i < 50; i++) {
+            Thread.sleep(100);
+            if (!pullsSeen(heart).contains(mooring)) {
+                return;
+            }
+        }
+        throw new IllegalStateException("the Mooring did not feel the wand");
+    }
+
+    private BlockPos seenPull(BlockPos heart) throws Exception {
+        for (int i = 0; i < 300; i++) {
+            List<BlockPos> seen = pullsSeen(heart);
+            if (!seen.isEmpty()) {
+                return seen.getFirst();
+            }
+            Thread.sleep(100);
+        }
+        throw new IllegalStateException("no pull was seen");
+    }
+
+    private List<BlockPos> pullsSeen(BlockPos heart) throws Exception {
+        List<BlockPos> seen = new ArrayList<>();
+        hands(h -> {
+            if (Minecraft.getInstance().level.getBlockEntity(heart) instanceof EddyHeartBlockEntity storm && storm.sight().now() != null) {
+                storm.sight().now().pulls().forEach(pull -> seen.add(pull.mooring()));
+            }
+        });
+        return seen;
     }
 
     private void awaitPull(BlockPos heart) throws Exception {

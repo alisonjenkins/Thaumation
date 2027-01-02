@@ -1,0 +1,29 @@
+# The same storm as an Eddy and as a Gyre, and a Calling: what each costs the client in every frame.
+include calling-hall.txt
+cmd setblock 7 -58 9 minecraft:barrier
+cmd setblock 0 -60 0 minecraft:air
+look 7.5 -57 9.5 facing 0 -57.5 0
+hud false
+sleep 20
+bench none 8
+cmd setblock 0 -60 0 thaumation:eddy_heart
+cmd thaumation fill 0 -60 0 64
+sleep 8
+bench eddy 8
+become 0 -60 0 gyre awake
+sleep 8
+bench gyre-64 8
+cmd thaumation fill 0 -60 0 128
+sleep 8
+bench gyre-128 8
+shot 1-gyre
+mooring 5 -60 0
+mooring -5 -60 1
+mooring 1 -60 6
+become 0 -60 0 gyre asleep
+sleep 4
+bench asleep 8
+call 0 -60 0
+pulls 0 -60 0
+bench calling 8
+shot 2-calling

@@ -1,0 +1,41 @@
+# A Calling in a full pack, from the first pull to the first item, plain and with both shader packs. Needs Iris.
+include calling-hall.txt
+cmd setblock 9 -57 11 minecraft:barrier
+cmd setblock 4 -60 4 minecraft:barrier
+look 9.5 -56 11.5 facing 0 -58 0
+hud false
+sleep 8
+call 0 -60 0
+pulls 0 -60 0
+sleep 1.5
+shot 1-plain
+answer 0 -60 0 1
+shaders ComplementaryReimagined_r5.10.1.zip
+pulls 0 -60 0
+sleep 1.5
+shot 2-complementary
+answer 0 -60 0 1
+cmd time set 18000
+sleep 1
+pulls 0 -60 0
+sleep 1.5
+shot 3-complementary-night
+answer 0 -60 0 7
+sleep 3
+shot 4-listening
+cmd clear @a
+cmd item replace entity @a weapon.mainhand with minecraft:dragon_egg
+look 1.5 -60 3.5 facing 0.5 -59.5 0.5
+use 0 -60 0
+sleep 1
+expect has minecraft:dragon_egg 0
+look 4.5 -59 4.5 facing 0.5 -57.4 0.5
+sleep 6
+shot 5-gyre-night
+cmd time set 3000
+sleep 3
+shot 6-gyre
+shaders off
+sleep 2
+shot 7-gyre-plain
+expect storm 0 -60 0 121
