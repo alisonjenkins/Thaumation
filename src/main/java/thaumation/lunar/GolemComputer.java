@@ -49,6 +49,9 @@ import thaumation.golem.LunarMemory;
  * nothing else here may use them.
  */
 final class GolemComputer {
+    /** Set only while a desk's computer is made, which is when ComputerCraft asks for what its programs can use. */
+    private static boolean onDesk;
+
     private final ServerComputer computer;
 
     GolemComputer(ServerLevel level, BlockPos pos, LunarMemory memory, LunarMind mind) {
@@ -59,6 +62,10 @@ final class GolemComputer {
         if (!memory.asleep()) {
             computer.turnOn();
         }
+    }
+
+    static boolean isOnDesk() {
+        return onDesk;
     }
 
     /** False once ComputerCraft has put it away, which it does when {@link #keepAlive} has not been called for five seconds. */
@@ -168,7 +175,12 @@ final class GolemComputer {
                 holders.take(number, holder());
                 setComputerID(number);
             }
-            return super.createComputer(number);
+            onDesk = true;
+            try {
+                return super.createComputer(number);
+            } finally {
+                onDesk = false;
+            }
         }
 
         /** Gives it one if it has none yet, or if another has the one on its item. */

@@ -2,9 +2,12 @@ package thaumation.lunar;
 
 import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
 import dan200.computercraft.api.ComputerCraftAPI;
+import dan200.computercraft.api.lua.IComputerSystem;
+import dan200.computercraft.api.lua.ILuaAPI;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -36,10 +39,13 @@ public final class Lunar {
     }
 
     public static void start(IEventBus bus) {
-        bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> ComputerCraftAPI.registerAPIFactory(computer -> {
-            LunarMind mind = computer.getComponent(LunarMind.COMPONENT);
-            return mind == null ? null : new GolemApi(computer, mind);
-        })));
+        bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+            ComputerCraftAPI.registerAPIFactory(computer -> {
+                LunarMind mind = computer.getComponent(LunarMind.COMPONENT);
+                return mind == null ? null : new GolemApi(computer, mind);
+            });
+            teach(AuraApi::new);
+        }));
         DeskMind.start(bus);
         Dusting.start(bus);
         LunarHead.wake(Lunar::think);
@@ -51,6 +57,12 @@ public final class Lunar {
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, GolemWork::dropped);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Lunar::die);
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> MINDS.clear());
+    }
+
+    /** For every Lunar Mind, on a desk or on a golem, and no other computer. */
+    private static void teach(Function<IComputerSystem, ILuaAPI> voice) {
+        ComputerCraftAPI.registerAPIFactory(computer ->
+                GolemComputer.isOnDesk() || computer.getComponent(LunarMind.COMPONENT) != null ? voice.apply(computer) : null);
     }
 
     /** Null for anything but a Lunar Mind golem that has been in the world for a tick. */
