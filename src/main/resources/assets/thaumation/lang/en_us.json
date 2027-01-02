@@ -134,6 +134,8 @@
   "screen.thaumation.spout.offers_all": "It offers all that it finds",
   "screen.thaumation.elsewhere": "%s elsewhere, for the asking",
   "message.thaumation.eddy.coming": "The storm has sent for it",
+  "message.thaumation.eddy.promised": "The storm has promised %s of these, and keeps its word",
+  "message.thaumation.spout.promised": "The storm has promised what it holds of this",
   "message.thaumation.spout.needs_gyre": "An Eddy does not understand this Sigil",
   "message.thaumation.spout.unnamed": "Nothing has been named to this Spout",
   "message.thaumation.spout.unjoined": "No stream reaches this Spout",

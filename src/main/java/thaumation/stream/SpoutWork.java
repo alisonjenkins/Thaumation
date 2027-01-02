@@ -232,6 +232,9 @@ final class SpoutWork {
         if (streams.vault().entry(key) == null) {
             return Wait.LACKS;
         }
+        if (streams.vault().free(key) == 0) {
+            return Wait.PROMISED;
+        }
         if (target.smeltsOnly() && !streams.traits(key).smelts()) {
             return Wait.BURNS;
         }
@@ -274,7 +277,7 @@ final class SpoutWork {
         if (entry == null || balked.getOrDefault(key, 0L) > streams.clock()) {
             return false;
         }
-        int amount = room.reserve(key, (int) Math.min(entry.count(), Math.min(most, key.maxStackSize())));
+        int amount = room.reserve(key, (int) Math.min(streams.vault().free(key), Math.min(most, key.maxStackSize())));
         return amount > 0 && streams.send(key, amount, way, target.pos());
     }
 

@@ -44,7 +44,16 @@ public final class EddyMenu extends SearchMenu {
 
     @Override
     protected ItemStack take(int id, int amount, boolean simulate) {
-        return simulate ? storm.contents().extract(id, amount, true) : storm.extract(id, amount);
+        if (simulate) {
+            return storm.contents().extract(id, amount, true);
+        }
+        Vault<ItemKey> vault = storm.contents().vault();
+        ItemKey key = vault.key(id);
+        ItemStack taken = storm.extract(id, amount);
+        if (key != null && taken.getCount() < Math.min(amount, key.maxStackSize()) && vault.promised(key) > 0) {
+            player.displayClientMessage(Component.translatable("message.thaumation.eddy.promised", vault.promised(key)), true);
+        }
+        return taken;
     }
 
     @Override

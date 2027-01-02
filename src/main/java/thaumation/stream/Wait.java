@@ -22,7 +22,8 @@ public enum Wait {
     NONE("spout.none"),
     BURNS("spout.burns"),
     ASLEEP("eddy.asleep"),
-    NEEDS_GYRE("spout.needs_gyre");
+    NEEDS_GYRE("spout.needs_gyre"),
+    PROMISED("spout.promised");
 
     private final String key;
 
